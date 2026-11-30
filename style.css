@@ -7,10 +7,15 @@
     --border-hover: rgba(255, 255, 255, 0.32);
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg-base);
     color: #ffffff;
+    overflow-x: hidden;
 }
 
 .font-mono-tech {
@@ -22,6 +27,51 @@ body {
     background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+}
+
+/* Horní ukazatel průběhu scrollování */
+#scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), #ffffff);
+    z-index: 9999;
+    pointer-events: none;
+    transition: width 0.08s linear;
+}
+
+/* Zvýraznění lišty při odscrollování */
+header {
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+header.is-scrolled {
+    background-color: rgba(5, 5, 5, 0.94);
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 30px -15px rgba(0, 0, 0, 0.9);
+}
+
+/* === SCROLL REVEAL ANIMACE ("přiskakování" při scrollu) === */
+.reveal-item {
+    opacity: 0;
+    transform: translateY(34px) scale(0.985);
+    filter: blur(4px);
+    will-change: opacity, transform, filter;
+    transition:
+        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.reveal-item.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
 }
 
 /* Obrysový (hollow) text pro velké nadpisy */
@@ -48,10 +98,11 @@ body {
     transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.bento-card:hover {
+.bento-card:hover,
+.bento-card.reveal-item.is-visible:hover {
     border-color: var(--border-hover);
     background: #101012;
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.9);
 }
 
@@ -130,6 +181,15 @@ body {
 .dnd { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 .idle { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
 .offline { background: #52525b; }
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal-item {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        transition: none !important;
+    }
+}
 
 ::-webkit-scrollbar { width: 7px; }
 ::-webkit-scrollbar-track { background: #050505; }
