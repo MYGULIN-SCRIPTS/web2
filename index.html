@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HEAVEN RP — Roleplay, který dává smysl</title>
+    <title>NYX RP — Roleplay, který dává smysl</title>
     <link rel="icon" type="image/png" href="logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -19,13 +19,11 @@
     <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
         <div class="floating-nav max-w-6xl mx-auto px-5 h-16 rounded-2xl flex justify-between items-center gap-4">
             <a href="index.html" class="text-sm font-bold tracking-tight flex items-center gap-2.5 uppercase shrink-0">
-                <img src="logo.png" alt="HEAVEN" class="w-7 h-7 rounded-lg object-contain" onerror="this.style.display='none'">
-                <span>HEAVEN <span class="text-zinc-500">RP</span></span>
+                <img src="logo.png" alt="NYX RP" class="w-8 h-8 rounded-lg object-contain">
+                <span>NYX <span class="text-zinc-500">RP</span></span>
             </a>
 
-            <nav class="hidden lg:flex items-center gap-1.5 text-xs font-medium text-zinc-400">
-                <!-- Dynamicky synchronizováno v script.js -->
-            </nav>
+            <nav class="hidden lg:flex items-center gap-1.5 text-xs font-medium text-zinc-400"></nav>
 
             <div id="nav-auth-area" class="flex items-center gap-2 shrink-0">
                 <button onclick="loginWithDiscord('ucet.html')" class="btn-primary !py-2 !px-4 text-xs">
@@ -35,22 +33,24 @@
         </div>
     </header>
 
-    <!-- HERO S POZADÍM pozadi.jpg -->
-    <section class="relative min-h-[86vh] flex flex-col justify-between pt-16 pb-12 px-6 md:px-10 -mt-20 overflow-hidden border-b border-white/[0.06]">
+    <!-- HERO S POZADÍM pozadi.jpg & LOGEM logo.png -->
+    <section class="relative min-h-[88vh] flex flex-col justify-between pt-16 pb-12 px-6 md:px-10 -mt-20 overflow-hidden border-b border-white/[0.06]">
         <div class="absolute inset-0 z-[-1] overflow-hidden">
-            <img id="hero-parallax-img" src="pozadi.jpg" alt="Heaven RP Pozadí" class="w-full h-full object-cover opacity-65 scale-105" onerror="this.style.display='none'">
+            <img id="hero-parallax-img" src="pozadi.jpg" alt="Nyx RP Pozadí" class="w-full h-full object-cover opacity-65 scale-105" onerror="this.style.display='none'">
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,5,5,0.28)_0%,rgba(5,5,5,0.85)_92%)]"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/70"></div>
         </div>
 
         <div class="max-w-4xl mx-auto w-full my-auto pt-20 pb-8 text-center flex flex-col items-center">
-            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[10px] font-mono-tech uppercase tracking-[0.22em] text-zinc-200 mb-7">
+            <img src="logo.png" alt="NYX RP" class="w-20 h-20 sm:w-24 sm:h-24 object-contain mb-5 drop-shadow-[0_0_25px_rgba(255,255,255,0.18)]">
+
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[10px] font-mono-tech uppercase tracking-[0.22em] text-zinc-200 mb-6">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="hero-wl-pill">WHITELIST OTEVŘENÝ • JEDINEČNÝ ROLEPLAY</span>
             </div>
 
             <h1 class="text-6xl sm:text-8xl lg:text-[7.2rem] font-bold tracking-tighter uppercase leading-[0.88] mb-3 drop-shadow-[0_8px_30px_rgba(0,0,0,0.9)]">
-                HEAVEN
+                NYX RP
             </h1>
             <div class="flex items-center justify-center gap-4 mb-7">
                 <span class="hidden sm:block w-12 h-[2px] bg-white/40"></span>
@@ -99,7 +99,7 @@
 
     <main class="max-w-6xl mx-auto px-6 md:px-10 py-24 space-y-28 flex-grow w-full">
 
-        <!-- SEKCE 1: VYBER SI SVOU CESTU (inspirováno Project K v černo-bílém stylu) -->
+        <!-- SEKCE 1: VYBER SI SVOU CESTU -->
         <section id="cesty" class="space-y-10">
             <div>
                 <div class="flex items-center gap-3 mb-3">
@@ -110,7 +110,6 @@
             </div>
 
             <div class="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                <!-- 01 -->
                 <div class="reveal-block py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                     <div class="md:col-span-1 font-mono-tech text-xs text-zinc-500">01</div>
                     <div class="md:col-span-6 space-y-3">
@@ -133,7 +132,6 @@
                     </div>
                 </div>
 
-                <!-- 02 -->
                 <div class="reveal-block py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                     <div class="md:col-span-1 font-mono-tech text-xs text-zinc-500">02</div>
                     <div class="md:col-span-6 space-y-3">
@@ -156,7 +154,6 @@
                     </div>
                 </div>
 
-                <!-- 03 -->
                 <div class="reveal-block py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                     <div class="md:col-span-1 font-mono-tech text-xs text-zinc-500">03</div>
                     <div class="md:col-span-6 space-y-3">
@@ -181,7 +178,7 @@
             </div>
         </section>
 
-        <!-- SEKCE 2: O NÁS — ROLEPLAY, KTERÝ DÁVÁ SMYSL (dvousloupcový layout) -->
+        <!-- SEKCE 2: O NÁS -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
                 <div class="flex items-center gap-3">
@@ -192,10 +189,9 @@
                     Roleplay, který dává smysl.
                 </h2>
                 <p class="text-sm text-zinc-400 leading-relaxed">
-                    Heaven RP je moderní server zaměřený na kvalitní a férový roleplay. Připoj se k nám a objevuj možnosti našeho města bez Pay-to-Win.
+                    Nyx RP je moderní server zaměřený na kvalitní a férový roleplay. Připoj se k nám a objevuj možnosti našeho města bez Pay-to-Win.
                 </p>
 
-                <!-- Live Founder Status -->
                 <div class="pt-4">
                     <div class="bento-card p-4 flex items-center gap-3.5 w-fit">
                         <div class="relative shrink-0">
@@ -275,7 +271,7 @@
                 </div>
                 <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Připoj se na náš Discord!</h2>
                 <p class="text-sm text-zinc-400 leading-relaxed">
-                    Tady najdeš komunitu, podporu, tickety i všechny novinky ze serveru Heaven RP. Stačí jedno kliknutí.
+                    Tady najdeš komunitu, podporu, tickety i všechny novinky ze serveru Nyx RP. Stačí jedno kliknutí.
                 </p>
             </div>
             <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="btn-primary !px-7 !py-3.5 shrink-0">
@@ -285,13 +281,12 @@
 
     </main>
 
-    <!-- ČISTÁ PATIČKA -->
     <footer class="border-t border-white/[0.06] bg-[#050505] py-10">
         <div class="max-w-6xl mx-auto px-6 md:px-10 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-2.5 font-bold uppercase tracking-tight text-sm">
-                    <img src="logo.png" alt="HEAVEN" class="w-6 h-6 object-contain" onerror="this.style.display='none'">
-                    <span>HEAVEN <span class="text-zinc-500">RP</span></span>
+                    <img src="logo.png" alt="NYX RP" class="w-6 h-6 object-contain">
+                    <span>NYX <span class="text-zinc-500">RP</span></span>
                 </div>
                 <div class="flex flex-wrap items-center gap-6 text-xs text-zinc-400">
                     <a href="index.html" class="hover:text-white transition">Domů</a>
@@ -303,7 +298,7 @@
                 </div>
             </div>
             <div class="pt-5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-4 text-[11px] text-zinc-600">
-                <span>© 2026 HEAVEN RP • Nejsme nijak spjati s Rockstar Games ani Take-Two Interactive.</span>
+                <span>© 2026 NYX RP • Nejsme nijak spjati s Rockstar Games ani Take-Two Interactive.</span>
                 <a href="#" class="hover:text-white transition font-mono-tech">Nahoru ↑</a>
             </div>
         </div>
