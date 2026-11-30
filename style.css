@@ -2,9 +2,9 @@
 
 :root {
     --bg-base: #050505;
-    --bg-card: #0b0b0c;
+    --bg-card: #0b0b0d;
     --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-hover: rgba(255, 255, 255, 0.32);
+    --border-hover: rgba(255, 255, 255, 0.3);
 }
 
 html {
@@ -25,8 +25,8 @@ body {
 .bg-grid {
     background-size: 56px 56px;
     background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
 }
 
 /* Horní ukazatel průběhu scrollování */
@@ -42,21 +42,24 @@ body {
     transition: width 0.08s linear;
 }
 
-/* Zvýraznění lišty při odscrollování */
-header {
-    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+/* Plovoucí navbar */
+.floating-nav {
+    background: rgba(11, 11, 13, 0.78);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-header.is-scrolled {
-    background-color: rgba(5, 5, 5, 0.94);
-    border-bottom-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 12px 30px -15px rgba(0, 0, 0, 0.9);
+header.is-scrolled .floating-nav {
+    background: rgba(8, 8, 10, 0.94);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.95);
 }
 
 /* === SCROLL REVEAL ANIMACE === */
 .reveal-item {
     opacity: 0;
-    transform: translateY(30px) scale(0.985);
+    transform: translateY(28px) scale(0.985);
     filter: blur(4px);
     will-change: opacity, transform, filter;
     transition:
@@ -74,28 +77,27 @@ header.is-scrolled {
     filter: blur(0);
 }
 
-/* Obrysový (hollow) text pro velké nadpisy */
+/* Obrysový (hollow) text pro nadpisy */
 .text-outline {
     color: transparent;
-    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.36);
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.38);
 }
 
 .bento-card {
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
-    border-radius: 1.5rem;
+    border-radius: 1.25rem;
     transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .bento-card:hover,
 .bento-card.reveal-item.is-visible:hover {
     border-color: var(--border-hover);
-    background: #101012;
-    transform: translateY(-3px);
-    box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.9);
+    background: #111114;
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.9);
 }
 
-/* Na velké kartě pravidel nechceme hover poskakování celé stránky */
 .bento-card[data-no-reveal]:hover {
     transform: none;
     background: var(--bg-card);
@@ -104,14 +106,14 @@ header.is-scrolled {
 }
 
 .img-overlay {
-    background: linear-gradient(to bottom, transparent 10%, #0b0b0c 100%);
+    background: linear-gradient(to bottom, transparent 10%, #0b0b0d 100%);
 }
 
 .obs-input {
     width: 100%;
     background-color: #060607;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 0.9rem;
+    border-radius: 0.85rem;
     padding: 0.85rem 1.1rem;
     font-size: 0.875rem;
     color: #ffffff;
@@ -135,9 +137,9 @@ header.is-scrolled {
     color: #050505;
     font-weight: 700;
     font-size: 0.78rem;
-    letter-spacing: 0.04em;
-    padding: 0.85rem 1.6rem;
-    border-radius: 0.85rem;
+    letter-spacing: 0.03em;
+    padding: 0.8rem 1.5rem;
+    border-radius: 0.8rem;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
@@ -157,9 +159,9 @@ header.is-scrolled {
     border: 1px solid rgba(255, 255, 255, 0.14);
     font-weight: 600;
     font-size: 0.78rem;
-    letter-spacing: 0.04em;
-    padding: 0.85rem 1.6rem;
-    border-radius: 0.85rem;
+    letter-spacing: 0.03em;
+    padding: 0.8rem 1.5rem;
+    border-radius: 0.8rem;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
