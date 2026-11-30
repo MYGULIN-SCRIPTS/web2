@@ -53,16 +53,16 @@ header.is-scrolled {
     box-shadow: 0 12px 30px -15px rgba(0, 0, 0, 0.9);
 }
 
-/* === SCROLL REVEAL ANIMACE ("přiskakování" při scrollu) === */
+/* === SCROLL REVEAL ANIMACE === */
 .reveal-item {
     opacity: 0;
-    transform: translateY(34px) scale(0.985);
+    transform: translateY(30px) scale(0.985);
     filter: blur(4px);
     will-change: opacity, transform, filter;
     transition:
-        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.7s cubic-bezier(0.16, 1, 0.3, 1),
         border-color 0.25s ease,
         background-color 0.25s ease,
         box-shadow 0.25s ease;
@@ -80,17 +80,6 @@ header.is-scrolled {
     -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.36);
 }
 
-.text-outline-subtle {
-    color: transparent;
-    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.06);
-}
-
-/* Svislý text na okraji hero sekce */
-.vertical-text {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-}
-
 .bento-card {
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
@@ -104,6 +93,14 @@ header.is-scrolled {
     background: #101012;
     transform: translateY(-3px);
     box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.9);
+}
+
+/* Na velké kartě pravidel nechceme hover poskakování celé stránky */
+.bento-card[data-no-reveal]:hover {
+    transform: none;
+    background: var(--bg-card);
+    border-color: var(--border-subtle);
+    box-shadow: none;
 }
 
 .img-overlay {
