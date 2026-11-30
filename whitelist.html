@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HEAVEN RP | Whitelist žádost</title>
+    <title>HEAVEN RP — Whitelist žádost</title>
     <link rel="icon" type="image/png" href="logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -15,140 +15,228 @@
     <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
     <div id="notification-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-    <header class="sticky top-0 w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/5">
+    <!-- NAVBAR -->
+    <header class="sticky top-0 w-full z-50 bg-[#050505]/85 backdrop-blur-md border-b border-white/[0.06]">
         <div class="max-w-7xl mx-auto px-6 md:px-10 h-20 flex justify-between items-center gap-4">
-            <a href="index.html" class="text-lg font-bold tracking-tighter flex items-center gap-3 italic uppercase shrink-0">
-                <img src="logo.png" alt="Logo" class="w-9 h-9 rounded-full object-cover border border-white/20" onerror="this.style.display='none'">
+            <a href="index.html" class="text-base font-bold tracking-tight flex items-center gap-3 uppercase shrink-0">
+                <img src="logo.png" alt="HEAVEN" class="w-8 h-8 rounded-lg object-contain" onerror="this.style.display='none'">
                 <span>HEAVEN <span class="text-zinc-500">RP</span></span>
             </a>
-            <nav class="hidden lg:flex items-center gap-8 text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500">
+
+            <nav class="hidden lg:flex items-center gap-8 text-xs font-medium text-zinc-400">
                 <a href="index.html" class="hover:text-white transition">Domů</a>
                 <a href="pravidla.html" class="hover:text-white transition">Pravidla</a>
+                <a href="whitelist.html" class="text-white font-semibold">Whitelist</a>
                 <a href="tym.html" class="hover:text-white transition">Tým</a>
-                <a href="whitelist.html" class="text-white">Whitelist</a>
                 <a href="nabor.html" class="hover:text-white transition">Nábor</a>
+                <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="hover:text-white transition">Discord</a>
             </nav>
-            <div class="flex items-center gap-2 shrink-0">
-                <a href="admin.html" title="Staff Panel" class="p-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-zinc-400 hover:text-white transition"><i data-lucide="lock" class="w-4 h-4"></i></a>
-                <a href="ucet.html" class="btn-primary !py-2.5 !px-4"><i data-lucide="user" class="w-3.5 h-3.5"></i> Účet</a>
+
+            <div id="nav-auth-area" class="flex items-center gap-2.5 shrink-0">
+                <button onclick="loginWithDiscord('whitelist.html')" class="btn-primary !py-2 !px-4 text-xs">
+                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Přihlásit
+                </button>
             </div>
         </div>
     </header>
 
-    <section class="border-b border-white/5 py-16">
-        <div class="max-w-4xl mx-auto px-6">
-            <p id="wl-page-status-badge" class="inline-flex items-center gap-2 text-[10px] font-mono-tech uppercase tracking-[0.22em] text-zinc-300 mb-3">
-                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> Whitelist otevřen
+    <!-- HERO NADPIS -->
+    <section class="border-b border-white/[0.06] py-16">
+        <div class="max-w-7xl mx-auto px-6 md:px-10">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="w-6 h-[1px] bg-zinc-600"></span>
+                <span id="wl-page-status-badge" class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-400">
+                    WHITELIST ŽÁDOST • OTEVŘENO
+                </span>
+            </div>
+            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-bold uppercase tracking-tighter leading-[0.9] mb-5">
+                ODEMKNI<br><span class="text-outline">CELÉ MĚSTO</span>
+            </h1>
+            <p class="text-sm text-zinc-400 max-w-xl leading-relaxed">
+                Whitelist ti otevře dveře do plnohodnotného RP světa Heaven RP — frakce, vlastní podniky i nelegální organizace. Vyplň krátkou žádost a admin tým ji posoudí.
             </p>
-            <h1 class="text-5xl sm:text-6xl font-bold italic uppercase tracking-tighter mb-3">Whitelist <span class="text-zinc-600">Žádost</span></h1>
-            <p class="text-sm text-zinc-400 italic max-w-2xl">Před odesláním si důkladně projdi pravidla Heaven RP. Po schválení písemné části tě pozveme na krátký pohovor na Discord.</p>
         </div>
     </section>
 
-    <main class="max-w-4xl mx-auto px-6 py-14 flex-grow w-full space-y-8">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bento-card p-6">
-                <span class="font-mono-tech text-[10px] text-zinc-500 uppercase">01 // Mikrofon</span>
-                <h3 class="text-base font-bold italic uppercase mt-1">Kvalitní zvuk</h3>
-                <p class="text-xs text-zinc-400 italic mt-1">Čistý hlas bez šumu a ozvěny je nutností.</p>
+    <!-- DVOUSLOUPCOVÝ OBSAH -->
+    <main class="max-w-7xl mx-auto px-6 md:px-10 py-14 flex-grow w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Levý sloupec (Formulář / Login gate) -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- Uzavřený WL -->
+                <div id="wl-closed-box" class="hidden bento-card p-10 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="lock" class="w-6 h-6 text-zinc-400"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold uppercase mb-2">Whitelist je momentálně uzavřen</h2>
+                    <p class="text-xs text-zinc-400 max-w-md mx-auto">Aktuálně nepřijímáme nové whitelist žádosti. Sleduj náš Discord pro oznámení další vlny.</p>
+                </div>
+
+                <!-- Již má aktivní žádost -->
+                <div id="wl-has-active-app" class="hidden bento-card p-10 text-center border-white/20">
+                    <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="clock" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold uppercase mb-2">Už máš aktivní Whitelist žádost</h2>
+                    <p class="text-xs text-zinc-400 max-w-md mx-auto mb-6">Tvá žádost se právě posuzuje nebo čeká na pohovor. Sleduj její stav a chat se Staff ve svém účtu.</p>
+                    <a href="ucet.html" class="btn-primary">Otevřít moji žádost →</a>
+                </div>
+
+                <!-- Brána přihlášení -->
+                <div id="discord-form-gate" class="hidden bento-card p-10 md:p-14 text-center">
+                    <div class="w-16 h-16 rounded-full bg-white/[0.04] border border-dashed border-white/20 flex items-center justify-center mx-auto mb-6">
+                        <div class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold uppercase tracking-tight mb-2">Přihlas se přes Discord</h2>
+                    <p class="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed mb-7">
+                        Žádost je navázaná na tvůj Discord účet. Po schválení získáš přístup na server a veškeré novinky uvidíš přímo ve svém profilu.
+                    </p>
+                    <button onclick="loginWithDiscord('whitelist.html')" class="btn-primary !px-7 !py-3.5 mb-6">
+                        <i data-lucide="log-in" class="w-4 h-4"></i> Přihlásit se přes Discord
+                    </button>
+                    <div class="space-y-1.5 text-[11px] text-zinc-500">
+                        <p class="flex items-center justify-center gap-1.5"><i data-lucide="lock" class="w-3 h-3"></i> Vidíme jen tvoje jméno, avatar a Discord ID</p>
+                        <p class="flex items-center justify-center gap-1.5"><i data-lucide="eye-off" class="w-3 h-3"></i> K tvým zprávám ani serverům nemáme přístup</p>
+                    </div>
+                </div>
+
+                <!-- Formulář Whitelistu -->
+                <div id="discord-form-content" class="hidden bento-card p-7 md:p-10">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-white/[0.08]">
+                        <div>
+                            <h2 class="text-2xl font-bold uppercase">Formulář Whitelist</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5">Odpovídej vlastními slovy a co nejpodrobněji.</p>
+                        </div>
+                        <div class="flex items-center gap-3 bg-black border border-white/10 px-4 py-2.5 rounded-xl">
+                            <img id="form-user-avatar" src="" class="w-9 h-9 rounded-lg object-cover">
+                            <div class="text-left">
+                                <div id="form-user-name" class="text-xs font-bold text-white leading-none"></div>
+                                <div id="form-user-id" class="text-[10px] font-mono-tech text-zinc-500 mt-1"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="form-whitelist" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">IC Jméno a příjmení postavy *</label>
+                                <input type="text" id="wl-ic-name" required placeholder="Např. Marcus Vance" class="obs-input">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Tvůj OOC věk *</label>
+                                <input type="number" id="wl-age" required min="14" max="99" placeholder="Např. 17" class="obs-input font-mono-tech">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Předchozí zkušenosti s FiveM RP (nahrané hodiny, servery) *</label>
+                            <textarea id="wl-experience" rows="2" required placeholder="Napiš, kde jsi hrál a za jaké postavy..." class="obs-input"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Příběh a charakter tvé postavy (odkud přichází, povaha, cíle) *</label>
+                            <textarea id="wl-backstory" rows="4" required placeholder="Rozepiš se o své postavě..." class="obs-input"></textarea>
+                        </div>
+
+                        <div class="space-y-4 pt-3 border-t border-white/[0.08]">
+                            <p class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">Modelové RP situace</p>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">1. Někdo na tebe míří zbraní a chce tě okrást. Jak se zachováš podle Fear RP a Gun Fear? *</label>
+                                <textarea id="wl-q1" rows="2" required placeholder="Popiš svou reakci..." class="obs-input"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">2. Kamarád ti na Discordu napíše, kde ho právě okrádají. Můžeš tam jet pomoci? Vysvětli proč. *</label>
+                                <textarea id="wl-q2" rows="2" required placeholder="Popiš..." class="obs-input"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">3. Nabouráš ve vysoké rychlosti nebo se respawneš v nemocnici. Jak to správně zaRPíš? *</label>
+                                <textarea id="wl-q3" rows="2" required placeholder="Popiš postup (/me, /do, /doktor)..." class="obs-input"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="wl-submit-btn" class="btn-primary w-full !py-4">Odeslat Whitelist žádost</button>
+                    </form>
+                </div>
             </div>
-            <div class="bento-card p-6">
-                <span class="font-mono-tech text-[10px] text-zinc-500 uppercase">02 // Pravidla</span>
-                <h3 class="text-base font-bold italic uppercase mt-1">Znalost pojmů</h3>
-                <p class="text-xs text-zinc-400 italic mt-1">Fear RP, Gun Fear, Passive RP, MG, PG, CK a PK.</p>
-            </div>
-            <div class="bento-card p-6">
-                <span class="font-mono-tech text-[10px] text-zinc-500 uppercase">03 // Postava</span>
-                <h3 class="text-base font-bold italic uppercase mt-1">Vlastní příběh</h3>
-                <p class="text-xs text-zinc-400 italic mt-1">Promyšlený charakter postavy, její cíle a slabiny.</p>
-            </div>
-        </div>
 
-        <div id="wl-closed-box" class="hidden bento-card p-10 text-center border-white/15">
-            <i data-lucide="lock" class="w-8 h-8 text-zinc-400 mx-auto mb-4"></i>
-            <h2 class="text-2xl font-bold italic uppercase mb-2">Whitelist je momentálně uzavřen</h2>
-            <p class="text-xs text-zinc-400 italic max-w-md mx-auto">Aktuálně nepřijímáme nové whitelist žádosti. Sleduj náš Discord pro oznámení další vlny.</p>
-        </div>
-
-        <div id="wl-has-active-app" class="hidden bento-card p-10 text-center border-white/20">
-            <i data-lucide="clock" class="w-8 h-8 text-white mx-auto mb-4"></i>
-            <h2 class="text-2xl font-bold italic uppercase mb-2">Už máš aktivní Whitelist žádost</h2>
-            <p class="text-xs text-zinc-400 italic max-w-md mx-auto mb-6">Tvá žádost se právě posuzuje nebo čeká na pohovor. Sleduj její stav a chat se Staff ve svém účtu.</p>
-            <a href="ucet.html" class="btn-primary">Otevřít Můj Účet →</a>
-        </div>
-
-        <div id="discord-form-gate" class="hidden bento-card p-10 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-5">
-                <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
-            </div>
-            <h2 class="text-2xl font-bold italic uppercase mb-2">Přihlášení přes Discord</h2>
-            <p class="text-xs text-zinc-400 italic max-w-md mx-auto mb-6">Pro odeslání Whitelist žádosti se přihlas svým Discord účtem, aby se spárovalo tvé ID.</p>
-            <button onclick="loginWithDiscord('whitelist.html')" class="btn-primary">
-                <i data-lucide="log-in" class="w-4 h-4"></i> Přihlásit se přes Discord
-            </button>
-        </div>
-
-        <div id="discord-form-content" class="hidden bento-card p-8 md:p-10">
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-white/10">
-                <div>
-                    <h2 class="text-2xl font-bold italic uppercase">Formulář Whitelist</h2>
-                    <p class="text-xs text-zinc-400 italic mt-0.5">Odpovídej vlastními slovy a co nejpodrobněji.</p>
-                </div>
-                <div class="flex items-center gap-3 bg-black border border-white/10 px-4 py-2.5 rounded-2xl">
-                    <img id="form-user-avatar" src="" class="w-9 h-9 rounded-xl object-cover">
-                    <div class="text-left">
-                        <div id="form-user-name" class="text-xs font-bold text-white leading-none"></div>
-                        <div id="form-user-id" class="text-[10px] font-mono-tech text-zinc-500 mt-1"></div>
-                    </div>
-                </div>
-            </div>
-
-            <form id="form-whitelist" class="space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">IC Jméno a příjmení postavy *</label>
-                        <input type="text" id="wl-ic-name" required placeholder="Např. Marcus Vance" class="obs-input">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Tvůj OOC věk *</label>
-                        <input type="number" id="wl-age" required min="14" max="99" placeholder="Např. 17" class="obs-input font-mono-tech">
-                    </div>
+            <!-- Pravý postranní sloupec (Co hodnotíme / Časté chyby / Discord pomoc) -->
+            <aside class="lg:col-span-4 space-y-5">
+                <div class="bento-card p-6 space-y-3.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-white">Co hodnotíme</h3>
+                    <ul class="space-y-2.5 text-xs text-zinc-400">
+                        <li class="flex items-start gap-2.5"><span class="font-mono-tech text-[10px] text-zinc-600 mt-0.5">01</span><span>Originalitu a hloubku příběhu postavy</span></li>
+                        <li class="flex items-start gap-2.5"><span class="font-mono-tech text-[10px] text-zinc-600 mt-0.5">02</span><span>Znalost pravidel a pojmů Heaven RP</span></li>
+                        <li class="flex items-start gap-2.5"><span class="font-mono-tech text-[10px] text-zinc-600 mt-0.5">03</span><span>Snahu, gramatiku a vlastní slova</span></li>
+                        <li class="flex items-start gap-2.5"><span class="font-mono-tech text-[10px] text-zinc-600 mt-0.5">04</span><span>Realistické reakce v situacích</span></li>
+                    </ul>
                 </div>
 
-                <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Předchozí zkušenosti s FiveM RP (nahrané hodiny, servery) *</label>
-                    <textarea id="wl-experience" rows="2" required placeholder="Napiš, kde jsi hrál a za jaké postavy..." class="obs-input"></textarea>
+                <div class="bento-card p-6 space-y-3.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-white">Časté chyby</h3>
+                    <ul class="space-y-2.5 text-xs text-zinc-400">
+                        <li class="flex items-start gap-2.5"><span class="text-zinc-600 font-bold">✕</span><span>Příběh zkopírovaný z internetu nebo z AI</span></li>
+                        <li class="flex items-start gap-2.5"><span class="text-zinc-600 font-bold">✕</span><span>Odpovědi na jednu větu</span></li>
+                        <li class="flex items-start gap-2.5"><span class="text-zinc-600 font-bold">✕</span><span>Postava bez motivace a minulosti</span></li>
+                    </ul>
                 </div>
 
-                <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Příběh a charakter tvé postavy (odkud přichází, povaha, cíle) *</label>
-                    <textarea id="wl-backstory" rows="4" required placeholder="Rozepiš se o své postavě..." class="obs-input"></textarea>
+                <div class="bento-card p-6 space-y-3">
+                    <p class="text-xs text-zinc-400 leading-relaxed">Potřebuješ pomoc nebo se chceš na něco zeptat? Napiš ticket na našem Discordu.</p>
+                    <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white hover:text-zinc-300 transition">
+                        Otevřít Discord →
+                    </a>
                 </div>
-
-                <div class="space-y-4 pt-2 border-t border-white/10">
-                    <p class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">Modelové RP situace</p>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">1. Někdo na tebe míří zbraní a chce tě okrást. Jak se zachováš podle Fear RP a Gun Fear? *</label>
-                        <textarea id="wl-q1" rows="2" required placeholder="Popiš svou reakci..." class="obs-input"></textarea>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">2. Kamarád ti na Discordu napíše, kde ho právě okrádají. Můžeš tam jet pomoci? Vysvětli proč. *</label>
-                        <textarea id="wl-q2" rows="2" required placeholder="Popiš..." class="obs-input"></textarea>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">3. Nabouráš ve vysoké rychlosti nebo se respawneš v nemocnici. Jak to správně zaRPíš? *</label>
-                        <textarea id="wl-q3" rows="2" required placeholder="Popiš postup (/me, /do, /doktor)..." class="obs-input"></textarea>
-                    </div>
-                </div>
-
-                <button type="submit" id="wl-submit-btn" class="btn-primary w-full !py-4">Odeslat Whitelist žádost</button>
-            </form>
+            </aside>
         </div>
     </main>
 
-    <footer class="py-10 border-t border-white/5 text-center text-[10px] text-white/40 tracking-[0.35em] uppercase italic">
-        © 2026 HEAVEN RP
+    <!-- PATIČKA S VODOZNAKEM -->
+    <footer class="relative border-t border-white/[0.06] bg-[#050505] pt-16 pb-10 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 md:px-10 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-16">
+                <div class="md:col-span-2 space-y-3">
+                    <div class="flex items-center gap-3 font-bold uppercase tracking-tight text-base">
+                        <img src="logo.png" alt="HEAVEN" class="w-7 h-7 object-contain" onerror="this.style.display='none'">
+                        <span>HEAVEN <span class="text-zinc-500">RP</span></span>
+                    </div>
+                    <p class="text-xs text-zinc-500 max-w-sm leading-relaxed">
+                        Česko-slovenský serious roleplay FiveM server s vlastní ekonomikou, unikátními skripty a aktivním admin týmem.
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 mb-3">Navigace</p>
+                    <ul class="space-y-2 text-xs text-zinc-400">
+                        <li><a href="index.html" class="hover:text-white transition">Domů</a></li>
+                        <li><a href="whitelist.html" class="hover:text-white transition">Whitelist žádost</a></li>
+                        <li><a href="tym.html" class="hover:text-white transition">Admin tým</a></li>
+                        <li><a href="nabor.html" class="hover:text-white transition">Nábor do týmu</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 mb-3">Komunita</p>
+                    <ul class="space-y-2 text-xs text-zinc-400">
+                        <li><a href="https://discord.gg/vcgffUTMFw" target="_blank" class="hover:text-white transition">Discord server</a></li>
+                        <li><a href="pravidla.html" class="hover:text-white transition">Roleplay pravidla</a></li>
+                        <li><a href="ucet.html" class="hover:text-white transition">Hráčský účet</a></li>
+                        <li><a href="admin.html" class="hover:text-white transition">Staff panel</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-4 text-[11px] text-zinc-600">
+                <span>© 2026 HEAVEN RP • Nejsme nijak spjati s Rockstar Games ani Take-Two Interactive.</span>
+                <a href="#" class="hover:text-white transition font-mono-tech">Nahoru ↑</a>
+            </div>
+        </div>
+        <div class="pointer-events-none select-none text-center font-bold uppercase tracking-tighter text-[22vw] leading-none text-outline-subtle -mb-12 mt-4">
+            HEAVEN
+        </div>
     </footer>
+
     <script src="script.js"></script>
     <script>if (typeof lucide !== 'undefined') lucide.createIcons();</script>
 </body>
