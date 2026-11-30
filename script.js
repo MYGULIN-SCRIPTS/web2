@@ -24,7 +24,6 @@ let activeAdminChatId = null;
 let isWlOpen = true;
 let isNaborOpen = true;
 let dynamicAdminIds = [...SUPER_ADMIN_IDS];
-let currentRuleCat = 'all';
 let revealObserver = null;
 
 if (typeof firebase !== 'undefined') {
@@ -38,7 +37,8 @@ if (typeof firebase !== 'undefined') {
 function registerRevealElements(root = document) {
     if (!revealObserver) return;
     const selectors = [
-        '.bento-card:not(.hidden)',
+        '.bento-card:not(.hidden):not([data-no-reveal="true"])',
+        '.reveal-block',
         'main section > div:first-child',
         'footer .grid > div'
     ];
@@ -52,13 +52,12 @@ function registerRevealElements(root = document) {
 }
 
 function initScrollExperience() {
-    // 1. Horní progress bar
     const progressBar = document.createElement('div');
     progressBar.id = 'scroll-progress-bar';
     document.body.prepend(progressBar);
 
     const header = document.querySelector('header');
-    const heroBgImg = document.querySelector('section:first-of-type img');
+    const heroBgImg = document.getElementById('hero-parallax-img');
     let ticking = false;
 
     const onScroll = () => {
@@ -69,11 +68,9 @@ function initScrollExperience() {
                 const progress = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
                 progressBar.style.width = `${progress}%`;
 
-                if (header) {
-                    header.classList.toggle('is-scrolled', scrollTop > 24);
-                }
+                if (header) header.classList.toggle('is-scrolled', scrollTop > 24);
                 if (heroBgImg && scrollTop < 900) {
-                    heroBgImg.style.transform = `translateY(${scrollTop * 0.16}px) scale(1.04)`;
+                    heroBgImg.style.transform = `translateY(${scrollTop * 0.14}px) scale(1.05)`;
                 }
                 ticking = false;
             });
@@ -84,45 +81,38 @@ function initScrollExperience() {
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    // 2. Postupné "přiskakování" prvků při scrollování
     revealObserver = new IntersectionObserver((entries) => {
         let batchIndex = 0;
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const el = entry.target;
-                const delay = Math.min(batchIndex * 85, 420);
+                const delay = Math.min(batchIndex * 80, 380);
                 el.style.transitionDelay = `${delay}ms`;
                 el.classList.add('is-visible');
                 batchIndex++;
 
-                // Po dokončení animace vynulujeme delay, aby hover reagoval okamžitě
-                setTimeout(() => {
-                    el.style.transitionDelay = '0ms';
-                }, 850 + delay);
-
+                setTimeout(() => { el.style.transitionDelay = '0ms'; }, 800 + delay);
                 revealObserver.unobserve(el);
             }
         });
     }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -40px 0px'
+        threshold: 0.05,
+        rootMargin: '0px 0px -30px 0px'
     });
 
-    // Úvodní jemné vyjetí Hero obsahu
-    const heroBlock = document.querySelector('section:first-of-type > div.max-w-7xl');
+    const heroBlock = document.querySelector('section:first-of-type > div');
     if (heroBlock) {
         heroBlock.classList.add('reveal-item');
-        setTimeout(() => heroBlock.classList.add('is-visible'), 60);
+        setTimeout(() => heroBlock.classList.add('is-visible'), 50);
     }
 
     registerRevealElements(document);
 
-    // 3. Sledování dynamicky načtených karet z Firebase (novinky, žádosti, archiv)
     const mutationObserver = new MutationObserver((mutations) => {
         mutations.forEach(m => {
             m.addedNodes.forEach(node => {
                 if (node.nodeType === 1) {
-                    if (node.matches && node.matches('.bento-card')) {
+                    if (node.matches && (node.matches('.bento-card') || node.matches('.reveal-block'))) {
                         registerRevealElements(node.parentElement || document);
                     } else if (node.querySelectorAll) {
                         registerRevealElements(node);
@@ -330,29 +320,6 @@ function renderNavAuthArea() {
 
     area.innerHTML = authHtml + mobileBtnHtml;
     if (typeof lucide !== 'undefined') lucide.createIcons();
-}
-
-// === PRAVIDLA: VYHLEDÁVÁNÍ & KATEGORIE ===
-function setRuleCategory(cat, btnEl) {
-    currentRuleCat = cat;
-    document.querySelectorAll('.rule-cat-btn').forEach(b => {
-        b.className = 'rule-cat-btn px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider bg-[#0b0b0c] text-zinc-400 border border-white/10 hover:text-white transition';
-    });
-    if (btnEl) {
-        btnEl.className = 'rule-cat-btn px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider bg-white text-black transition';
-    }
-    filterRules();
-}
-
-function filterRules() {
-    const q = (document.getElementById('rules-search')?.value || '').toLowerCase();
-    document.querySelectorAll('.rule-item').forEach(card => {
-        const catMatch = currentRuleCat === 'all' || card.dataset.cat === currentRuleCat;
-        const textMatch = card.innerText.toLowerCase().includes(q);
-        const show = catMatch && textMatch;
-        card.style.display = show ? '' : 'none';
-        if (show) card.classList.add('is-visible');
-    });
 }
 
 // === GLOBÁLNÍ NASTAVENÍ (WHITELIST & NÁBOR OPEN/CLOSED) ===
