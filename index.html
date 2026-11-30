@@ -24,7 +24,7 @@
             </a>
 
             <nav class="hidden lg:flex items-center gap-8 text-xs font-medium text-zinc-400">
-                <a href="index.html" class="text-white font-semibold relative">Domů</a>
+                <a href="index.html" class="text-white font-semibold">Domů</a>
                 <a href="pravidla.html" class="hover:text-white transition">Pravidla</a>
                 <a href="whitelist.html" class="hover:text-white transition">Whitelist</a>
                 <a href="tym.html" class="hover:text-white transition">Tým</a>
@@ -32,7 +32,6 @@
                 <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="hover:text-white transition">Discord</a>
             </nav>
 
-            <!-- Pravá část (JS sem vykreslí uživatelský dropdown nebo tlačítko Přihlásit) -->
             <div id="nav-auth-area" class="flex items-center gap-2.5 shrink-0">
                 <a href="whitelist.html" class="btn-outline !py-2 !px-3.5 text-xs hidden sm:inline-flex">Whitelist</a>
                 <button onclick="loginWithDiscord('ucet.html')" class="btn-primary !py-2 !px-4 text-xs">
@@ -42,23 +41,18 @@
         </div>
     </header>
 
-    <!-- ATMOSFÉRICKÝ HERO -->
-    <section class="relative min-h-[88vh] flex flex-col justify-between pt-16 pb-10 px-6 md:px-10 overflow-hidden border-b border-white/[0.06]">
-        <!-- Pozadí hero sekce (volitelně pozadi.png + tmavá viněta) -->
-        <div class="absolute inset-0 z-[-1]">
-            <img src="pozadi.png" alt="" class="w-full h-full object-cover opacity-30 filter grayscale contrast-125" onerror="this.style.display='none'">
-            <div class="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/85 to-[#050505]/55"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/60"></div>
+    <!-- VYCENTROVANÝ HERO S OBRÁZKEM NA POZADÍ -->
+    <section class="relative min-h-[88vh] flex flex-col justify-between pt-20 pb-12 px-6 md:px-10 overflow-hidden border-b border-white/[0.06]">
+        <!-- Tmavý noční obrázek města + viněta -->
+        <div class="absolute inset-0 z-[-1] overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1920&q=80" alt="Night City" class="w-full h-full object-cover opacity-35 filter grayscale contrast-125 scale-105">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,5,5,0.45)_0%,#050505_85%)]"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/80"></div>
         </div>
 
-        <!-- Svislý dekorativní text vpravo -->
-        <div class="hidden xl:block absolute right-6 top-1/2 -translate-y-1/2 vertical-text text-[10px] font-mono-tech tracking-[0.35em] text-zinc-600 uppercase select-none">
-            EST. 2026 &nbsp;—&nbsp; CZ / SK &nbsp;—&nbsp; SERIOUS ROLEPLAY
-        </div>
-
-        <!-- Hlavní obsah Hero -->
-        <div class="max-w-7xl mx-auto w-full my-auto py-8">
-            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-[10px] font-mono-tech uppercase tracking-[0.2em] text-zinc-300 mb-6">
+        <!-- Hlavní vycentrovaný obsah Hero -->
+        <div class="max-w-4xl mx-auto w-full my-auto py-8 text-center flex flex-col items-center">
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md text-[10px] font-mono-tech uppercase tracking-[0.2em] text-zinc-200 mb-7">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="hero-wl-pill">WHITELIST OTEVŘENÝ • SERIOUS RP</span>
             </div>
@@ -66,48 +60,49 @@
             <h1 class="text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tighter uppercase leading-[0.88] mb-3">
                 HEAVEN
             </h1>
-            <div class="flex items-center gap-4 mb-8">
-                <span class="hidden sm:block w-14 h-[2px] bg-white/40"></span>
+            <div class="flex items-center justify-center gap-4 mb-8">
+                <span class="hidden sm:block w-12 h-[2px] bg-white/35"></span>
                 <span class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight uppercase text-outline leading-none">
                     ROLEPLAY
                 </span>
+                <span class="hidden sm:block w-12 h-[2px] bg-white/35"></span>
             </div>
 
-            <p class="max-w-lg text-zinc-400 text-sm sm:text-base leading-relaxed mb-9">
+            <p class="max-w-xl mx-auto text-zinc-300 text-sm sm:text-base leading-relaxed mb-9">
                 Každý má svůj příběh. Jaký bude ten tvůj? Propracovaný roleplay svět, vlastní skripty, vyvážená ekonomika a aktivní komunita bez Pay-to-Win.
             </p>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="whitelist.html" class="btn-primary !px-6 !py-3.5">
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="whitelist.html" class="btn-primary !px-7 !py-3.5">
                     Žádost o whitelist <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
-                <a href="pravidla.html" class="btn-outline !px-6 !py-3.5">
+                <a href="pravidla.html" class="btn-outline !px-7 !py-3.5 backdrop-blur-md">
                     <i data-lucide="book-open" class="w-4 h-4"></i> Pravidla serveru
                 </a>
             </div>
         </div>
 
-        <!-- Spodní lišta se 3 statistikami (inspirováno screenshotem) -->
-        <div class="max-w-7xl mx-auto w-full pt-8 border-t border-white/[0.08]">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-white/[0.08] max-w-3xl">
-                <div class="sm:pr-8">
-                    <p class="text-[11px] text-zinc-500 mb-1">Stav Whitelistu</p>
-                    <div class="flex items-baseline gap-2">
+        <!-- Spodní vycentrovaná lišta se 3 statistikami -->
+        <div class="max-w-4xl mx-auto w-full pt-8 border-t border-white/[0.1]">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-white/[0.1] text-center">
+                <div class="sm:px-6">
+                    <p class="text-[11px] text-zinc-400 mb-1">Stav Whitelistu</p>
+                    <div class="flex items-baseline justify-center gap-2">
                         <span id="global-wl-stat" class="text-3xl font-bold text-white tracking-tight">OTEVŘENÝ</span>
                         <span class="text-xs text-zinc-500 font-mono-tech">/ 128 slotů</span>
                     </div>
                 </div>
-                <div class="sm:px-8">
-                    <p class="text-[11px] text-zinc-500 mb-1">Ekonomika & Systémy</p>
+                <div class="sm:px-6">
+                    <p class="text-[11px] text-zinc-400 mb-1">Ekonomika & Systémy</p>
                     <div class="text-3xl font-bold text-white tracking-tight">Custom ESX</div>
-                    <p class="text-[11px] text-emerald-400 flex items-center gap-1.5 mt-0.5">
+                    <p class="text-[11px] text-emerald-400 flex items-center justify-center gap-1.5 mt-0.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 100% No Pay-To-Win
                     </p>
                 </div>
-                <div class="sm:pl-8">
-                    <p class="text-[11px] text-zinc-500 mb-1">Podpora & Komunita</p>
+                <div class="sm:px-6">
+                    <p class="text-[11px] text-zinc-400 mb-1">Podpora & Komunita</p>
                     <div class="text-3xl font-bold text-white tracking-tight">24 / 7</div>
-                    <p class="text-[11px] text-zinc-500 mt-0.5">aktivní A-Team a rychlé tickety</p>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">aktivní A-Team a rychlé tickety</p>
                 </div>
             </div>
         </div>
@@ -202,10 +197,10 @@
         </section>
     </main>
 
-    <!-- PATIČKA S VELKÝM VODOZNAKEM (bez CFX kódů) -->
-    <footer class="relative border-t border-white/[0.06] bg-[#050505] pt-16 pb-10 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6 md:px-10 relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-16">
+    <!-- ČISTÁ PATIČKA BEZ OBŘÍHO NÁPISU HEAVEN -->
+    <footer class="border-t border-white/[0.06] bg-[#050505] pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-6 md:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12">
                 <div class="md:col-span-2 space-y-3">
                     <div class="flex items-center gap-3 font-bold uppercase tracking-tight text-base">
                         <img src="logo.png" alt="HEAVEN" class="w-7 h-7 object-contain" onerror="this.style.display='none'">
@@ -241,11 +236,6 @@
                 <span>© 2026 HEAVEN RP • Nejsme nijak spjati s Rockstar Games ani Take-Two Interactive.</span>
                 <a href="#" class="hover:text-white transition font-mono-tech">Nahoru ↑</a>
             </div>
-        </div>
-
-        <!-- Velký vodoznak v pozadí patičky -->
-        <div class="pointer-events-none select-none text-center font-bold uppercase tracking-tighter text-[22vw] leading-none text-outline-subtle -mb-12 mt-4">
-            HEAVEN
         </div>
     </footer>
 
