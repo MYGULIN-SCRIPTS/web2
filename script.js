@@ -1,6 +1,3 @@
-// ==========================================
-// KONFIGURACE PROJEKTU (UPRAV PODLE SEBE)
-// ==========================================
 const DISCORD_CLIENT_ID = "1575502354172739664";
 const DISCORD_REDIRECT_URI = "https://lssdequinityrp.vercel.app/admin.html";
 const SUPER_ADMIN_IDS = ["947135911907450931"];
@@ -141,15 +138,15 @@ function syncTopNavigation() {
     }
 
     const rightBox = header.querySelector('div > div:last-child');
-    if (rightBox && !document.getElementById('obs-mobile-toggle') && nav) {
+    if (rightBox && !document.getElementById('heaven-mobile-toggle') && nav) {
         const btn = document.createElement('button');
-        btn.id = 'obs-mobile-toggle'; btn.type = 'button';
+        btn.id = 'heaven-mobile-toggle'; btn.type = 'button';
         btn.className = 'lg:hidden p-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-zinc-300 hover:text-white';
         btn.innerHTML = '<i data-lucide="menu" class="w-4 h-4"></i>';
         rightBox.appendChild(btn);
 
         const drawer = document.createElement('div');
-        drawer.id = 'obs-mobile-drawer';
+        drawer.id = 'heaven-mobile-drawer';
         drawer.className = 'hidden lg:hidden bg-[#0a0a0a] border-t border-white/10 px-6 py-4 grid grid-cols-2 gap-3 text-xs font-bold uppercase tracking-widest text-zinc-400';
         drawer.innerHTML = NAV_LINKS.map(item =>
             `<a href="${item.href}" class="py-1.5 ${item.href === currentPage ? 'text-white' : 'hover:text-white'}">${item.label}</a>`
@@ -164,10 +161,10 @@ function syncTopNavigation() {
 function setRuleCategory(cat, btnEl) {
     currentRuleCat = cat;
     document.querySelectorAll('.rule-cat-btn').forEach(b => {
-        b.className = 'rule-cat-btn px-5 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest bg-[#0a0a0a] text-zinc-400 border border-white/10 hover:text-white transition';
+        b.className = 'rule-cat-btn px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest bg-[#0a0a0a] text-zinc-400 border border-white/10 hover:text-white transition';
     });
     if (btnEl) {
-        btnEl.className = 'rule-cat-btn px-5 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest bg-white text-black transition';
+        btnEl.className = 'rule-cat-btn px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest bg-white text-black transition';
     }
     filterRules();
 }
@@ -184,11 +181,11 @@ function filterRules() {
 // === GLOBÁLNÍ NASTAVENÍ (WHITELIST & NÁBOR OPEN/CLOSED) ===
 function listenGlobalSettings() {
     if (!db) return;
-    db.ref('obsidian_settings/wl_open').on('value', snap => {
+    db.ref('heaven_settings/wl_open').on('value', snap => {
         isWlOpen = snap.exists() ? snap.val() : true;
         updateSettingsUI();
     });
-    db.ref('obsidian_settings/nabor_open').on('value', snap => {
+    db.ref('heaven_settings/nabor_open').on('value', snap => {
         isNaborOpen = snap.exists() ? snap.val() : true;
         updateSettingsUI();
     });
@@ -212,7 +209,6 @@ function updateSettingsUI() {
             : '<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Nábor uzavřen';
     }
 
-    // Closed boxes na whitelist.html / nabor.html
     const isWlPage = !!document.getElementById('form-whitelist');
     const isNaborPage = !!document.getElementById('form-nabor');
     const closedBox = document.getElementById(isWlPage ? 'wl-closed-box' : 'nabor-closed-box');
@@ -230,7 +226,6 @@ function updateSettingsUI() {
         }
     }
 
-    // Staff Panel přepínače
     const wlBtn = document.getElementById('admin-toggle-wl-btn'), wlTxt = document.getElementById('admin-wl-status-text');
     if (wlBtn && wlTxt) {
         wlTxt.innerHTML = isWlOpen ? '<strong class="text-white">OTEVŘENÝ</strong>' : '<strong class="text-red-400">UZAVŘENÝ</strong>';
@@ -244,29 +239,28 @@ function updateSettingsUI() {
 }
 
 function toggleWlStatus() {
-    if (db) db.ref('obsidian_settings/wl_open').set(!isWlOpen).then(() => showNotification(!isWlOpen ? "Whitelist OTEVŘEN." : "Whitelist UZAVŘEN.", "success"));
+    if (db) db.ref('heaven_settings/wl_open').set(!isWlOpen).then(() => showNotification(!isWlOpen ? "Whitelist OTEVŘEN." : "Whitelist UZAVŘEN.", "success"));
 }
 
 function toggleNaborStatus() {
-    if (db) db.ref('obsidian_settings/nabor_open').set(!isNaborOpen).then(() => showNotification(!isNaborOpen ? "Nábor OTEVŘEN." : "Nábor UZAVŘEN.", "success"));
+    if (db) db.ref('heaven_settings/nabor_open').set(!isNaborOpen).then(() => showNotification(!isNaborOpen ? "Nábor OTEVŘEN." : "Nábor UZAVŘEN.", "success"));
 }
 
 // === DISCORD OAUTH2 PŘIHLÁŠENÍ ===
 function loginWithDiscord(returnPage = 'ucet.html') {
-    sessionStorage.setItem('obsidian_return_url', returnPage);
+    sessionStorage.setItem('heaven_return_url', returnPage);
     window.location.href = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&response_type=token&redirect_uri=${encodeURIComponent(DISCORD_REDIRECT_URI)}&scope=identify`;
 }
 
 function adminLogout() {
-    localStorage.removeItem('obsidian_discord_token');
-    localStorage.removeItem('obsidian_discord_user');
-    localStorage.removeItem('obsidian_admin_ids_cache');
-    sessionStorage.removeItem('obsidian_return_url');
+    localStorage.removeItem('heaven_discord_token');
+    localStorage.removeItem('heaven_discord_user');
+    localStorage.removeItem('heaven_admin_ids_cache');
+    sessionStorage.removeItem('heaven_return_url');
     window.location.reload();
 }
 
 function renderAuthViews() {
-    // 1. Staff panel
     const loginView = document.getElementById('admin-login-view'), deniedView = document.getElementById('admin-denied-view'), dashView = document.getElementById('admin-dashboard-view');
     if (loginView && dashView) {
         if (!currentDiscordUser) { dashView.classList.add('hidden'); deniedView?.classList.add('hidden'); loginView.classList.remove('hidden'); }
@@ -281,7 +275,6 @@ function renderAuthViews() {
         return;
     }
 
-    // 2. Hráčský účet (ucet.html)
     const ucetContent = document.getElementById('ucet-content'), formGate = document.getElementById('discord-form-gate');
     if (ucetContent && formGate) {
         if (currentDiscordUser) {
@@ -295,7 +288,6 @@ function renderAuthViews() {
         return;
     }
 
-    // 3. Whitelist nebo Nábor formulář
     const formContent = document.getElementById('discord-form-content');
     if (formGate && formContent) {
         const isWlPage = !!document.getElementById('form-whitelist');
@@ -309,7 +301,7 @@ function renderAuthViews() {
             if (uId) uId.innerText = `ID: ${currentDiscordUser.id}`;
             if (uAva) uAva.src = getDiscordAvatar(currentDiscordUser);
 
-            const dbPath = isWlPage ? 'obsidian_whitelist' : 'obsidian_nabor';
+            const dbPath = isWlPage ? 'heaven_whitelist' : 'heaven_nabor';
             const activeBox = document.getElementById(isWlPage ? 'wl-has-active-app' : 'nabor-has-active-app');
             if (activeBox && db) {
                 db.ref(dbPath).orderByChild('discordId').equalTo(currentDiscordUser.id).once('value', snap => {
@@ -333,15 +325,15 @@ async function initDiscordAuth() {
     const hashParams = new URLSearchParams(window.location.hash.slice(1));
     let token = hashParams.get('access_token');
     if (token) {
-        localStorage.setItem('obsidian_discord_token', token);
+        localStorage.setItem('heaven_discord_token', token);
         window.history.replaceState({}, document.title, window.location.pathname);
-        const returnUrl = sessionStorage.getItem('obsidian_return_url');
+        const returnUrl = sessionStorage.getItem('heaven_return_url');
         if (returnUrl && returnUrl !== 'admin.html' && !window.location.pathname.endsWith(returnUrl)) {
-            sessionStorage.removeItem('obsidian_return_url'); window.location.href = returnUrl; return;
+            sessionStorage.removeItem('heaven_return_url'); window.location.href = returnUrl; return;
         }
-    } else token = localStorage.getItem('obsidian_discord_token');
+    } else token = localStorage.getItem('heaven_discord_token');
 
-    const cachedUserStr = localStorage.getItem('obsidian_discord_user'), cachedAdminsStr = localStorage.getItem('obsidian_admin_ids_cache');
+    const cachedUserStr = localStorage.getItem('heaven_discord_user'), cachedAdminsStr = localStorage.getItem('heaven_admin_ids_cache');
     if (cachedAdminsStr) { try { dynamicAdminIds = JSON.parse(cachedAdminsStr); } catch (e) {} }
     if (token && cachedUserStr) { try { currentDiscordUser = JSON.parse(cachedUserStr); renderAuthViews(); } catch (e) {} }
 
@@ -350,15 +342,15 @@ async function initDiscordAuth() {
             const res = await fetch('https://discord.com/api/users/@me', { headers: { authorization: `Bearer ${token}` } });
             if (!res.ok) throw new Error('Invalid token');
             currentDiscordUser = await res.json();
-            localStorage.setItem('obsidian_discord_user', JSON.stringify(currentDiscordUser));
-        } catch (e) { localStorage.removeItem('obsidian_discord_token'); localStorage.removeItem('obsidian_discord_user'); currentDiscordUser = null; }
+            localStorage.setItem('heaven_discord_user', JSON.stringify(currentDiscordUser));
+        } catch (e) { localStorage.removeItem('heaven_discord_token'); localStorage.removeItem('heaven_discord_user'); currentDiscordUser = null; }
     } else currentDiscordUser = null;
 
     if (db) {
-        const adminsSnap = await db.ref('obsidian_admins').once('value');
+        const adminsSnap = await db.ref('heaven_admins').once('value');
         dynamicAdminIds = [...SUPER_ADMIN_IDS];
         adminsSnap.forEach(c => { if (!dynamicAdminIds.includes(c.key)) dynamicAdminIds.push(c.key); });
-        localStorage.setItem('obsidian_admin_ids_cache', JSON.stringify(dynamicAdminIds));
+        localStorage.setItem('heaven_admin_ids_cache', JSON.stringify(dynamicAdminIds));
     }
     renderAuthViews();
 }
@@ -408,8 +400,8 @@ function renderChatMessages(containerId, messagesObj, isAdminView) {
 }
 
 function sendChatMessage(path, isAdminView) {
-    const appId = isAdminView ? activeAdminChatId : (path === 'obsidian_whitelist' ? activeUserWlId : activeUserNaborId);
-    const input = document.getElementById(isAdminView ? 'admin-chat-input' : (path === 'obsidian_whitelist' ? 'user-wl-chat-input' : 'user-nabor-chat-input'));
+    const appId = isAdminView ? activeAdminChatId : (path === 'heaven_whitelist' ? activeUserWlId : activeUserNaborId);
+    const input = document.getElementById(isAdminView ? 'admin-chat-input' : (path === 'heaven_whitelist' ? 'user-wl-chat-input' : 'user-nabor-chat-input'));
     if (!db || !appId || !input || !input.value.trim()) return;
     const text = input.value.trim(); input.value = ''; const now = Date.now();
     db.ref(`${path}/${appId}/messages`).push({
@@ -421,7 +413,7 @@ function sendChatMessage(path, isAdminView) {
 }
 
 function sendNudge(path) {
-    const appId = path === 'obsidian_whitelist' ? activeUserWlId : activeUserNaborId;
+    const appId = path === 'heaven_whitelist' ? activeUserWlId : activeUserNaborId;
     if (!db || !appId || !currentDiscordUser) return;
     const now = Date.now();
     db.ref(`${path}/${appId}`).update({ nudged: true, lastNudge: now });
@@ -445,8 +437,7 @@ function loadUserPortal() {
         }
     };
 
-    // Whitelist listener
-    db.ref('obsidian_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
+    db.ref('heaven_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
         let active = null;
         archiveItems = archiveItems.filter(i => i.kind !== 'Whitelist');
         snap.forEach(c => {
@@ -490,8 +481,7 @@ function loadUserPortal() {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 
-    // Nábor listener
-    db.ref('obsidian_nabor').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
+    db.ref('heaven_nabor').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
         let active = null;
         archiveItems = archiveItems.filter(i => i.kind !== 'Nábor');
         snap.forEach(c => {
@@ -616,7 +606,7 @@ function updateAppStatus(path, id, status) {
 function addNewsArticle(e) {
     e.preventDefault();
     if (!db) return;
-    db.ref('obsidian_news').push({
+    db.ref('heaven_news').push({
         title: document.getElementById('news-title').value.trim(),
         category: document.getElementById('news-category').value,
         photo: document.getElementById('news-photo').value.trim(),
@@ -632,7 +622,7 @@ function addStaffAdmin(e) {
     const id = document.getElementById('new-staff-id').value.trim();
     const label = document.getElementById('new-staff-name').value.trim();
     if (!/^\d{17,20}$/.test(id)) return showNotification("Zadej platné Discord ID (17–20 číslic).", "error");
-    db.ref(`obsidian_admins/${id}`).set({
+    db.ref(`heaven_admins/${id}`).set({
         name: label || 'Staff',
         addedBy: currentDiscordUser.global_name || currentDiscordUser.username,
         timestamp: Date.now()
@@ -645,7 +635,7 @@ function addStaffAdmin(e) {
 
 function removeStaffAdmin(id) {
     if (SUPER_ADMIN_IDS.includes(id)) return showNotification("Zakladatele nelze odebrat!", "error");
-    if (db && confirm("Odebrat přístup do Staff Panelu?")) db.ref(`obsidian_admins/${id}`).remove().then(() => showNotification("Přístup odebrán.", "success"));
+    if (db && confirm("Odebrat přístup do Staff Panelu?")) db.ref(`heaven_admins/${id}`).remove().then(() => showNotification("Přístup odebrán.", "success"));
 }
 
 function deleteEntry(path, id) {
@@ -655,8 +645,7 @@ function deleteEntry(path, id) {
 function loadAdminData() {
     if (!db) return;
 
-    // Whitelist list
-    db.ref('obsidian_whitelist').on('value', snap => {
+    db.ref('heaven_whitelist').on('value', snap => {
         const list = document.getElementById('admin-whitelist-list'), cnt = document.getElementById('count-whitelist');
         if (!list) return;
         const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
@@ -688,11 +677,11 @@ function loadAdminData() {
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openAdminChatModal('obsidian_whitelist', '${r.id}', '${safeName}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
-                            <button onclick="openInterviewModal('obsidian_whitelist', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
-                            <button onclick="updateAppStatus('obsidian_whitelist', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
-                            <button onclick="updateAppStatus('obsidian_whitelist', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
-                            <button onclick="deleteEntry('obsidian_whitelist', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            <button onclick="openAdminChatModal('heaven_whitelist', '${r.id}', '${safeName}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
+                            <button onclick="openInterviewModal('heaven_whitelist', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
+                            <button onclick="updateAppStatus('heaven_whitelist', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
+                            <button onclick="updateAppStatus('heaven_whitelist', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                            <button onclick="deleteEntry('heaven_whitelist', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </div>
                     </div>
                     ${intInfo}
@@ -701,17 +690,16 @@ function loadAdminData() {
                         <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Příběh postavy</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.backstory)}</p></div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">1. Přepadení</span><p class="text-zinc-300">${escapeHtml(r.q1)}</p></div>
+                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">1. Fear RP & Gun Fear</span><p class="text-zinc-300">${escapeHtml(r.q1)}</p></div>
                         <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">2. Discord MG</span><p class="text-zinc-300">${escapeHtml(r.q2)}</p></div>
-                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">3. Crash při akci</span><p class="text-zinc-300">${escapeHtml(r.q3)}</p></div>
+                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">3. Passive RP & Ošetření</span><p class="text-zinc-300">${escapeHtml(r.q3)}</p></div>
                     </div>
                 </div>`;
         }).join('');
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 
-    // Nábor list
-    db.ref('obsidian_nabor').on('value', snap => {
+    db.ref('heaven_nabor').on('value', snap => {
         const list = document.getElementById('admin-nabor-list'), cnt = document.getElementById('count-nabor');
         if (!list) return;
         const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
@@ -743,11 +731,11 @@ function loadAdminData() {
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openAdminChatModal('obsidian_nabor', '${r.id}', '${safeRole}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
-                            <button onclick="openInterviewModal('obsidian_nabor', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
-                            <button onclick="updateAppStatus('obsidian_nabor', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
-                            <button onclick="updateAppStatus('obsidian_nabor', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
-                            <button onclick="deleteEntry('obsidian_nabor', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            <button onclick="openAdminChatModal('heaven_nabor', '${r.id}', '${safeRole}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
+                            <button onclick="openInterviewModal('heaven_nabor', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
+                            <button onclick="updateAppStatus('heaven_nabor', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
+                            <button onclick="updateAppStatus('heaven_nabor', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                            <button onclick="deleteEntry('heaven_nabor', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </div>
                     </div>
                     ${intInfo}
@@ -760,13 +748,12 @@ function loadAdminData() {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 
-    // Staff seznam
-    db.ref('obsidian_admins').on('value', snap => {
+    db.ref('heaven_admins').on('value', snap => {
         const list = document.getElementById('admin-staff-list');
         if (!list) return;
         list.innerHTML = '';
         SUPER_ADMIN_IDS.forEach(id => {
-            list.innerHTML += `<div class="bg-black border border-white/25 p-4 rounded-2xl flex items-center justify-between gap-2"><div><span class="text-xs font-bold text-white uppercase">Founder (Super Admin)</span><div class="mt-1">${renderCopyIdButton(id)}</div></div><span class="text-[10px] font-mono-tech uppercase text-white px-2.5 py-1 bg-white/10 rounded-full">Chráněno</span></div>`;
+            list.innerHTML += `<div class="bg-black border border-white/25 p-4 rounded-2xl flex items-center justify-between gap-2"><div><span class="text-xs font-bold text-white uppercase">Majitel & Head Dev (Super Admin)</span><div class="mt-1">${renderCopyIdButton(id)}</div></div><span class="text-[10px] font-mono-tech uppercase text-white px-2.5 py-1 bg-white/10 rounded-full">Chráněno</span></div>`;
         });
         snap.forEach(c => {
             const val = c.val();
@@ -785,18 +772,17 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchLanyardStatus();
     setInterval(fetchLanyardStatus, 15000);
 
-    document.getElementById('user-wl-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage('obsidian_whitelist', false); });
-    document.getElementById('user-nabor-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage('obsidian_nabor', false); });
+    document.getElementById('user-wl-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage('heaven_whitelist', false); });
+    document.getElementById('user-nabor-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage('heaven_nabor', false); });
     document.getElementById('admin-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendAdminChatMessage(); });
 
-    // Odeslání Whitelistu
     document.getElementById('form-whitelist')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!isWlOpen) return showNotification("Whitelist je momentálně uzavřen!", "error");
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
         const btn = document.getElementById('wl-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
         try {
-            await db.ref('obsidian_whitelist').push({
+            await db.ref('heaven_whitelist').push({
                 icName: document.getElementById('wl-ic-name').value.trim(),
                 age: document.getElementById('wl-age').value.trim(),
                 experience: document.getElementById('wl-experience').value.trim(),
@@ -814,14 +800,13 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat Whitelist žádost'; }
     });
 
-    // Odeslání Náboru
     document.getElementById('form-nabor')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!isNaborOpen) return showNotification("Nábor je momentálně uzavřen!", "error");
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
         const btn = document.getElementById('nabor-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
         try {
-            await db.ref('obsidian_nabor').push({
+            await db.ref('heaven_nabor').push({
                 role: document.getElementById('nabor-role').value,
                 age: document.getElementById('nabor-age').value.trim(),
                 experience: document.getElementById('nabor-experience').value.trim(),
@@ -836,9 +821,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat přihlášku vedení'; }
     });
 
-    // Novinky & Changelog
     if (db) {
-        db.ref('obsidian_news').on('value', snap => {
+        db.ref('heaven_news').on('value', snap => {
             const pub = document.getElementById('public-news-list'), adm = document.getElementById('admin-news-list'), cnt = document.getElementById('count-news');
             const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
             items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -874,7 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <h4 class="text-base font-bold italic uppercase text-white">${escapeHtml(n.title)}</h4>
                             </div>
                         </div>
-                        <button onclick="deleteEntry('obsidian_news', '${n.id}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition shrink-0">Smazat</button>
+                        <button onclick="deleteEntry('heaven_news', '${n.id}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition shrink-0">Smazat</button>
                     </div>`).join('');
             }
         });
