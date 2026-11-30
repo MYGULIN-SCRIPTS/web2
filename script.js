@@ -39,7 +39,6 @@ function registerRevealElements(root = document) {
     const selectors = [
         '.bento-card:not(.hidden):not([data-no-reveal="true"])',
         '.reveal-block',
-        'main section > div:first-child',
         'footer .grid > div'
     ];
     const targets = root.querySelectorAll(selectors.join(','));
@@ -68,7 +67,7 @@ function initScrollExperience() {
                 const progress = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
                 progressBar.style.width = `${progress}%`;
 
-                if (header) header.classList.toggle('is-scrolled', scrollTop > 24);
+                if (header) header.classList.toggle('is-scrolled', scrollTop > 20);
                 if (heroBgImg && scrollTop < 900) {
                     heroBgImg.style.transform = `translateY(${scrollTop * 0.14}px) scale(1.05)`;
                 }
@@ -86,25 +85,15 @@ function initScrollExperience() {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const el = entry.target;
-                const delay = Math.min(batchIndex * 80, 380);
+                const delay = Math.min(batchIndex * 80, 360);
                 el.style.transitionDelay = `${delay}ms`;
                 el.classList.add('is-visible');
                 batchIndex++;
-
                 setTimeout(() => { el.style.transitionDelay = '0ms'; }, 800 + delay);
                 revealObserver.unobserve(el);
             }
         });
-    }, {
-        threshold: 0.05,
-        rootMargin: '0px 0px -30px 0px'
-    });
-
-    const heroBlock = document.querySelector('section:first-of-type > div');
-    if (heroBlock) {
-        heroBlock.classList.add('reveal-item');
-        setTimeout(() => heroBlock.classList.add('is-visible'), 50);
-    }
+    }, { threshold: 0.05, rootMargin: '0px 0px -30px 0px' });
 
     registerRevealElements(document);
 
@@ -201,7 +190,7 @@ async function fetchLanyardStatus() {
         if (!json.success) return;
         const { discord_status, activities, discord_user } = json.data;
 
-        if (dot) dot.className = `absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0c] ${discord_status}`;
+        if (dot) dot.className = `absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0d] ${discord_status}`;
         if (activityText) {
             if (activities && activities.length > 0) {
                 const act = activities.find(a => a.type === 0) || activities[0];
@@ -216,13 +205,13 @@ async function fetchLanyardStatus() {
     } catch (e) { console.error("Lanyard error:", e); }
 }
 
-// === HORNÍ NAVIGACE + INTERAKTIVNÍ PROFILOVÝ DROPDOWN ===
+// === PLOVOUCÍ NAVBAR S IKONKAMI + PROFILOVÝ DROPDOWN ===
 const NAV_LINKS = [
-    { href: 'index.html', label: 'Domů' },
-    { href: 'pravidla.html', label: 'Pravidla' },
-    { href: 'whitelist.html', label: 'Whitelist' },
-    { href: 'tym.html', label: 'Tým' },
-    { href: 'nabor.html', label: 'Nábor' }
+    { href: 'index.html', label: 'Domů', icon: 'home' },
+    { href: 'pravidla.html', label: 'Pravidla', icon: 'book-open' },
+    { href: 'whitelist.html', label: 'Whitelist', icon: 'file-check' },
+    { href: 'tym.html', label: 'Tým', icon: 'users' },
+    { href: 'nabor.html', label: 'Nábor', icon: 'user-plus' }
 ];
 
 function syncTopNavigation() {
@@ -232,18 +221,19 @@ function syncTopNavigation() {
     const nav = header.querySelector('nav');
 
     if (nav) {
-        nav.innerHTML = NAV_LINKS.map(item =>
-            `<a href="${item.href}" class="${item.href === currentPage ? 'text-white font-semibold' : 'hover:text-white transition'}">${item.label}</a>`
-        ).join('\n                ') + `\n                <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="hover:text-white transition">Discord</a>`;
+        nav.innerHTML = NAV_LINKS.map(item => {
+            const active = item.href === currentPage;
+            return `<a href="${item.href}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition ${active ? 'bg-white/10 text-white font-semibold border border-white/10' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'}"><i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i> ${item.label}</a>`;
+        }).join('\n                ');
     }
 
     if (!document.getElementById('heaven-mobile-drawer') && nav) {
         const drawer = document.createElement('div');
         drawer.id = 'heaven-mobile-drawer';
-        drawer.className = 'hidden lg:hidden bg-[#0b0b0c] border-t border-white/10 px-6 py-4 grid grid-cols-2 gap-3 text-xs font-bold uppercase tracking-wider text-zinc-400';
+        drawer.className = 'hidden lg:hidden max-w-6xl mx-auto mt-2 rounded-2xl bg-[#0b0b0d]/95 backdrop-blur-md border border-white/10 px-5 py-4 grid grid-cols-2 gap-2.5 text-xs font-semibold text-zinc-400';
         drawer.innerHTML = NAV_LINKS.map(item =>
-            `<a href="${item.href}" class="py-1.5 ${item.href === currentPage ? 'text-white' : 'hover:text-white'}">${item.label}</a>`
-        ).join('\n        ') + `\n        <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="py-1.5 hover:text-white">Discord</a>`;
+            `<a href="${item.href}" class="flex items-center gap-2 py-2 px-3 rounded-xl ${item.href === currentPage ? 'bg-white/10 text-white' : 'hover:text-white'}"><i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i> ${item.label}</a>`
+        ).join('\n        ') + `\n        <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="flex items-center gap-2 py-2 px-3 rounded-xl hover:text-white"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Discord</a>`;
         header.appendChild(drawer);
     }
 
@@ -277,7 +267,7 @@ function renderNavAuthArea() {
 
         authHtml = `
             <div id="nav-profile-wrapper" class="relative">
-                <button type="button" onclick="toggleProfileDropdown(event)" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl bg-[#0b0b0c] hover:bg-zinc-900 border border-white/15 transition cursor-pointer">
+                <button type="button" onclick="toggleProfileDropdown(event)" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 transition cursor-pointer">
                     <img src="${avatar}" alt="${name}" class="w-7 h-7 rounded-lg object-cover">
                     <span class="text-xs font-semibold text-white max-w-[110px] truncate">${name}</span>
                     <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
@@ -307,14 +297,13 @@ function renderNavAuthArea() {
             </div>`;
     } else {
         authHtml = `
-            <a href="whitelist.html" class="btn-outline !py-2 !px-3.5 text-xs hidden sm:inline-flex">Whitelist</a>
             <button type="button" onclick="loginWithDiscord('${currentPage}')" class="btn-primary !py-2 !px-4 text-xs">
-                <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Přihlásit
+                <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Přihlásit se
             </button>`;
     }
 
     const mobileBtnHtml = `
-        <button type="button" onclick="document.getElementById('heaven-mobile-drawer')?.classList.toggle('hidden')" class="lg:hidden p-2 rounded-xl bg-[#0b0b0c] border border-white/10 text-zinc-300 hover:text-white">
+        <button type="button" onclick="document.getElementById('heaven-mobile-drawer')?.classList.toggle('hidden')" class="lg:hidden p-2 rounded-xl bg-white/[0.05] border border-white/10 text-zinc-300 hover:text-white">
             <i data-lucide="menu" class="w-4 h-4"></i>
         </button>`;
 
@@ -340,7 +329,7 @@ function updateSettingsUI() {
     if (wlStat) wlStat.innerText = isWlOpen ? 'OTEVŘENÝ' : 'UZAVŘENÝ';
 
     const heroPill = document.getElementById('hero-wl-pill');
-    if (heroPill) heroPill.innerText = isWlOpen ? 'WHITELIST OTEVŘENÝ • SERIOUS RP' : 'WHITELIST UZAVŘENÝ • SERIOUS RP';
+    if (heroPill) heroPill.innerText = isWlOpen ? 'WHITELIST OTEVŘENÝ • JEDINEČNÝ ROLEPLAY' : 'WHITELIST UZAVŘENÝ • JEDINEČNÝ ROLEPLAY';
 
     const wlPageBadge = document.getElementById('wl-page-status-badge');
     if (wlPageBadge) wlPageBadge.innerText = isWlOpen ? 'WHITELIST ŽÁDOST • OTEVŘENO' : 'WHITELIST ŽÁDOST • UZAVŘENO';
