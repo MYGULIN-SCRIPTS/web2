@@ -38,7 +38,6 @@
         </div>
     </header>
 
-    <!-- KOMPAKTNÍ HLAVIČKA, ABY BYLA PRVNÍ ČÁST PRAVIDEL HNED VIDĚT -->
     <section class="border-b border-white/[0.06] py-10">
         <div class="max-w-5xl mx-auto px-6 md:px-10">
             <div class="flex items-center gap-3 mb-2">
@@ -54,419 +53,417 @@
         </div>
     </section>
 
-    <!-- VŠECHNA PRAVIDLA V JEDNÉ KARTĚ (data-no-reveal zajistí, že začátek je vidět ihned) -->
-    <main class="max-w-5xl mx-auto px-6 md:px-10 py-10 flex-grow w-full">
-        <div class="bento-card p-7 sm:p-10 md:p-12 space-y-12" data-no-reveal="true">
+    <!-- ROZDĚLENÉ KARTY PRAVIDEL (01 až 07) -->
+    <main class="max-w-5xl mx-auto px-6 md:px-10 py-10 flex-grow w-full space-y-8">
 
-            <!-- 01. ZÁKLADNÍ POJMY & PŘÍKAZY -->
-            <div class="space-y-6">
-                <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-500">01</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">Základní pojmy & Příkazy</h2>
-                </div>
-
-                <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">RP (Roleplay)</h3>
-                        <p>• Hraní vytvořené postavy ve smyšleném herním světě.</p>
-                        <p>• Vždy se snažíme reagovat na situace jako ve skutečnosti.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">IC (In Character)</h3>
-                        <p>• Vše, co se týká vaší postavy (ve hře).</p>
-                        <p>• Vytvořená postava s jinou národností má automaticky vízum po dobu 3 dnů, poté má automaticky Americké občanství.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">OOC (Out of Character)</h3>
-                        <p>• Vše mimo vaši postavu (mimo hru).</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Příkaz /me</h3>
-                        <p class="mb-2">Popisuje určitou činnost a nahrazuje animaci, kterou nelze provést přímo ve hře.</p>
-                        <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs font-mono-tech text-zinc-300 space-y-1">
-                            <div>/me podává doklady</div>
-                            <div>/me sundavá si boty</div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Příkaz /do</h3>
-                        <p>• Slouží k popisu vykonání činnosti s očekáváním reakce nějakého hráče.</p>
-                        <p class="mb-2">• Do <code class="text-white">/do</code> nemůžeme lhát a také psát svoje pocity a myšlenky.</p>
-                        <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs font-mono-tech text-zinc-300 space-y-1">
-                            <div>/do co vidí za jméno na ŘP?</div>
-                            <div>/do jaký je stav pacienta?</div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Příkaz /try</h3>
-                        <p>• Slouží k náhodnému generování odpovědí Ano/Ne.</p>
-                        <p>• Můžete použít, pokud odpověď na <code class="text-white">/do</code> není jasná.</p>
-                    </div>
-                </div>
+        <!-- 01. ZÁKLADNÍ POJMY & PŘÍKAZY (viditelné ihned) -->
+        <section class="bento-card p-7 sm:p-10 space-y-6" data-no-reveal="true">
+            <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
+                <span class="font-mono-tech text-xs text-zinc-500">01</span>
+                <h2 class="text-2xl font-bold uppercase tracking-tight">Základní pojmy & Příkazy</h2>
             </div>
 
-            <!-- 02. ZÁKLADNÍ RP PRAVIDLA -->
-            <div class="reveal-block space-y-6 pt-4 border-t border-white/[0.08]">
-                <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-500">02</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">Obecná RP pravidla</h2>
+            <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">RP (Roleplay)</h3>
+                    <p>• Hraní vytvořené postavy ve smyšleném herním světě.</p>
+                    <p>• Vždy se snažíme reagovat na situace jako ve skutečnosti.</p>
                 </div>
 
-                <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Meta Gaming</h3>
-                        <p>• Je zakázáno využívat jakékoli informace získané OOC v IC.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">IC (In Character)</h3>
+                    <p>• Vše, co se týká vaší postavy (ve hře).</p>
+                    <p>• Vytvořená postava s jinou národností má automaticky vízum po dobu 3 dnů, poté má automaticky Americké občanství.</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Mixing</h3>
-                        <p>• Je zakázáno vyjadřování se s OOC informacemi v rámci IC (např. „počkej jdu něco udělat zachvilku jsem back“).</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">OOC (Out of Character)</h3>
+                    <p>• Vše mimo vaši postavu (mimo hru).</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Mixing Majetku</h3>
-                        <p>• Je zakázáno přenášet majetek z postavy na postavu.</p>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Příkaz /me</h3>
+                    <p class="mb-2">Popisuje určitou činnost a nahrazuje animaci, kterou nelze provést přímo ve hře.</p>
+                    <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs font-mono-tech text-zinc-300 space-y-1">
+                        <div>/me podává doklady</div>
+                        <div>/me sundavá si boty</div>
                     </div>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Passive RP</h3>
-                        <p>• Je potřeba si uvědomit, že veřejné prostory jsou plné lidí, hlavně přes den. Jedná se o několikamilionové město, a i když zrovna okolo vás nejsou hráči ani NPC, musíte počítat s tím, že na hlavních ulicích a veřejných místech vás může kdokoliv vidět a tomu musíte přizpůsobit svoje RP.</p>
-                        <p>• Passive je zmírněn tehdy, když je na serveru noc – pouze v tmavých uličkách, mimo město nebo v downtownu města.</p>
-                        <p class="mb-2">• V případě, že se respawnete do nemocnice, si sami zaRPíte ošetření přes <code class="text-white">/do</code> a <code class="text-white">/stav</code>.</p>
-                        <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs font-mono-tech text-zinc-300">
-                            /doktor Přichází lékař a kontroluje pacienta • /doktor Ošetřuje pacienta
-                        </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Příkaz /do</h3>
+                    <p>• Slouží k popisu vykonání činnosti s očekáváním reakce nějakého hráče.</p>
+                    <p class="mb-2">• Do <code class="text-white">/do</code> nemůžeme lhát a také psát svoje pocity a myšlenky.</p>
+                    <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs font-mono-tech text-zinc-300 space-y-1">
+                        <div>/do co vidí za jméno na ŘP?</div>
+                        <div>/do jaký je stav pacienta?</div>
                     </div>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Powergaming</h3>
-                        <p class="mb-2">Provádění nereálných činností, které by v běžném životě člověk fyzicky nezvládl.</p>
-                        <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs text-zinc-300 space-y-1">
-                            <div>• /me zvedá auto nad hlavu</div>
-                            <div>• Hráč zvedne na /carry další osobu a ta osoba má již v /carry třetí osobu.</div>
-                            <div>• Když na vás míří zbraní osoba, tak se nepokusíte vytasit svou či utéct, protože to s největší pravděpodobností nestihnete.</div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Fail RP</h3>
-                        <p>• Jedná se o pokažení RP akce nějakým pravidlem (PowerGaming, Metagaming atd.).</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Nedostatečná Kvalita RP</h3>
-                        <p>• Chceme, aby byl náš server na nějaké úrovni. Proto pravidlo „nedostatečná kvalita RP“ dohlíží na to, aby každý z vás RPil co nejlépe umí.</p>
-                        <p>• Například když nabouráte ve 300 km/h do stěny, nestačí napsat <code class="text-white">/me oklepává se</code>, dále když třeba EMS zaRPí <code class="text-white">/me propleskává</code>, když byl pán 5krát postřelen. Také když jste mrtví uprostřed RP akce, nesmíte se po 5 minutách rozpadnout na EMS – RP stále probíhá a hráči s vámi mohou mít další plány. Pokud máte pocit, že se již respawnout můžete, zeptejte se první v OOC chatu.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Pravidlo Inventáře</h3>
-                        <p>• Znamená to, že vše, co máte u sebe v inventáři, tak máte u sebe!</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Asspulling</h3>
-                        <p>• Vytahování předmětů, které byste u sebe nemohli mít kvůli velikosti nebo váze (platí i pro animace s objekty).</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">NonRP Driving</h3>
-                        <p>• Vozidla ve hře dokážou věci, které by dokázaly i v realitě. Musíte se řídit tím, co by auto dokázalo v reálném světě.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Opačné Pohlaví</h3>
-                        <p>• Je zakázáno hrát za postavu opačného pohlaví.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">NonRP Acting / Korupce</h3>
-                        <p>• Nereálné chování vaší postavy (např. PD nebudou prodávat zbraně).</p>
-                        <p>• Korupce musí být schválena s pádným IC důvodem v ticketu.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Bugy</h3>
-                        <p>• Bugy se RPí, je zakázáno využívat bugy pro svůj prospěch.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Dokončení RP Akce</h3>
-                        <p>• Každá RP akce se musí doRPit až do konce, ban nebo čekárna se bude řešit až po doRPení.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Příkaz /try</h3>
+                    <p>• Slouží k náhodnému generování odpovědí Ano/Ne.</p>
+                    <p>• Můžete použít, pokud odpověď na <code class="text-white">/do</code> není jasná.</p>
                 </div>
             </div>
+        </section>
 
-            <!-- 03. FEAR & BOJOVÁ PRAVIDLA -->
-            <div class="reveal-block space-y-6 pt-4 border-t border-white/[0.08]">
-                <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-500">03</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">Fear & Bojová pravidla</h2>
-                </div>
-
-                <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Fear RP</h3>
-                        <p>• Je důležité využívat všech emocí postavy, v tomto případě strachu. Když na vás míří zbraní osoba nebo vás někdo chce okrást, nepokusíte se vytasit svou či utéct, protože to s největší pravděpodobností nestihnete.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Not Valuing Your Life (NVL)</h3>
-                        <p>• Existují situace, kdy byste si měli vážit svého života. Když na vás více osob namíří zbraní, nepokusíte se vytasit svou či utéct, protože to s největší pravděpodobností nestihnete.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Gun Fear</h3>
-                        <p>• Strach ze zbraní – když na vás někdo míří, logicky nevytáhnete nebo nestihnete vytáhnout zbraň, pokud není na delší dobu než 3 sekundy nepozorný nebo dokud nebudete mít krytí.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Robbery Fear</h3>
-                        <p>• Jedná se o RPenění strachu z vykrádání. Nemůžete dokola vykrádat, i když je vás hodně. Po vykradení je nutné z místa loupeže neprodleně utéct a nezdržovat se v okolí loupeže.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Jail Fear</h3>
-                        <p>• Hráč má povinnost předvádět určitý strach z vězení, tedy bude dělat vše pro to, aby neskončil ve vězení (Jail 1 rok = 1 minuta reálného času).</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Job Fear</h3>
-                        <p>• V každém zaměstnání byste měli mít tzv. strach z toho, že vás vyhodí/degradují, nebo že právě komunikujete s vyšší pozicí, než jste vy.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">PD Fear</h3>
-                        <p class="mb-2">Každý občan by měl respektovat státní složky a mít strach z určitých možností, které mohou nastat:</p>
-                        <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs text-zinc-300 space-y-1">
-                            <div>1. Zatčení (CPZ)</div>
-                            <div>2. Jail</div>
-                            <div>3. Tazer / Upozorňující střelba v případě (delšího) pronásledování a neuposlechnutí výzvy.</div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Random Death Match (RDM)</h3>
-                        <p>• Útočení na větší počet hráčů bez předešlé RP akce (např. slovní potyčky v posilovně nemusí končit napadením jiného z hráčů).</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Vehicle Death Match (VDM)</h3>
-                        <p>• Bezdůvodné bourání do aut, masové zabíjení lidí a také narážení do objektů pomocí vozidla.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">KOS (Kill On Sight)</h3>
-                        <p>• Zabití na první pohled bez předešlé interakce je zakázáno!</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Combat Log</h3>
-                        <p>• Jedná se o záměrné odpojení a připojení do hry za účelem vyhýbání se následkům RP akce.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Combat ComeBack</h3>
-                        <p>• Jedná se o záměrné zapojení do RP akce, ve které jste již jednou zemřeli, a vrátíte se znovu, abyste pokračovali v RP akci (platí to pro všechny!).</p>
-                    </div>
-                </div>
+        <!-- 02. OBECNÁ RP PRAVIDLA -->
+        <section class="bento-card p-7 sm:p-10 space-y-6">
+            <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
+                <span class="font-mono-tech text-xs text-zinc-500">02</span>
+                <h2 class="text-2xl font-bold uppercase tracking-tight">Obecná RP pravidla</h2>
             </div>
 
-            <!-- 04. CK, PK & ZRANĚNÍ -->
-            <div class="reveal-block space-y-6 pt-4 border-t border-white/[0.08]">
-                <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-500">04</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">CK, PK & Zranění</h2>
+            <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Meta Gaming</h3>
+                    <p>• Je zakázáno využívat jakékoli informace získané OOC v IC.</p>
                 </div>
 
-                <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">CK (Character Kill)</h3>
-                        <p>• Zabití postavy nastálo v herním světě. Na CK je nutný CK Ticket.</p>
-                        <p>• Pokud vás chytí někdo z nelegální frakce na svém pozemku nebo území, tak vám může udělit CK bez schválení, ale musí být u toho boss frakce nebo jeho zástupce.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Self CK</h3>
-                        <p>• Každý hráč si může požádat o CK v ticketu, když k tomu má pádný důvod. Po udělení Self CK je možné další Self CK až za 2 týdny.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Jail CK</h3>
-                        <p>• Jail CK je 50+ let vězení, schvaluje pouze Admin Team, musíte mít dostatečný důkaz na to, abyste mu dali Jail CK.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Situační CK</h3>
-                        <p>• Situační CK může nastat například když si zaRPíte zranění neslučitelná s životem nebo zemřete při něčem, co byste za žádných okolností nepřežili; také vám ho může udělit kdokoliv z hráčů, ale musíte to schválit v OOC chatu.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Player Kill (PK)</h3>
-                        <p>• Aktuální zabití postavy. Postava si pamatuje matně, nepamatuje si co se stalo, nepamatuje si tváře, hlasy! Pamatuje si barvu pokožky, barvu oblečení. Je vážně zraněná a musí se nechat vyšetřit. PK můžete udělat hráči tak, že jej omráčíte tupým předmětem.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Non RP Injuries</h3>
-                        <p>• Každý hráč je povinný RPit zranění v dané situaci. Injuries se zaRPí tehdy, až skončí adrenalinové akce (počas akce stačí RPit zranění ve voice chatu svými slovy/hlasem).</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Gross</h3>
-                        <p>• Nechutný roleplay (Mučení, Kanibalismus, Znásilnění, Zoofilie, Močení na osoby atd.). Je potřeba zjistit souhlas od všech zúčastněných před začátkem akce přes OOC chat.</p>
-                        <p>• Hráč může kdykoliv svůj souhlas odvolat a akt mučení se v tomto případě musí ukončit. Mučení bez předchozího souhlasu všech zúčastněných je zakázáno. Je zakázáno hráči ublížit natolik, aby to na něm zanechalo trvalé následky (př. uříznutí nohy), pokud se nejedná o CK.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">iGross</h3>
-                        <p>• Pravidlo platí pro nelegální frakce (Mafie, Gangy, Cartely). Nelegální frakce mezi sebou mají automaticky schválený gross. Hráč může kdykoliv svůj souhlas odvolat a akt mučení se v tomto případě musí ukončit!</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 05. KRIMINALITA & AKCE -->
-            <div class="reveal-block space-y-6 pt-4 border-t border-white/[0.08]">
-                <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-500">05</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">Kriminalita & Akce</h2>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Mixing</h3>
+                    <p>• Je zakázáno vyjadřování se s OOC informacemi v rámci IC (např. „počkej jdu něco udělat zachvilku jsem back“).</p>
                 </div>
 
-                <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Okrádání (Lootboxing)</h3>
-                        <p>• Přísně zakázáno okrádat hráče bez předchozího RP!</p>
-                        <p>• Přísně zakázáno okrádat mrtvé hráče, které náhodně potkáte ležet na zemi.</p>
-                        <p>• Pokud vstoupíš na území gangu, můžeš být okradený gangem bez předešlé RP akce.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Mixing Majetku</h3>
+                    <p>• Je zakázáno přenášet majetek z postavy na postavu.</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Okrádání PD</h3>
-                        <p>• Okrádání státních složek je zakázáno a je povoleno pouze tehdy, když státní složka vstoupí na území nelegální frakce.</p>
-                        <p>• V takovém případě může být okradena jen o zbraně a věci, které se dají normálně získat (jídlo, mobil, medikit, peníze, dlouhá zbraň, vesta, náboje...); všechny ostatní věci, které se nedají získat nijak jinak než korupcí státní složky, nemůže nikdo odcizit.</p>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Passive RP</h3>
+                    <p>• Je potřeba si uvědomit, že veřejné prostory jsou plné lidí, hlavně přes den. Jedná se o několikamilionové město, a i když zrovna okolo vás nejsou hráči ani NPC, musíte počítat s tím, že na hlavních ulicích a veřejných místech vás může kdokoliv vidět a tomu musíte přizpůsobit svoje RP.</p>
+                    <p>• Passive je zmírněn tehdy, když je na serveru noc – pouze v tmavých uličkách, mimo město nebo v downtownu města.</p>
+                    <p class="mb-2">• V případě, že se respawnete do nemocnice, si sami zaRPíte ošetření přes <code class="text-white">/do</code> a <code class="text-white">/stav</code>.</p>
+                    <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs font-mono-tech text-zinc-300">
+                        /doktor Přichází lékař a kontroluje pacienta • /doktor Ošetřuje pacienta
                     </div>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Traffic Stop</h3>
-                        <p>• PD mají při traffic stopu zákaz prohledávat jen tak vozidlo nebo osobu. Osoba, co je zastavená, nemůže zabít policistu (např. když máte u sebe zbraň a drogy v autě, nebudete hned zabíjet PD; když řekne, že má podezření z prodeje drog atd., máte právo ujíždět, ne ho zabít!).</p>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Powergaming</h3>
+                    <p class="mb-2">Provádění nereálných činností, které by v běžném životě člověk fyzicky nezvládl.</p>
+                    <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs text-zinc-300 space-y-1">
+                        <div>• /me zvedá auto nad hlavu</div>
+                        <div>• Hráč zvedne na /carry další osobu a ta osoba má již v /carry třetí osobu.</div>
+                        <div>• Když na vás míří zbraní osoba, tak se nepokusíte vytasit svou či utéct, protože to s největší pravděpodobností nestihnete.</div>
                     </div>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Cop Baiting</h3>
-                        <p>• Jedná se o úmyslnou provokaci policie bez pádného důvodu (např. střelba na nelegální lokaci za účelem příjezdu PD na místo).</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Fail RP</h3>
+                    <p>• Jedná se o pokažení RP akce nějakým pravidlem (PowerGaming, Metagaming atd.).</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Vykrádání</h3>
-                        <p>• U vykrádání není omezený počet rukojmí, ale je zakázáno RPit jej passivně! Maximální povolená částka za jednoho rukojmího je <strong class="text-white">5 000 $</strong>.</p>
-                        <p>• Během vykrádání je povoleno, aby se jiná nelegální frakce/skupina přidala na stranu vykrádajících (platí pouze pro předchozí RP s vykrádajícím).</p>
-                        <p>• Po zahájení vykrádání je potřeba vyčkat alespoň <strong class="text-white">10 minut</strong> do příjezdu státních složek, pokud do té doby nedojedou, můžete opustit místo.</p>
-                        <p>• Obchod může být vykraden maximálně <strong class="text-white">1× za 1 hodinu</strong> • Banka může být vykradena maximálně <strong class="text-white">1× za 5 hodin</strong>.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Nedostatečná Kvalita RP</h3>
+                    <p>• Chceme, aby byl náš server na nějaké úrovni. Proto pravidlo „nedostatečná kvalita RP“ dohlíží na to, aby každý z vás RPil co nejlépe umí.</p>
+                    <p>• Například když nabouráte ve 300 km/h do stěny, nestačí napsat <code class="text-white">/me oklepává se</code>, dále když třeba EMS zaRPí <code class="text-white">/me propleskává</code>, když byl pán 5krát postřelen. Také když jste mrtví uprostřed RP akce, nesmíte se po 5 minutách rozpadnout na EMS – RP stále probíhá a hráči s vámi mohou mít další plány. Pokud máte pocit, že se již respawnout můžete, zeptejte se první v OOC chatu.</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Únos</h3>
-                        <p>• Je zakázáno unášet lidi bez předchozího RP s nimi v minulosti a pokud to není v souladu s pravidlem Passive RP (např. přes den ve městě za účelem vydělat peníze).</p>
-                        <p>• Nelegální frakce mohou držet unesenou osobu maximálně 24 hodin (jenom po domluvě s hráčem). Státní frakce jako je LSPD/LSSD mohou držet osobu v CPZ 24 hodin (jenom po domluvě s DOJ).</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Pravidlo Inventáře</h3>
+                    <p>• Znamená to, že vše, co máte u sebe v inventáři, tak máte u sebe!</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Kropení</h3>
-                        <p>• Je přísně zakázáno bezdůvodně střílet do vzduchu pro srandu.</p>
-                        <p>• Je přísně zakázáno střílet a zabít někoho, pokud to není v souladu s pravidly: Passive RP, Únos, KOS nebo Traffic Stop.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Asspulling</h3>
+                    <p>• Vytahování předmětů, které byste u sebe nemohli mít kvůli velikosti nebo váze (platí i pro animace s objekty).</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">NonRP Driving</h3>
+                    <p>• Vozidla ve hře dokážou věci, které by dokázaly i v realitě. Musíte se řídit tím, co by auto dokázalo v reálném světě.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Opačné Pohlaví</h3>
+                    <p>• Je zakázáno hrát za postavu opačného pohlaví.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">NonRP Acting / Korupce</h3>
+                    <p>• Nereálné chování vaší postavy (např. PD nebudou prodávat zbraně).</p>
+                    <p>• Korupce musí být schválena s pádným IC důvodem v ticketu.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Bugy</h3>
+                    <p>• Bugy se RPí, je zakázáno využívat bugy pro svůj prospěch.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Dokončení RP Akce</h3>
+                    <p>• Každá RP akce se musí doRPit až do konce, ban nebo čekárna se bude řešit až po doRPení.</p>
                 </div>
             </div>
+        </section>
 
-            <!-- 06. KOMUNITNÍ PRAVIDLA -->
-            <div class="reveal-block space-y-6 pt-4 border-t border-white/[0.08]">
-                <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-500">06</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">Komunitní pravidla</h2>
-                </div>
-
-                <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Základní pravidla</h3>
-                        <p>• Pokud potřebujete pomoc ve hře nebo máte dotaz, vždy se můžete obrátit na ticket, čekárnu nebo ve hře <code class="text-white">/report</code>.</p>
-                        <p>• V případě AFK hráč odpovídá za svoji postavu. Rozhodnutí admina se musí respektovat.</p>
-                        <p>• Je přísně zakázáno si nahrávat voice s AT členy. Je zakázáno psát A-Teamu do soukromých zpráv (DM).</p>
-                        <p>• Nepoužívejte urážlivé a hanlivé výrazy. <strong class="text-white">N-Word je přísně zakázaný.</strong></p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Toxicita</h3>
-                        <p>• Obtěžování, nenávistné projevy, homofobie, transfobie, rasismus, sexismus, ableismus a trollování zde nejsou povoleny. Když vás někdo požádá, abyste přestali, tak přestanete, jinak můžete dostat warn až ban z našeho Discordu/serverů.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Simping / Stream Sniping</h3>
-                        <p>• Znamená to, že když uvidíte streamera nebo random osobu, tak za ní nebudete běhat 24/7, otravovat ji/ho a používat sexuální narážky nebo N-word a jiná nevhodná slova.</p>
-                    </div>
-
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Advertising</h3>
-                        <p>• Zákaz propagace jiných serverů/stránek a portálů. Propagace je i ústně. Pravidlo platí jak IC, tak v OOC chatu i na komunitním Discordu.</p>
-                    </div>
-                </div>
+        <!-- 03. FEAR & BOJOVÁ PRAVIDLA -->
+        <section class="bento-card p-7 sm:p-10 space-y-6">
+            <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
+                <span class="font-mono-tech text-xs text-zinc-500">03</span>
+                <h2 class="text-2xl font-bold uppercase tracking-tight">Fear & Bojová pravidla</h2>
             </div>
 
-            <!-- 07. FRAKČNÍ PRAVIDLA -->
-            <div class="reveal-block space-y-6 pt-4 border-t border-white/[0.08]">
-                <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-500">07</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">Frakční pravidla</h2>
+            <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Fear RP</h3>
+                    <p>• Je důležité využívat všech emocí postavy, v tomto případě strachu. Když na vás míří zbraní osoba nebo vás někdo chce okrást, nepokusíte se vytasit svou či utéct, protože to s největší pravděpodobností nestihnete.</p>
                 </div>
 
-                <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Vstup do frakce</h3>
-                        <p>• Každý člen jakékoliv frakce je povinen mít whitelist.</p>
-                        <p>• Vaše postavy nemohou být součástí dvou stejných/podobných frakcí, čili je zakázáno být součástí dvou mafií, kartelů, gangů ale i dvou LSPD-LSSD sborů.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Not Valuing Your Life (NVL)</h3>
+                    <p>• Existují situace, kdy byste si měli vážit svého života. Když na vás více osob namíří zbraní, nepokusíte se vytasit svou či utéct, protože to s největší pravděpodobností nestihnete.</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Pravidla frakčních Discordů</h3>
-                        <p>• Pokud vlastníte na serveru nějakou frakci nebo nelegálku, tak na vašem Discord serveru musí být minimálně 1 admin a 1 člen vedení a musí mít nahozenou roli, která bude mít administrátora a přístup do všech místností (důvodem je zamezení metagamingu).</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Gun Fear</h3>
+                    <p>• Strach ze zbraní – když na vás někdo míří, logicky nevytáhnete nebo nestihnete vytáhnout zbraň, pokud není na delší dobu než 3 sekundy nepozorný nebo dokud nebudete mít krytí.</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Obsah frakčních Discordů</h3>
-                        <p>• Základní informace o frakci (OOC a IC pravidla), Historie, Hierarchie (seznam členů a jejich pozice), Lore frakce (jak jste přišli do města, jaký je váš cíl, proč jste přišli do města atd.). Každý frakční server spadá pod pravidla Discordu.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Robbery Fear</h3>
+                    <p>• Jedná se o RPenění strachu z vykrádání. Nemůžete dokola vykrádat, i když je vás hodně. Po vykradení je nutné z místa loupeže neprodleně utéct a nezdržovat se v okolí loupeže.</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Založení frakce & Interiéry</h3>
-                        <p>• Minimální počet pro založení frakce jsou 3 hráči. Jestliže se jedná o nějakou frakci, která ještě nepůsobí ve městě, není třeba si zakládat ticket; jestliže se jedná o frakci, co je již zabraná, tak nevytvářejte další! Jestliže se jedná o nějakou dílnu nebo jiný interiér, který je placený, založíte si ticket!</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Jail Fear</h3>
+                    <p>• Hráč má povinnost předvádět určitý strach z vězení, tedy bude dělat vše pro to, aby neskončil ve vězení (Jail 1 rok = 1 minuta reálného času).</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Spojování</h3>
-                        <p>• Povoleno (max. 2 nelegální frakce společně).</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Job Fear</h3>
+                    <p>• V každém zaměstnání byste měli mít tzv. strach z toho, že vás vyhodí/degradují, nebo že právě komunikujete s vyšší pozicí, než jste vy.</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Území nelegálky</h3>
-                        <p>• Při vstupu na pozemek nelegálky může daná nelegálka udělit CK za přítomnosti bosse. Výjimku vytváří státní složky – LSPD/LSSD/EMS. Pokud zrovna není přítomný boss dané frakce, nelegálka si o podání CK může požádat skrze ticket.</p>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">PD Fear</h3>
+                    <p class="mb-2">Každý občan by měl respektovat státní složky a mít strach z určitých možností, které mohou nastat:</p>
+                    <div class="bg-black border border-white/10 rounded-xl p-3.5 text-xs text-zinc-300 space-y-1">
+                        <div>1. Zatčení (CPZ)</div>
+                        <div>2. Jail</div>
+                        <div>3. Tazer / Upozorňující střelba v případě (delšího) pronásledování a neuposlechnutí výzvy.</div>
                     </div>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Pravidlo interiéru</h3>
-                        <p>• Je zakázáno vlézt jiné nelegální skupině jen tak na pozemek, je na to potřebný ticket. Boss frakce může udělit hráči, co vejde na pozemek, interní CK.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Random Death Match (RDM)</h3>
+                    <p>• Útočení na větší počet hráčů bez předešlé RP akce (např. slovní potyčky v posilovně nemusí končit napadením jiného z hráčů).</p>
+                </div>
 
-                    <div>
-                        <h3 class="text-base font-bold uppercase text-white mb-1">Frakční CK</h3>
-                        <p>• Týká se pouze nelegální frakce. Frakční CK může udělit hlava (BOSS) dané frakce pouze hráči, který je v dané frakci evidován. O CK není třeba čekat na schválení žádosti, smrt postavy můžete udělit komukoli z frakce. Pokud tak učiníte, je třeba napsat ticket, abychom vymazali hráči databázi k dané postavě. Po udělení CK se hráč nesmí připojit do frakce po dobu <strong class="text-white">1 týdne</strong>.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Vehicle Death Match (VDM)</h3>
+                    <p>• Bezdůvodné bourání do aut, masové zabíjení lidí a také narážení do objektů pomocí vozidla.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">KOS (Kill On Sight)</h3>
+                    <p>• Zabití na první pohled bez předešlé interakce je zakázáno!</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Combat Log</h3>
+                    <p>• Jedná se o záměrné odpojení a připojení do hry za účelem vyhýbání se následkům RP akce.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Combat ComeBack</h3>
+                    <p>• Jedná se o záměrné zapojení do RP akce, ve které jste již jednou zemřeli, a vrátíte se znovu, abyste pokračovali v RP akci (platí to pro všechny!).</p>
                 </div>
             </div>
+        </section>
 
-        </div>
+        <!-- 04. CK, PK & ZRANĚNÍ -->
+        <section class="bento-card p-7 sm:p-10 space-y-6">
+            <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
+                <span class="font-mono-tech text-xs text-zinc-500">04</span>
+                <h2 class="text-2xl font-bold uppercase tracking-tight">CK, PK & Zranění</h2>
+            </div>
+
+            <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">CK (Character Kill)</h3>
+                    <p>• Zabití postavy nastálo v herním světě. Na CK je nutný CK Ticket.</p>
+                    <p>• Pokud vás chytí někdo z nelegální frakce na svém pozemku nebo území, tak vám může udělit CK bez schválení, ale musí být u toho boss frakce nebo jeho zástupce.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Self CK</h3>
+                    <p>• Každý hráč si může požádat o CK v ticketu, když k tomu má pádný důvod. Po udělení Self CK je možné další Self CK až za 2 týdny.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Jail CK</h3>
+                    <p>• Jail CK je 50+ let vězení, schvaluje pouze Admin Team, musíte mít dostatečný důkaz na to, abyste mu dali Jail CK.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Situační CK</h3>
+                    <p>• Situační CK může nastat například když si zaRPíte zranění neslučitelná s životem nebo zemřete při něčem, co byste za žádných okolností nepřežili; také vám ho může udělit kdokoliv z hráčů, ale musíte to schválit v OOC chatu.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Player Kill (PK)</h3>
+                    <p>• Aktuální zabití postavy. Postava si pamatuje matně, nepamatuje si co se stalo, nepamatuje si tváře, hlasy! Pamatuje si barvu pokožky, barvu oblečení. Je vážně zraněná a musí se nechat vyšetřit. PK můžete udělat hráči tak, že jej omráčíte tupým předmětem.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Non RP Injuries</h3>
+                    <p>• Každý hráč je povinný RPit zranění v dané situaci. Injuries se zaRPí tehdy, až skončí adrenalinové akce (počas akce stačí RPit zranění ve voice chatu svými slovy/hlasem).</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Gross</h3>
+                    <p>• Nechutný roleplay (Mučení, Kanibalismus, Znásilnění, Zoofilie, Močení na osoby atd.). Je potřeba zjistit souhlas od všech zúčastněných před začátkem akce přes OOC chat.</p>
+                    <p>• Hráč může kdykoliv svůj souhlas odvolat a akt mučení se v tomto případě musí ukončit. Mučení bez předchozího souhlasu všech zúčastněných je zakázáno. Je zakázáno hráči ublížit natolik, aby to na něm zanechalo trvalé následky (př. uříznutí nohy), pokud se nejedná o CK.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">iGross</h3>
+                    <p>• Pravidlo platí pro nelegální frakce (Mafie, Gangy, Cartely). Nelegální frakce mezi sebou mají automaticky schválený gross. Hráč může kdykoliv svůj souhlas odvolat a akt mučení se v tomto případě musí ukončit!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 05. KRIMINALITA & AKCE -->
+        <section class="bento-card p-7 sm:p-10 space-y-6">
+            <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
+                <span class="font-mono-tech text-xs text-zinc-500">05</span>
+                <h2 class="text-2xl font-bold uppercase tracking-tight">Kriminalita & Akce</h2>
+            </div>
+
+            <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Okrádání (Lootboxing)</h3>
+                    <p>• Přísně zakázáno okrádat hráče bez předchozího RP!</p>
+                    <p>• Přísně zakázáno okrádat mrtvé hráče, které náhodně potkáte ležet na zemi.</p>
+                    <p>• Pokud vstoupíš na území gangu, můžeš být okradený gangem bez předešlé RP akce.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Okrádání PD</h3>
+                    <p>• Okrádání státních složek je zakázáno a je povoleno pouze tehdy, když státní složka vstoupí na území nelegální frakce.</p>
+                    <p>• V takovém případě může být okradena jen o zbraně a věci, které se dají normálně získat (jídlo, mobil, medikit, peníze, dlouhá zbraň, vesta, náboje...); všechny ostatní věci, které se nedají získat nijak jinak než korupcí státní složky, nemůže nikdo odcizit.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Traffic Stop</h3>
+                    <p>• PD mají při traffic stopu zákaz prohledávat jen tak vozidlo nebo osobu. Osoba, co je zastavená, nemůže zabít policistu (např. když máte u sebe zbraň a drogy v autě, nebudete hned zabíjet PD; když řekne, že má podezření z prodeje drog atd., máte právo ujíždět, ne ho zabít!).</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Cop Baiting</h3>
+                    <p>• Jedná se o úmyslnou provokaci policie bez pádného důvodu (např. střelba na nelegální lokaci za účelem příjezdu PD na místo).</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Vykrádání</h3>
+                    <p>• U vykrádání není omezený počet rukojmí, ale je zakázáno RPit jej passivně! Maximální povolená částka za jednoho rukojmího je <strong class="text-white">5 000 $</strong>.</p>
+                    <p>• Během vykrádání je povoleno, aby se jiná nelegální frakce/skupina přidala na stranu vykrádajících (platí pouze pro předchozí RP s vykrádajícím).</p>
+                    <p>• Po zahájení vykrádání je potřeba vyčkat alespoň <strong class="text-white">10 minut</strong> do příjezdu státních složek, pokud do té doby nedojedou, můžete opustit místo.</p>
+                    <p>• Obchod může být vykraden maximálně <strong class="text-white">1× za 1 hodinu</strong> • Banka může být vykradena maximálně <strong class="text-white">1× za 5 hodin</strong>.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Únos</h3>
+                    <p>• Je zakázáno unášet lidi bez předchozího RP s nimi v minulosti a pokud to není v souladu s pravidlem Passive RP (např. přes den ve městě za účelem vydělat peníze).</p>
+                    <p>• Nelegální frakce mohou držet unesenou osobu maximálně 24 hodin (jenom po domluvě s hráčem). Státní frakce jako je LSPD/LSSD mohou držet osobu v CPZ 24 hodin (jenom po domluvě s DOJ).</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Kropení</h3>
+                    <p>• Je přísně zakázáno bezdůvodně střílet do vzduchu pro srandu.</p>
+                    <p>• Je přísně zakázáno střílet a zabít někoho, pokud to není v souladu s pravidly: Passive RP, Únos, KOS nebo Traffic Stop.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 06. KOMUNITNÍ PRAVIDLA -->
+        <section class="bento-card p-7 sm:p-10 space-y-6">
+            <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
+                <span class="font-mono-tech text-xs text-zinc-500">06</span>
+                <h2 class="text-2xl font-bold uppercase tracking-tight">Komunitní pravidla</h2>
+            </div>
+
+            <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Základní pravidla</h3>
+                    <p>• Pokud potřebujete pomoc ve hře nebo máte dotaz, vždy se můžete obrátit na ticket, čekárnu nebo ve hře <code class="text-white">/report</code>.</p>
+                    <p>• V případě AFK hráč odpovídá za svoji postavu. Rozhodnutí admina se musí respektovat.</p>
+                    <p>• Je přísně zakázáno si nahrávat voice s AT členy. Je zakázáno psát A-Teamu do soukromých zpráv (DM).</p>
+                    <p>• Nepoužívejte urážlivé a hanlivé výrazy. <strong class="text-white">N-Word je přísně zakázaný.</strong></p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Toxicita</h3>
+                    <p>• Obtěžování, nenávistné projevy, homofobie, transfobie, rasismus, sexismus, ableismus a trollování zde nejsou povoleny. Když vás někdo požádá, abyste přestali, tak přestanete, jinak můžete dostat warn až ban z našeho Discordu/serverů.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Simping / Stream Sniping</h3>
+                    <p>• Znamená to, že když uvidíte streamera nebo random osobu, tak za ní nebudete běhat 24/7, otravovat ji/ho a používat sexuální narážky nebo N-word a jiná nevhodná slova.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Advertising</h3>
+                    <p>• Zákaz propagace jiných serverů/stránek a portálů. Propagace je i ústně. Pravidlo platí jak IC, tak v OOC chatu i na komunitním Discordu.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 07. FRAKČNÍ PRAVIDLA -->
+        <section class="bento-card p-7 sm:p-10 space-y-6">
+            <div class="border-b border-white/[0.08] pb-3 flex items-center gap-3">
+                <span class="font-mono-tech text-xs text-zinc-500">07</span>
+                <h2 class="text-2xl font-bold uppercase tracking-tight">Frakční pravidla</h2>
+            </div>
+
+            <div class="space-y-5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Vstup do frakce</h3>
+                    <p>• Každý člen jakékoliv frakce je povinen mít whitelist.</p>
+                    <p>• Vaše postavy nemohou být součástí dvou stejných/podobných frakcí, čili je zakázáno být součástí dvou mafií, kartelů, gangů ale i dvou LSPD-LSSD sborů.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Pravidla frakčních Discordů</h3>
+                    <p>• Pokud vlastníte na serveru nějakou frakci nebo nelegálku, tak na vašem Discord serveru musí být minimálně 1 admin a 1 člen vedení a musí mít nahozenou roli, která bude mít administrátora a přístup do všech místností (důvodem je zamezení metagamingu).</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Obsah frakčních Discordů</h3>
+                    <p>• Základní informace o frakci (OOC a IC pravidla), Historie, Hierarchie (seznam členů a jejich pozice), Lore frakce (jak jste přišli do města, jaký je váš cíl, proč jste přišli do města atd.). Každý frakční server spadá pod pravidla Discordu.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Založení frakce & Interiéry</h3>
+                    <p>• Minimální počet pro založení frakce jsou 3 hráči. Jestliže se jedná o nějakou frakci, která ještě nepůsobí ve městě, není třeba si zakládat ticket; jestliže se jedná o frakci, co je již zabraná, tak nevytvářejte další! Jestliže se jedná o nějakou dílnu nebo jiný interiér, který je placený, založíte si ticket!</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Spojování</h3>
+                    <p>• Povoleno (max. 2 nelegální frakce společně).</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Území nelegálky</h3>
+                    <p>• Při vstupu na pozemek nelegálky může daná nelegálka udělit CK za přítomnosti bosse. Výjimku vytváří státní složky – LSPD/LSSD/EMS. Pokud zrovna není přítomný boss dané frakce, nelegálka si o podání CK může požádat skrze ticket.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Pravidlo interiéru</h3>
+                    <p>• Je zakázáno vlézt jiné nelegální skupině jen tak na pozemek, je na to potřebný ticket. Boss frakce může udělit hráči, co vejde na pozemek, interní CK.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold uppercase text-white mb-1">Frakční CK</h3>
+                    <p>• Týká se pouze nelegální frakce. Frakční CK může udělit hlava (BOSS) dané frakce pouze hráči, který je v dané frakci evidován. O CK není třeba čekat na schválení žádosti, smrt postavy můžete udělit komukoli z frakce. Pokud tak učiníte, je třeba napsat ticket, abychom vymazali hráči databázi k dané postavě. Po udělení CK se hráč nesmí připojit do frakce po dobu <strong class="text-white">1 týdne</strong>.</p>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- ČISTÁ PATIČKA -->
