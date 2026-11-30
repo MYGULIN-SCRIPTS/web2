@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HEAVEN RP — Moje žádosti & Účet</title>
+    <title>NYX RP — Moje žádosti & Účet</title>
     <link rel="icon" type="image/png" href="logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -15,12 +15,12 @@
     <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
     <div id="notification-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- NAVBAR -->
-<header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
+    <!-- PLOVOUCÍ NAVBAR -->
+    <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
         <div class="floating-nav max-w-6xl mx-auto px-5 h-16 rounded-2xl flex justify-between items-center gap-4">
             <a href="index.html" class="text-sm font-bold tracking-tight flex items-center gap-2.5 uppercase shrink-0">
-                <img src="logo.png" alt="HEAVEN" class="w-7 h-7 rounded-lg object-contain" onerror="this.style.display='none'">
-                <span>HEAVEN <span class="text-zinc-500">RP</span></span>
+                <img src="logo.png" alt="NYX RP" class="w-8 h-8 rounded-lg object-contain">
+                <span>NYX <span class="text-zinc-500">RP</span></span>
             </a>
             <nav class="hidden lg:flex items-center gap-1.5 text-xs font-medium text-zinc-400"></nav>
             <div id="nav-auth-area" class="flex items-center gap-2 shrink-0">
@@ -31,7 +31,7 @@
         </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-6 py-14 flex-grow w-full">
+    <main class="max-w-5xl mx-auto px-6 py-12 flex-grow w-full">
         <div id="discord-form-gate" class="hidden max-w-md mx-auto mt-10 bento-card p-10 text-center">
             <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-5">
                 <i data-lucide="user-check" class="w-7 h-7 text-white"></i>
@@ -104,7 +104,7 @@
 
                     <div class="bento-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-3"><i data-lucide="clock" class="w-4 h-4 text-zinc-400 shrink-0"></i><p id="wl-nudge-info" class="text-xs text-zinc-400"></p></div>
-                        <button id="btn-nudge-wl" onclick="sendNudge('heaven_whitelist')" disabled class="px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider flex items-center gap-2 shrink-0"><i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Pobídnout Staff</button>
+                        <button id="btn-nudge-wl" onclick="sendNudge('nyx_whitelist')" disabled class="px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider flex items-center gap-2 shrink-0"><i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Pobídnout Staff</button>
                     </div>
 
                     <div class="bento-card overflow-hidden flex flex-col">
@@ -114,7 +114,7 @@
                         <div id="user-wl-chat-messages" class="p-6 h-80 overflow-y-auto space-y-2 bg-black/50"></div>
                         <div class="p-3 bg-black border-t border-white/[0.08] flex gap-2">
                             <input type="text" id="user-wl-chat-input" placeholder="Napiš zprávu A-Teamu..." class="obs-input !py-2.5">
-                            <button onclick="sendChatMessage('heaven_whitelist', false)" class="btn-primary !py-2.5 shrink-0">Odeslat</button>
+                            <button onclick="sendChatMessage('nyx_whitelist', false)" class="btn-primary !py-2.5 shrink-0">Odeslat</button>
                         </div>
                     </div>
                 </div>
@@ -153,7 +153,7 @@
 
                     <div class="bento-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-3"><i data-lucide="clock" class="w-4 h-4 text-zinc-400 shrink-0"></i><p id="nabor-nudge-info" class="text-xs text-zinc-400"></p></div>
-                        <button id="btn-nudge-nabor" onclick="sendNudge('heaven_nabor')" disabled class="px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider flex items-center gap-2 shrink-0"><i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Pobídnout vedení</button>
+                        <button id="btn-nudge-nabor" onclick="sendNudge('nyx_nabor')" disabled class="px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider flex items-center gap-2 shrink-0"><i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Pobídnout vedení</button>
                     </div>
 
                     <div class="bento-card overflow-hidden flex flex-col">
@@ -163,7 +163,7 @@
                         <div id="user-nabor-chat-messages" class="p-6 h-80 overflow-y-auto space-y-2 bg-black/50"></div>
                         <div class="p-3 bg-black border-t border-white/[0.08] flex gap-2">
                             <input type="text" id="user-nabor-chat-input" placeholder="Napiš zprávu vedení..." class="obs-input !py-2.5">
-                            <button onclick="sendChatMessage('heaven_nabor', false)" class="btn-primary !py-2.5 shrink-0">Odeslat</button>
+                            <button onclick="sendChatMessage('nyx_nabor', false)" class="btn-primary !py-2.5 shrink-0">Odeslat</button>
                         </div>
                     </div>
                 </div>
@@ -179,10 +179,9 @@
         </div>
     </main>
 
-    <!-- ČISTÁ PATIČKA -->
     <footer class="border-t border-white/[0.06] bg-[#050505] py-8">
-        <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-wrap items-center justify-between gap-4 text-[11px] text-zinc-600">
-            <span>© 2026 HEAVEN RP</span>
+        <div class="max-w-6xl mx-auto px-6 md:px-10 flex flex-wrap items-center justify-between gap-4 text-[11px] text-zinc-600">
+            <span>© 2026 NYX RP</span>
             <a href="#" class="hover:text-white transition font-mono-tech">Nahoru ↑</a>
         </div>
     </footer>
