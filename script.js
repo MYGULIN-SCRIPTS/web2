@@ -1,5 +1,5 @@
 const DISCORD_CLIENT_ID = "1575502354172739664";
-const DISCORD_REDIRECT_URI = "https://lssdequinityrp.vercel.app/admin.html";
+const DISCORD_REDIRECT_URI = "https://rpweb-five.vercel.app/admin.html";
 const SUPER_ADMIN_IDS = ["947135911907450931"];
 const LANYARD_USER_ID = "947135911907450931";
 
@@ -227,9 +227,9 @@ function syncTopNavigation() {
         }).join('\n                ');
     }
 
-    if (!document.getElementById('heaven-mobile-drawer') && nav) {
+    if (!document.getElementById('nyx-mobile-drawer') && nav) {
         const drawer = document.createElement('div');
-        drawer.id = 'heaven-mobile-drawer';
+        drawer.id = 'nyx-mobile-drawer';
         drawer.className = 'hidden lg:hidden max-w-6xl mx-auto mt-2 rounded-2xl bg-[#0b0b0d]/95 backdrop-blur-md border border-white/10 px-5 py-4 grid grid-cols-2 gap-2.5 text-xs font-semibold text-zinc-400';
         drawer.innerHTML = NAV_LINKS.map(item =>
             `<a href="${item.href}" class="flex items-center gap-2 py-2 px-3 rounded-xl ${item.href === currentPage ? 'bg-white/10 text-white' : 'hover:text-white'}"><i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i> ${item.label}</a>`
@@ -303,7 +303,7 @@ function renderNavAuthArea() {
     }
 
     const mobileBtnHtml = `
-        <button type="button" onclick="document.getElementById('heaven-mobile-drawer')?.classList.toggle('hidden')" class="lg:hidden p-2 rounded-xl bg-white/[0.05] border border-white/10 text-zinc-300 hover:text-white">
+        <button type="button" onclick="document.getElementById('nyx-mobile-drawer')?.classList.toggle('hidden')" class="lg:hidden p-2 rounded-xl bg-white/[0.05] border border-white/10 text-zinc-300 hover:text-white">
             <i data-lucide="menu" class="w-4 h-4"></i>
         </button>`;
 
@@ -314,11 +314,11 @@ function renderNavAuthArea() {
 // === GLOBÁLNÍ NASTAVENÍ (WHITELIST & NÁBOR OPEN/CLOSED) ===
 function listenGlobalSettings() {
     if (!db) return;
-    db.ref('heaven_settings/wl_open').on('value', snap => {
+    db.ref('nyx_settings/wl_open').on('value', snap => {
         isWlOpen = snap.exists() ? snap.val() : true;
         updateSettingsUI();
     });
-    db.ref('heaven_settings/nabor_open').on('value', snap => {
+    db.ref('nyx_settings/nabor_open').on('value', snap => {
         isNaborOpen = snap.exists() ? snap.val() : true;
         updateSettingsUI();
     });
@@ -368,30 +368,30 @@ function updateSettingsUI() {
 }
 
 function toggleWlStatus() {
-    if (db) db.ref('heaven_settings/wl_open').set(!isWlOpen).then(() => showNotification(!isWlOpen ? "Whitelist OTEVŘEN." : "Whitelist UZAVŘEN.", "success"));
+    if (db) db.ref('nyx_settings/wl_open').set(!isWlOpen).then(() => showNotification(!isWlOpen ? "Whitelist OTEVŘEN." : "Whitelist UZAVŘEN.", "success"));
 }
 
 function toggleNaborStatus() {
-    if (db) db.ref('heaven_settings/nabor_open').set(!isNaborOpen).then(() => showNotification(!isNaborOpen ? "Nábor OTEVŘEN." : "Nábor UZAVŘEN.", "success"));
+    if (db) db.ref('nyx_settings/nabor_open').set(!isNaborOpen).then(() => showNotification(!isNaborOpen ? "Nábor OTEVŘEN." : "Nábor UZAVŘEN.", "success"));
 }
 
 // === DISCORD OAUTH2 PŘIHLÁŠENÍ ===
 function loginWithDiscord(returnPage = 'ucet.html') {
-    sessionStorage.setItem('heaven_return_url', returnPage);
+    sessionStorage.setItem('nyx_return_url', returnPage);
     window.location.href = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&response_type=token&redirect_uri=${encodeURIComponent(DISCORD_REDIRECT_URI)}&scope=identify`;
 }
 
 function adminLogout() {
-    localStorage.removeItem('heaven_discord_token');
-    localStorage.removeItem('heaven_discord_user');
-    localStorage.removeItem('heaven_admin_ids_cache');
-    sessionStorage.removeItem('heaven_return_url');
+    localStorage.removeItem('nyx_discord_token');
+    localStorage.removeItem('nyx_discord_user');
+    localStorage.removeItem('nyx_admin_ids_cache');
+    sessionStorage.removeItem('nyx_return_url');
     window.location.reload();
 }
 
 function listenCurrentUserWlBadge() {
     if (!db || !currentDiscordUser) return;
-    db.ref('heaven_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
+    db.ref('nyx_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
         let latest = null;
         snap.forEach(c => {
             const val = c.val();
@@ -455,7 +455,7 @@ function renderAuthViews() {
             if (uId) uId.innerText = `ID: ${currentDiscordUser.id}`;
             if (uAva) uAva.src = getDiscordAvatar(currentDiscordUser);
 
-            const dbPath = isWlPage ? 'heaven_whitelist' : 'heaven_nabor';
+            const dbPath = isWlPage ? 'nyx_whitelist' : 'nyx_nabor';
             const activeBox = document.getElementById(isWlPage ? 'wl-has-active-app' : 'nabor-has-active-app');
             if (activeBox && db) {
                 db.ref(dbPath).orderByChild('discordId').equalTo(currentDiscordUser.id).once('value', snap => {
@@ -479,15 +479,15 @@ async function initDiscordAuth() {
     const hashParams = new URLSearchParams(window.location.hash.slice(1));
     let token = hashParams.get('access_token');
     if (token) {
-        localStorage.setItem('heaven_discord_token', token);
+        localStorage.setItem('nyx_discord_token', token);
         window.history.replaceState({}, document.title, window.location.pathname);
-        const returnUrl = sessionStorage.getItem('heaven_return_url');
+        const returnUrl = sessionStorage.getItem('nyx_return_url');
         if (returnUrl && returnUrl !== 'admin.html' && !window.location.pathname.endsWith(returnUrl)) {
-            sessionStorage.removeItem('heaven_return_url'); window.location.href = returnUrl; return;
+            sessionStorage.removeItem('nyx_return_url'); window.location.href = returnUrl; return;
         }
-    } else token = localStorage.getItem('heaven_discord_token');
+    } else token = localStorage.getItem('nyx_discord_token');
 
-    const cachedUserStr = localStorage.getItem('heaven_discord_user'), cachedAdminsStr = localStorage.getItem('heaven_admin_ids_cache');
+    const cachedUserStr = localStorage.getItem('nyx_discord_user'), cachedAdminsStr = localStorage.getItem('nyx_admin_ids_cache');
     if (cachedAdminsStr) { try { dynamicAdminIds = JSON.parse(cachedAdminsStr); } catch (e) {} }
     if (token && cachedUserStr) { try { currentDiscordUser = JSON.parse(cachedUserStr); renderAuthViews(); } catch (e) {} }
 
@@ -496,15 +496,15 @@ async function initDiscordAuth() {
             const res = await fetch('https://discord.com/api/users/@me', { headers: { authorization: `Bearer ${token}` } });
             if (!res.ok) throw new Error('Invalid token');
             currentDiscordUser = await res.json();
-            localStorage.setItem('heaven_discord_user', JSON.stringify(currentDiscordUser));
-        } catch (e) { localStorage.removeItem('heaven_discord_token'); localStorage.removeItem('heaven_discord_user'); currentDiscordUser = null; }
+            localStorage.setItem('nyx_discord_user', JSON.stringify(currentDiscordUser));
+        } catch (e) { localStorage.removeItem('nyx_discord_token'); localStorage.removeItem('nyx_discord_user'); currentDiscordUser = null; }
     } else currentDiscordUser = null;
 
     if (db) {
-        const adminsSnap = await db.ref('heaven_admins').once('value');
+        const adminsSnap = await db.ref('nyx_admins').once('value');
         dynamicAdminIds = [...SUPER_ADMIN_IDS];
         adminsSnap.forEach(c => { if (!dynamicAdminIds.includes(c.key)) dynamicAdminIds.push(c.key); });
-        localStorage.setItem('heaven_admin_ids_cache', JSON.stringify(dynamicAdminIds));
+        localStorage.setItem('nyx_admin_ids_cache', JSON.stringify(dynamicAdminIds));
     }
     listenCurrentUserWlBadge();
     renderAuthViews();
@@ -559,8 +559,8 @@ function renderChatMessages(containerId, messagesObj, isAdminView) {
 }
 
 function sendChatMessage(path, isAdminView) {
-    const appId = isAdminView ? activeAdminChatId : (path === 'heaven_whitelist' ? activeUserWlId : activeUserNaborId);
-    const input = document.getElementById(isAdminView ? 'admin-chat-input' : (path === 'heaven_whitelist' ? 'user-wl-chat-input' : 'user-nabor-chat-input'));
+    const appId = isAdminView ? activeAdminChatId : (path === 'nyx_whitelist' ? activeUserWlId : activeUserNaborId);
+    const input = document.getElementById(isAdminView ? 'admin-chat-input' : (path === 'nyx_whitelist' ? 'user-wl-chat-input' : 'user-nabor-chat-input'));
     if (!db || !appId || !input || !input.value.trim()) return;
     const text = input.value.trim(); input.value = ''; const now = Date.now();
     db.ref(`${path}/${appId}/messages`).push({
@@ -572,7 +572,7 @@ function sendChatMessage(path, isAdminView) {
 }
 
 function sendNudge(path) {
-    const appId = path === 'heaven_whitelist' ? activeUserWlId : activeUserNaborId;
+    const appId = path === 'nyx_whitelist' ? activeUserWlId : activeUserNaborId;
     if (!db || !appId || !currentDiscordUser) return;
     const now = Date.now();
     db.ref(`${path}/${appId}`).update({ nudged: true, lastNudge: now });
@@ -596,7 +596,7 @@ function loadUserPortal() {
         }
     };
 
-    db.ref('heaven_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
+    db.ref('nyx_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
         let active = null;
         archiveItems = archiveItems.filter(i => i.kind !== 'Whitelist');
         snap.forEach(c => {
@@ -641,7 +641,7 @@ function loadUserPortal() {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 
-    db.ref('heaven_nabor').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
+    db.ref('nyx_nabor').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
         let active = null;
         archiveItems = archiveItems.filter(i => i.kind !== 'Nábor');
         snap.forEach(c => {
@@ -771,7 +771,7 @@ function updateAppStatus(path, id, status) {
 function addNewsArticle(e) {
     e.preventDefault();
     if (!db) return;
-    db.ref('heaven_news').push({
+    db.ref('nyx_news').push({
         title: document.getElementById('news-title').value.trim(),
         category: document.getElementById('news-category').value,
         photo: document.getElementById('news-photo').value.trim(),
@@ -787,7 +787,7 @@ function addStaffAdmin(e) {
     const id = document.getElementById('new-staff-id').value.trim();
     const label = document.getElementById('new-staff-name').value.trim();
     if (!/^\d{17,20}$/.test(id)) return showNotification("Zadej platné Discord ID (17–20 číslic).", "error");
-    db.ref(`heaven_admins/${id}`).set({
+    db.ref(`nyx_admins/${id}`).set({
         name: label || 'Staff',
         addedBy: currentDiscordUser.global_name || currentDiscordUser.username,
         timestamp: Date.now()
@@ -800,7 +800,7 @@ function addStaffAdmin(e) {
 
 function removeStaffAdmin(id) {
     if (SUPER_ADMIN_IDS.includes(id)) return showNotification("Zakladatele nelze odebrat!", "error");
-    if (db && confirm("Odebrat přístup do Staff Panelu?")) db.ref(`heaven_admins/${id}`).remove().then(() => showNotification("Přístup odebrán.", "success"));
+    if (db && confirm("Odebrat přístup do Staff Panelu?")) db.ref(`nyx_admins/${id}`).remove().then(() => showNotification("Přístup odebrán.", "success"));
 }
 
 function deleteEntry(path, id) {
@@ -810,7 +810,7 @@ function deleteEntry(path, id) {
 function loadAdminData() {
     if (!db) return;
 
-    db.ref('heaven_whitelist').on('value', snap => {
+    db.ref('nyx_whitelist').on('value', snap => {
         const list = document.getElementById('admin-whitelist-list'), cnt = document.getElementById('count-whitelist');
         if (!list) return;
         const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
@@ -842,11 +842,11 @@ function loadAdminData() {
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openAdminChatModal('heaven_whitelist', '${r.id}', '${safeName}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
-                            <button onclick="openInterviewModal('heaven_whitelist', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
-                            <button onclick="updateAppStatus('heaven_whitelist', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
-                            <button onclick="updateAppStatus('heaven_whitelist', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
-                            <button onclick="deleteEntry('heaven_whitelist', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            <button onclick="openAdminChatModal('nyx_whitelist', '${r.id}', '${safeName}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
+                            <button onclick="openInterviewModal('nyx_whitelist', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
+                            <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
+                            <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                            <button onclick="deleteEntry('nyx_whitelist', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </div>
                     </div>
                     ${intInfo}
@@ -864,7 +864,7 @@ function loadAdminData() {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 
-    db.ref('heaven_nabor').on('value', snap => {
+    db.ref('nyx_nabor').on('value', snap => {
         const list = document.getElementById('admin-nabor-list'), cnt = document.getElementById('count-nabor');
         if (!list) return;
         const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
@@ -896,11 +896,11 @@ function loadAdminData() {
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openAdminChatModal('heaven_nabor', '${r.id}', '${safeRole}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
-                            <button onclick="openInterviewModal('heaven_nabor', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
-                            <button onclick="updateAppStatus('heaven_nabor', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
-                            <button onclick="updateAppStatus('heaven_nabor', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
-                            <button onclick="deleteEntry('heaven_nabor', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            <button onclick="openAdminChatModal('nyx_nabor', '${r.id}', '${safeRole}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
+                            <button onclick="openInterviewModal('nyx_nabor', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
+                            <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
+                            <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                            <button onclick="deleteEntry('nyx_nabor', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </div>
                     </div>
                     ${intInfo}
@@ -913,7 +913,7 @@ function loadAdminData() {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 
-    db.ref('heaven_admins').on('value', snap => {
+    db.ref('nyx_admins').on('value', snap => {
         const list = document.getElementById('admin-staff-list');
         if (!list) return;
         list.innerHTML = '';
@@ -938,8 +938,8 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchLanyardStatus();
     setInterval(fetchLanyardStatus, 15000);
 
-    document.getElementById('user-wl-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage('heaven_whitelist', false); });
-    document.getElementById('user-nabor-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage('heaven_nabor', false); });
+    document.getElementById('user-wl-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage('nyx_whitelist', false); });
+    document.getElementById('user-nabor-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage('nyx_nabor', false); });
     document.getElementById('admin-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') sendAdminChatMessage(); });
 
     document.getElementById('form-whitelist')?.addEventListener('submit', async (e) => {
@@ -948,7 +948,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
         const btn = document.getElementById('wl-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
         try {
-            await db.ref('heaven_whitelist').push({
+            await db.ref('nyx_whitelist').push({
                 icName: document.getElementById('wl-ic-name').value.trim(),
                 age: document.getElementById('wl-age').value.trim(),
                 experience: document.getElementById('wl-experience').value.trim(),
@@ -972,7 +972,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
         const btn = document.getElementById('nabor-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
         try {
-            await db.ref('heaven_nabor').push({
+            await db.ref('nyx_nabor').push({
                 role: document.getElementById('nabor-role').value,
                 age: document.getElementById('nabor-age').value.trim(),
                 experience: document.getElementById('nabor-experience').value.trim(),
@@ -988,7 +988,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (db) {
-        db.ref('heaven_news').on('value', snap => {
+        db.ref('nyx_news').on('value', snap => {
             const pub = document.getElementById('public-news-list'), adm = document.getElementById('admin-news-list'), cnt = document.getElementById('count-news');
             const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
             items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -1024,7 +1024,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <h4 class="text-base font-bold uppercase text-white">${escapeHtml(n.title)}</h4>
                             </div>
                         </div>
-                        <button onclick="deleteEntry('heaven_news', '${n.id}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition shrink-0">Smazat</button>
+                        <button onclick="deleteEntry('nyx_news', '${n.id}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition shrink-0">Smazat</button>
                     </div>`).join('');
             }
         });
