@@ -33,6 +33,15 @@ if (typeof firebase !== 'undefined') {
     } catch (e) { console.error("Firebase init error:", e); }
 }
 
+function selectNaborRole(roleName) {
+    const sel = document.getElementById('nabor-role');
+    if (sel) {
+        sel.value = roleName;
+        sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showNotification(`Vybrána pozice: ${roleName}`, "success");
+    }
+}
+
 // === SCROLL REVEAL, PROGRESS BAR & PARALLAX ===
 function registerRevealElements(root = document) {
     if (!revealObserver) return;
@@ -205,7 +214,7 @@ async function fetchLanyardStatus() {
     } catch (e) { console.error("Lanyard error:", e); }
 }
 
-// === PLOVOUCÍ NAVBAR S IKONKAMI + PROFILOVÝ DROPDOWN ===
+// === PLOVOUCÍ NAVBAR S IKONKAMI + VLASTNÍ KOMPAKTNÍ PROFILOVÉ MENU ===
 const NAV_LINKS = [
     { href: 'index.html', label: 'Domů', icon: 'home' },
     { href: 'pravidla.html', label: 'Pravidla', icon: 'book-open' },
@@ -261,38 +270,36 @@ function renderNavAuthArea() {
     let authHtml = '';
     if (currentDiscordUser) {
         const name = escapeHtml(currentDiscordUser.global_name || currentDiscordUser.username);
-        const handle = escapeHtml(currentDiscordUser.username);
         const avatar = getDiscordAvatar(currentDiscordUser);
         const isStaff = dynamicAdminIds.includes(currentDiscordUser.id);
 
         authHtml = `
             <div id="nav-profile-wrapper" class="relative">
-                <button type="button" onclick="toggleProfileDropdown(event)" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 transition cursor-pointer">
-                    <img src="${avatar}" alt="${name}" class="w-7 h-7 rounded-lg object-cover">
-                    <span class="text-xs font-semibold text-white max-w-[110px] truncate">${name}</span>
-                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+                <button type="button" onclick="toggleProfileDropdown(event)" class="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl bg-white text-black font-bold text-xs transition hover:bg-zinc-200 cursor-pointer">
+                    <img src="${avatar}" alt="${name}" class="w-6 h-6 rounded-lg object-cover">
+                    <span class="max-w-[100px] truncate">${name}</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
                 </button>
 
-                <div id="nav-profile-dropdown" class="hidden absolute right-0 mt-2.5 w-60 rounded-2xl bg-[#0d0d0f] border border-white/15 shadow-2xl p-3 space-y-3 z-50">
-                    <div class="flex items-center gap-3 pb-2.5 border-b border-white/[0.08]">
-                        <img src="${avatar}" alt="${name}" class="w-10 h-10 rounded-xl object-cover shrink-0">
+                <div id="nav-profile-dropdown" class="hidden absolute right-0 mt-2.5 w-64 rounded-2xl bg-[#0b0b0d] border border-white/15 shadow-2xl p-3.5 space-y-3 z-50">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
                         <div class="min-w-0">
+                            <span class="text-[9px] font-mono-tech uppercase tracking-widest text-zinc-500 block">Přihlášený účet</span>
                             <div class="text-xs font-bold text-white truncate">${name}</div>
-                            <div class="text-[11px] font-mono-tech text-zinc-500 truncate">@${handle}</div>
                         </div>
+                        ${getWlPillHtml(userWlStatus)}
                     </div>
 
-                    <div>${getWlPillHtml(userWlStatus)}</div>
-
-                    <div class="space-y-1 pt-1 border-t border-white/[0.08] text-xs">
-                        <a href="ucet.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.06] transition">
-                            <i data-lucide="file-text" class="w-3.5 h-3.5 text-zinc-400"></i> Moje žádost
+                    <div class="grid ${isStaff ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                        <a href="ucet.html" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-white/[0.04] hover:bg-white text-zinc-300 hover:text-black border border-white/[0.08] text-[11px] font-bold transition">
+                            <i data-lucide="user" class="w-4 h-4"></i> Můj Účet
                         </a>
-                        ${isStaff ? `<a href="admin.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.06] transition"><i data-lucide="shield" class="w-3.5 h-3.5 text-zinc-400"></i> Staff Panel</a>` : ''}
-                        <button type="button" onclick="adminLogout()" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition text-left cursor-pointer">
-                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Odhlásit se
-                        </button>
+                        ${isStaff ? `<a href="admin.html" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-white/[0.04] hover:bg-white text-zinc-300 hover:text-black border border-white/[0.08] text-[11px] font-bold transition"><i data-lucide="shield" class="w-4 h-4"></i> Staff</a>` : ''}
                     </div>
+
+                    <button type="button" onclick="adminLogout()" class="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Odhlásit se
+                    </button>
                 </div>
             </div>`;
     } else {
@@ -335,7 +342,7 @@ function updateSettingsUI() {
     if (wlPageBadge) wlPageBadge.innerText = isWlOpen ? 'WHITELIST ŽÁDOST • OTEVŘENO' : 'WHITELIST ŽÁDOST • UZAVŘENO';
 
     const naborPageBadge = document.getElementById('nabor-page-status-badge');
-    if (naborPageBadge) naborPageBadge.innerText = isNaborOpen ? 'NÁBOR • TRIAL MODERÁTOR & DEV' : 'NÁBOR • MOMENTÁLNĚ UZAVŘENO';
+    if (naborPageBadge) naborPageBadge.innerText = isNaborOpen ? 'NÁBOR • OTEVŘENÉ POZICE' : 'NÁBOR • MOMENTÁLNĚ UZAVŘENO';
 
     const isWlPage = !!document.getElementById('form-whitelist');
     const isNaborPage = !!document.getElementById('form-nabor');
