@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="cs" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBSIDIAN RP | Můj Účet</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen relative flex flex-col antialiased selection:bg-white selection:text-black">
+    <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
+    <div id="notification-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <header class="sticky top-0 w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 md:px-10 h-20 flex justify-between items-center gap-4">
+            <a href="index.html" class="text-lg font-bold tracking-tighter flex items-center gap-3 italic uppercase shrink-0">
+                <img src="logo.png" alt="Logo" class="w-9 h-9 rounded-full object-cover border border-white/20" onerror="this.style.display='none'">
+                <span>OBSIDIAN <span class="text-zinc-500">RP</span></span>
+            </a>
+            <nav class="hidden lg:flex items-center gap-8 text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500">
+                <a href="index.html" class="hover:text-white transition">Domů</a>
+                <a href="pravidla.html" class="hover:text-white transition">Pravidla</a>
+                <a href="tym.html" class="hover:text-white transition">Tým</a>
+                <a href="whitelist.html" class="hover:text-white transition">Whitelist</a>
+                <a href="nabor.html" class="hover:text-white transition">Nábor</a>
+            </nav>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="admin.html" title="Staff Panel" class="p-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-zinc-400 hover:text-white transition"><i data-lucide="lock" class="w-4 h-4"></i></a>
+                <a href="ucet.html" class="btn-primary !py-2.5 !px-4"><i data-lucide="user" class="w-3.5 h-3.5"></i> Účet</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-14 flex-grow w-full">
+        <!-- Login gate -->
+        <div id="discord-form-gate" class="hidden max-w-md mx-auto mt-10 bento-card p-10 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-5">
+                <i data-lucide="user-check" class="w-7 h-7 text-white"></i>
+            </div>
+            <h1 class="text-3xl font-bold italic uppercase mb-2">Hráčský Portál</h1>
+            <p class="text-xs text-zinc-400 italic mb-7">Přihlas se přes Discord pro sledování stavu Whitelistu, náboru, termínů pohovorů a přímý chat se Staff.</p>
+            <button onclick="loginWithDiscord('ucet.html')" class="btn-primary w-full"><i data-lucide="log-in" class="w-4 h-4"></i> Přihlásit se přes Discord</button>
+        </div>
+
+        <!-- Logged in content -->
+        <div id="ucet-content" class="hidden space-y-6">
+            <!-- Profile header -->
+            <div class="bento-card p-6 md:p-8 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <img id="ucet-user-avatar" src="" alt="Profil" class="w-16 h-16 rounded-2xl border border-white/20 object-cover">
+                    <div>
+                        <span class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">Hráčský profil</span>
+                        <h1 id="ucet-user-name" class="text-2xl sm:text-3xl font-bold italic uppercase text-white"></h1>
+                        <div id="ucet-user-id-box" class="mt-1"></div>
+                    </div>
+                </div>
+                <button onclick="adminLogout()" class="btn-outline !border-red-500/30 !text-red-400 hover:!bg-red-500/10 !py-2.5 !px-4">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Odhlásit se
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="bento-card p-2 flex flex-wrap gap-2">
+                <button id="btn-ucet-tab-wl" onclick="switchUcetTab('wl')" class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest bg-white text-black transition">
+                    <i data-lucide="file-check" class="w-4 h-4"></i> Whitelist
+                </button>
+                <button id="btn-ucet-tab-nabor" onclick="switchUcetTab('nabor')" class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                    <i data-lucide="users" class="w-4 h-4"></i> Nábor
+                </button>
+                <button id="btn-ucet-tab-archiv" onclick="switchUcetTab('archiv')" class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                    <i data-lucide="archive" class="w-4 h-4"></i> Archiv (<span id="ucet-archive-count">0</span>)
+                </button>
+            </div>
+
+            <!-- TAB 1: WHITELIST -->
+            <div id="ucet-tab-wl" class="space-y-6">
+                <div id="ucet-no-wl" class="hidden bento-card p-10 text-center">
+                    <h3 class="text-2xl font-bold italic uppercase mb-2">Nemáš aktivní Whitelist žádost</h3>
+                    <p class="text-xs text-zinc-400 italic max-w-md mx-auto mb-6">Momentálně neevidujeme žádnou otevřenou žádost o Whitelist.</p>
+                    <a href="whitelist.html" class="btn-primary">Podat Whitelist žádost</a>
+                </div>
+
+                <div id="ucet-active-wl" class="hidden space-y-6">
+                    <div class="bento-card p-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+                            <div>
+                                <span class="text-[10px] font-mono-tech uppercase text-zinc-500">Aktivní Whitelist</span>
+                                <h3 id="active-wl-name" class="text-2xl font-bold italic uppercase mt-0.5"></h3>
+                                <p class="text-xs font-mono-tech text-zinc-500 mt-1">Podáno: <span id="active-wl-date"></span></p>
+                            </div>
+                            <div id="active-wl-status"></div>
+                        </div>
+                        <div id="wl-timeline" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    </div>
+
+                    <div id="wl-interview-card" class="hidden bento-card !border-white/30 p-7">
+                        <div class="flex items-center gap-3 mb-4"><i data-lucide="calendar-clock" class="w-5 h-5 text-white"></i><h3 class="text-xl font-bold italic uppercase">Pozvánka na Whitelist pohovor</h3></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                            <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Datum</span><span id="wl-int-date" class="text-base font-bold text-white font-mono-tech"></span></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Čas</span><span id="wl-int-time" class="text-base font-bold text-white font-mono-tech"></span></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Místnost</span><span id="wl-int-location" class="text-sm font-bold text-white"></span></div>
+                        </div>
+                        <div id="wl-int-note-box" class="hidden bg-black border border-white/10 p-4 rounded-2xl text-xs text-zinc-300"><strong class="text-white font-mono-tech uppercase text-[10px] block mb-1">Pokyny od Staff:</strong><span id="wl-int-note"></span></div>
+                    </div>
+
+                    <div class="bento-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3"><i data-lucide="clock" class="w-4 h-4 text-zinc-400 shrink-0"></i><p id="wl-nudge-info" class="text-xs text-zinc-400 italic"></p></div>
+                        <button id="btn-nudge-wl" onclick="sendNudge('obsidian_whitelist')" disabled class="px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 shrink-0"><i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Pobídnout Staff</button>
+                    </div>
+
+                    <div class="bento-card overflow-hidden flex flex-col">
+                        <div class="px-6 py-4 bg-black border-b border-white/10 flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-widest text-white flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> Komunikace se Staff</span>
+                        </div>
+                        <div id="user-wl-chat-messages" class="p-6 h-80 overflow-y-auto space-y-2 bg-black/50"></div>
+                        <div class="p-3 bg-black border-t border-white/10 flex gap-2">
+                            <input type="text" id="user-wl-chat-input" placeholder="Napiš zprávu A-Teamu..." class="obs-input !py-2.5">
+                            <button onclick="sendChatMessage('obsidian_whitelist', false)" class="btn-primary !py-2.5 shrink-0">Odeslat</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: NÁBOR -->
+            <div id="ucet-tab-nabor" class="hidden space-y-6">
+                <div id="ucet-no-nabor" class="hidden bento-card p-10 text-center">
+                    <h3 class="text-2xl font-bold italic uppercase mb-2">Nemáš aktivní přihlášku do týmu</h3>
+                    <p class="text-xs text-zinc-400 italic max-w-md mx-auto mb-6">Momentálně neevidujeme žádnou otevřenou přihlášku do A-Teamu nebo frakce.</p>
+                    <a href="nabor.html" class="btn-primary">Podat přihlášku</a>
+                </div>
+
+                <div id="ucet-active-nabor" class="hidden space-y-6">
+                    <div class="bento-card p-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+                            <div>
+                                <span class="text-[10px] font-mono-tech uppercase text-zinc-500">Aktivní přihláška</span>
+                                <h3 id="active-nabor-role" class="text-2xl font-bold italic uppercase mt-0.5"></h3>
+                                <p class="text-xs font-mono-tech text-zinc-500 mt-1">Podáno: <span id="active-nabor-date"></span></p>
+                            </div>
+                            <div id="active-nabor-status"></div>
+                        </div>
+                        <div id="nabor-timeline" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    </div>
+
+                    <div id="nabor-interview-card" class="hidden bento-card !border-white/30 p-7">
+                        <div class="flex items-center gap-3 mb-4"><i data-lucide="calendar-clock" class="w-5 h-5 text-white"></i><h3 class="text-xl font-bold italic uppercase">Pozvánka na pohovor</h3></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                            <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Datum</span><span id="nabor-int-date" class="text-base font-bold text-white font-mono-tech"></span></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Čas</span><span id="nabor-int-time" class="text-base font-bold text-white font-mono-tech"></span></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Místnost</span><span id="nabor-int-location" class="text-sm font-bold text-white"></span></div>
+                        </div>
+                        <div id="nabor-int-note-box" class="hidden bg-black border border-white/10 p-4 rounded-2xl text-xs text-zinc-300"><strong class="text-white font-mono-tech uppercase text-[10px] block mb-1">Pokyny od vedení:</strong><span id="nabor-int-note"></span></div>
+                    </div>
+
+                    <div class="bento-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3"><i data-lucide="clock" class="w-4 h-4 text-zinc-400 shrink-0"></i><p id="nabor-nudge-info" class="text-xs text-zinc-400 italic"></p></div>
+                        <button id="btn-nudge-nabor" onclick="sendNudge('obsidian_nabor')" disabled class="px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 shrink-0"><i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Pobídnout vedení</button>
+                    </div>
+
+                    <div class="bento-card overflow-hidden flex flex-col">
+                        <div class="px-6 py-4 bg-black border-b border-white/10 flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-widest text-white flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> Komunikace s vedením</span>
+                        </div>
+                        <div id="user-nabor-chat-messages" class="p-6 h-80 overflow-y-auto space-y-2 bg-black/50"></div>
+                        <div class="p-3 bg-black border-t border-white/10 flex gap-2">
+                            <input type="text" id="user-nabor-chat-input" placeholder="Napiš zprávu vedení..." class="obs-input !py-2.5">
+                            <button onclick="sendChatMessage('obsidian_nabor', false)" class="btn-primary !py-2.5 shrink-0">Odeslat</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ARCHIV -->
+            <div id="ucet-tab-archiv" class="hidden space-y-4">
+                <h2 class="text-2xl font-bold italic uppercase">Archiv uzavřených žádostí</h2>
+                <div id="ucet-archive-list" class="space-y-3">
+                    <div class="bento-card p-8 text-xs text-zinc-500 italic text-center">Zatím nemáš žádné uzavřené žádosti.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-10 border-t border-white/5 text-center text-[10px] text-white/40 tracking-[0.35em] uppercase italic">
+        © 2026 OBSIDIAN RP
+    </footer>
+    <script src="script.js"></script>
+    <script>if (typeof lucide !== 'undefined') lucide.createIcons();</script>
+</body>
+</html>
