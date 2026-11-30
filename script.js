@@ -25,12 +25,114 @@ let isWlOpen = true;
 let isNaborOpen = true;
 let dynamicAdminIds = [...SUPER_ADMIN_IDS];
 let currentRuleCat = 'all';
+let revealObserver = null;
 
 if (typeof firebase !== 'undefined') {
     try {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.database();
     } catch (e) { console.error("Firebase init error:", e); }
+}
+
+// === SCROLL REVEAL, PROGRESS BAR & PARALLAX ===
+function registerRevealElements(root = document) {
+    if (!revealObserver) return;
+    const selectors = [
+        '.bento-card:not(.hidden)',
+        'main section > div:first-child',
+        'footer .grid > div'
+    ];
+    const targets = root.querySelectorAll(selectors.join(','));
+    targets.forEach(el => {
+        if (el.dataset.revealBound) return;
+        el.dataset.revealBound = '1';
+        el.classList.add('reveal-item');
+        revealObserver.observe(el);
+    });
+}
+
+function initScrollExperience() {
+    // 1. Horní progress bar
+    const progressBar = document.createElement('div');
+    progressBar.id = 'scroll-progress-bar';
+    document.body.prepend(progressBar);
+
+    const header = document.querySelector('header');
+    const heroBgImg = document.querySelector('section:first-of-type img');
+    let ticking = false;
+
+    const onScroll = () => {
+        if (!ticking) {
+            window.requestAnimationFrame(() => {
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const progress = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+                progressBar.style.width = `${progress}%`;
+
+                if (header) {
+                    header.classList.toggle('is-scrolled', scrollTop > 24);
+                }
+                if (heroBgImg && scrollTop < 900) {
+                    heroBgImg.style.transform = `translateY(${scrollTop * 0.16}px) scale(1.04)`;
+                }
+                ticking = false;
+            });
+            ticking = true;
+        }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // 2. Postupné "přiskakování" prvků při scrollování
+    revealObserver = new IntersectionObserver((entries) => {
+        let batchIndex = 0;
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const el = entry.target;
+                const delay = Math.min(batchIndex * 85, 420);
+                el.style.transitionDelay = `${delay}ms`;
+                el.classList.add('is-visible');
+                batchIndex++;
+
+                // Po dokončení animace vynulujeme delay, aby hover reagoval okamžitě
+                setTimeout(() => {
+                    el.style.transitionDelay = '0ms';
+                }, 850 + delay);
+
+                revealObserver.unobserve(el);
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -40px 0px'
+    });
+
+    // Úvodní jemné vyjetí Hero obsahu
+    const heroBlock = document.querySelector('section:first-of-type > div.max-w-7xl');
+    if (heroBlock) {
+        heroBlock.classList.add('reveal-item');
+        setTimeout(() => heroBlock.classList.add('is-visible'), 60);
+    }
+
+    registerRevealElements(document);
+
+    // 3. Sledování dynamicky načtených karet z Firebase (novinky, žádosti, archiv)
+    const mutationObserver = new MutationObserver((mutations) => {
+        mutations.forEach(m => {
+            m.addedNodes.forEach(node => {
+                if (node.nodeType === 1) {
+                    if (node.matches && node.matches('.bento-card')) {
+                        registerRevealElements(node.parentElement || document);
+                    } else if (node.querySelectorAll) {
+                        registerRevealElements(node);
+                    }
+                }
+            });
+        });
+    });
+
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
 }
 
 // === POMOCNÉ FUNKCE ===
@@ -247,7 +349,9 @@ function filterRules() {
     document.querySelectorAll('.rule-item').forEach(card => {
         const catMatch = currentRuleCat === 'all' || card.dataset.cat === currentRuleCat;
         const textMatch = card.innerText.toLowerCase().includes(q);
-        card.style.display = (catMatch && textMatch) ? '' : 'none';
+        const show = catMatch && textMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) card.classList.add('is-visible');
     });
 }
 
@@ -287,6 +391,7 @@ function updateSettingsUI() {
         const openFlag = isWlPage ? isWlOpen : isNaborOpen;
         if (!openFlag) {
             closedBox.classList.remove('hidden');
+            closedBox.classList.add('is-visible');
             formContent?.classList.add('hidden');
             formGate?.classList.add('hidden');
         } else {
@@ -343,18 +448,25 @@ function listenCurrentUserWlBadge() {
     });
 }
 
+function showBoxAnimated(el) {
+    if (!el) return;
+    el.classList.remove('hidden');
+    requestAnimationFrame(() => el.classList.add('is-visible'));
+}
+
 function renderAuthViews() {
     renderNavAuthArea();
 
     const loginView = document.getElementById('admin-login-view'), deniedView = document.getElementById('admin-denied-view'), dashView = document.getElementById('admin-dashboard-view');
     if (loginView && dashView) {
-        if (!currentDiscordUser) { dashView.classList.add('hidden'); deniedView?.classList.add('hidden'); loginView.classList.remove('hidden'); }
-        else if (!dynamicAdminIds.includes(currentDiscordUser.id)) { loginView.classList.add('hidden'); dashView.classList.add('hidden'); deniedView?.classList.remove('hidden'); }
+        if (!currentDiscordUser) { dashView.classList.add('hidden'); deniedView?.classList.add('hidden'); showBoxAnimated(loginView); }
+        else if (!dynamicAdminIds.includes(currentDiscordUser.id)) { loginView.classList.add('hidden'); dashView.classList.add('hidden'); showBoxAnimated(deniedView); }
         else {
             loginView.classList.add('hidden'); deniedView?.classList.add('hidden');
             document.getElementById('logged-admin-name').innerText = currentDiscordUser.global_name || currentDiscordUser.username;
             document.getElementById('logged-admin-avatar').src = getDiscordAvatar(currentDiscordUser);
             dashView.classList.remove('hidden');
+            registerRevealElements(dashView);
             loadAdminData();
         }
         return;
@@ -368,8 +480,9 @@ function renderAuthViews() {
             document.getElementById('ucet-user-avatar').src = getDiscordAvatar(currentDiscordUser);
             const idBox = document.getElementById('ucet-user-id-box');
             if (idBox) idBox.innerHTML = renderCopyIdButton(currentDiscordUser.id);
+            registerRevealElements(ucetContent);
             loadUserPortal();
-        } else { ucetContent.classList.add('hidden'); formGate.classList.remove('hidden'); }
+        } else { ucetContent.classList.add('hidden'); showBoxAnimated(formGate); }
         return;
     }
 
@@ -392,15 +505,15 @@ function renderAuthViews() {
                 db.ref(dbPath).orderByChild('discordId').equalTo(currentDiscordUser.id).once('value', snap => {
                     let hasActive = false;
                     snap.forEach(c => { if (c.val().status === 'pending' || c.val().status === 'interview') hasActive = true; });
-                    if (hasActive) { activeBox.classList.remove('hidden'); formContent.classList.add('hidden'); }
-                    else { activeBox.classList.add('hidden'); formContent.classList.remove('hidden'); }
+                    if (hasActive) { showBoxAnimated(activeBox); formContent.classList.add('hidden'); }
+                    else { activeBox.classList.add('hidden'); showBoxAnimated(formContent); }
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 });
             } else {
-                formContent.classList.remove('hidden');
+                showBoxAnimated(formContent);
             }
         } else {
-            formGate.classList.remove('hidden');
+            showBoxAnimated(formGate);
             formContent.classList.add('hidden');
         }
     }
@@ -444,7 +557,11 @@ async function initDiscordAuth() {
 // === HRÁČSKÝ PORTÁL (ucet.html) ===
 function switchUcetTab(tab) {
     ['wl', 'nabor', 'archiv'].forEach(t => {
-        document.getElementById('ucet-tab-' + t)?.classList.toggle('hidden', t !== tab);
+        const panel = document.getElementById('ucet-tab-' + t);
+        if (panel) {
+            panel.classList.toggle('hidden', t !== tab);
+            if (t === tab) registerRevealElements(panel);
+        }
         const btn = document.getElementById('btn-ucet-tab-' + t);
         if (btn) {
             btn.className = t === tab
@@ -536,6 +653,7 @@ function loadUserPortal() {
         const noEl = document.getElementById('ucet-no-wl'), actEl = document.getElementById('ucet-active-wl');
         if (active) {
             activeUserWlId = active.id; noEl.classList.add('hidden'); actEl.classList.remove('hidden');
+            registerRevealElements(actEl);
             document.getElementById('active-wl-name').innerText = active.icName;
             document.getElementById('active-wl-date').innerText = new Date(active.timestamp).toLocaleString('cs-CZ');
             document.getElementById('active-wl-status').innerHTML = getStatusBadge(active.status);
@@ -543,7 +661,7 @@ function loadUserPortal() {
 
             const intCard = document.getElementById('wl-interview-card');
             if (active.status === 'interview' && active.interviewDetails) {
-                const det = active.interviewDetails; intCard.classList.remove('hidden');
+                const det = active.interviewDetails; showBoxAnimated(intCard);
                 document.getElementById('wl-int-date').innerText = det.date ? new Date(det.date).toLocaleDateString('cs-CZ') : '-';
                 document.getElementById('wl-int-time').innerText = det.time || '-';
                 document.getElementById('wl-int-location').innerText = det.location || 'Discord';
@@ -563,7 +681,7 @@ function loadUserPortal() {
                 nudgeInfo.innerText = `Pobídnutí bude dostupné za cca ${Math.ceil((NUDGE_COOLDOWN_MS - elapsed) / 3600000)} hod.`;
             }
             renderChatMessages('user-wl-chat-messages', active.messages, false);
-        } else { activeUserWlId = null; actEl.classList.add('hidden'); noEl.classList.remove('hidden'); }
+        } else { activeUserWlId = null; actEl.classList.add('hidden'); showBoxAnimated(noEl); }
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 
@@ -580,6 +698,7 @@ function loadUserPortal() {
         const noEl = document.getElementById('ucet-no-nabor'), actEl = document.getElementById('ucet-active-nabor');
         if (active) {
             activeUserNaborId = active.id; noEl.classList.add('hidden'); actEl.classList.remove('hidden');
+            registerRevealElements(actEl);
             document.getElementById('active-nabor-role').innerText = active.role;
             document.getElementById('active-nabor-date').innerText = new Date(active.timestamp).toLocaleString('cs-CZ');
             document.getElementById('active-nabor-status').innerHTML = getStatusBadge(active.status);
@@ -587,7 +706,7 @@ function loadUserPortal() {
 
             const intCard = document.getElementById('nabor-interview-card');
             if (active.status === 'interview' && active.interviewDetails) {
-                const det = active.interviewDetails; intCard.classList.remove('hidden');
+                const det = active.interviewDetails; showBoxAnimated(intCard);
                 document.getElementById('nabor-int-date').innerText = det.date ? new Date(det.date).toLocaleDateString('cs-CZ') : '-';
                 document.getElementById('nabor-int-time').innerText = det.time || '-';
                 document.getElementById('nabor-int-location').innerText = det.location || 'Discord';
@@ -607,7 +726,7 @@ function loadUserPortal() {
                 nudgeInfo.innerText = `Pobídnutí bude dostupné za cca ${Math.ceil((NUDGE_COOLDOWN_MS - elapsed) / 3600000)} hod.`;
             }
             renderChatMessages('user-nabor-chat-messages', active.messages, false);
-        } else { activeUserNaborId = null; actEl.classList.add('hidden'); noEl.classList.remove('hidden'); }
+        } else { activeUserNaborId = null; actEl.classList.add('hidden'); showBoxAnimated(noEl); }
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 }
@@ -615,7 +734,11 @@ function loadUserPortal() {
 // === STAFF PANEL (admin.html) ===
 function switchAdminTab(tab) {
     ['whitelist', 'nabor', 'news', 'nastaveni'].forEach(t => {
-        document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== tab);
+        const panel = document.getElementById('tab-' + t);
+        if (panel) {
+            panel.classList.toggle('hidden', t !== tab);
+            if (t === tab) registerRevealElements(panel);
+        }
         const btn = document.getElementById('btn-tab-' + t);
         if (btn) {
             btn.className = t === tab
@@ -852,6 +975,7 @@ function loadAdminData() {
 // === INICIALIZACE ===
 document.addEventListener('DOMContentLoaded', () => {
     syncTopNavigation();
+    initScrollExperience();
     if (typeof lucide !== 'undefined') lucide.createIcons();
     listenGlobalSettings();
     initDiscordAuth();
