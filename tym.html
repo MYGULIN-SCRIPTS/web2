@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HEAVEN RP — Admin Tým</title>
+    <title>HEAVEN RP — Tým</title>
     <link rel="icon" type="image/png" href="logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -15,158 +15,145 @@
     <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
     <div id="notification-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-    <header class="sticky top-0 w-full z-50 bg-[#050505]/85 backdrop-blur-md border-b border-white/[0.06]">
-        <div class="max-w-7xl mx-auto px-6 md:px-10 h-20 flex justify-between items-center gap-4">
-            <a href="index.html" class="text-base font-bold tracking-tight flex items-center gap-3 uppercase shrink-0">
-                <img src="logo.png" alt="HEAVEN" class="w-8 h-8 rounded-lg object-contain" onerror="this.style.display='none'">
+    <!-- PLOVOUCÍ NAVBAR -->
+    <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
+        <div class="floating-nav max-w-6xl mx-auto px-5 h-16 rounded-2xl flex justify-between items-center gap-4">
+            <a href="index.html" class="text-sm font-bold tracking-tight flex items-center gap-2.5 uppercase shrink-0">
+                <img src="logo.png" alt="HEAVEN" class="w-7 h-7 rounded-lg object-contain" onerror="this.style.display='none'">
                 <span>HEAVEN <span class="text-zinc-500">RP</span></span>
             </a>
-            <nav class="hidden lg:flex items-center gap-8 text-xs font-medium text-zinc-400">
-                <a href="index.html" class="hover:text-white transition">Domů</a>
-                <a href="pravidla.html" class="hover:text-white transition">Pravidla</a>
-                <a href="whitelist.html" class="hover:text-white transition">Whitelist</a>
-                <a href="tym.html" class="text-white font-semibold">Tým</a>
-                <a href="nabor.html" class="hover:text-white transition">Nábor</a>
-                <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="hover:text-white transition">Discord</a>
-            </nav>
-            <div id="nav-auth-area" class="flex items-center gap-2.5 shrink-0">
+            <nav class="hidden lg:flex items-center gap-1.5 text-xs font-medium text-zinc-400"></nav>
+            <div id="nav-auth-area" class="flex items-center gap-2 shrink-0">
                 <button onclick="loginWithDiscord('tym.html')" class="btn-primary !py-2 !px-4 text-xs">
-                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Přihlásit
+                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Přihlásit se
                 </button>
             </div>
         </div>
     </header>
 
-    <section class="border-b border-white/[0.06] py-14">
-        <div class="max-w-7xl mx-auto px-6 md:px-10">
-            <div class="flex items-center gap-3 mb-3">
-                <span class="w-6 h-[1px] bg-zinc-600"></span>
-                <span class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500">Admin Tým</span>
-            </div>
-            <h1 class="text-5xl sm:text-7xl font-bold uppercase tracking-tighter leading-[0.9] mb-4">
-                LIDÉ <span class="text-outline">ZA<br>MĚSTEM</span>
-            </h1>
-            <p class="text-sm text-zinc-400 max-w-lg">
-                Členové vedení a A-Teamu, kteří se starají o vývoj, férový dohled a plynulý chod Heaven RP. Potřebuješ někoho z nich? Otevři ticket na Discordu.
-            </p>
-        </div>
+    <section class="max-w-5xl mx-auto px-6 md:px-10 pt-14 pb-8 w-full">
+        <p class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500 mb-3">Tým</p>
+        <h1 class="text-5xl sm:text-6xl font-bold tracking-tight mb-3">Lidé za serverem</h1>
+        <p class="text-sm text-zinc-400 max-w-xl">
+            Náš tým se stará o to, aby server fungoval bez problémů a aby se tu každému dobře hrálo.
+        </p>
     </section>
 
-    <main class="max-w-7xl mx-auto px-6 md:px-10 py-14 flex-grow w-full space-y-14">
-        <!-- 01 FOUNDER -->
-        <section class="space-y-6">
-            <div class="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-3">
-                <div class="flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-600">01</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">FOUNDER</h2>
-                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+    <main class="max-w-5xl mx-auto px-6 md:px-10 py-8 pb-20 flex-grow w-full space-y-12">
+
+        <!-- MANAGEMENT -->
+        <section class="space-y-5">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white shrink-0">
+                    <i data-lucide="crown" class="w-5 h-5"></i>
                 </div>
-                <span class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">1 Člen</span>
+                <div>
+                    <h2 class="text-lg font-bold text-white leading-tight">Management</h2>
+                    <p class="text-xs text-zinc-500">Zakladatelé a vedení Heaven RP.</p>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
-                <div class="bento-card p-6 text-center flex flex-col items-center">
-                    <div class="relative mb-4">
-                        <img id="lanyard-pfp" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Mygul1n_" class="w-16 h-16 rounded-full object-cover border border-white/20 bg-zinc-900">
-                        <span id="lanyard-dot" class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0c] offline"></span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="bento-card p-4 flex items-center gap-4">
+                    <div class="relative shrink-0">
+                        <img id="lanyard-pfp" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Mygul1n_" class="w-14 h-14 rounded-xl object-cover border border-white/15 bg-zinc-900">
+                        <span id="lanyard-dot" class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0d] offline"></span>
                     </div>
-                    <h3 class="text-base font-bold text-white">Mygul1n_</h3>
-                    <p class="text-[11px] font-mono-tech text-zinc-500 mt-0.5 mb-3">@mygul1n_</p>
-                    <span class="px-3 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono-tech text-[10px] uppercase tracking-wider text-zinc-300">
-                        Founder & Head Dev
-                    </span>
-                    <p id="lanyard-activity" class="text-[10px] text-zinc-500 mt-2.5">Načítání...</p>
+                    <div class="min-w-0">
+                        <h3 class="text-base font-bold text-white truncate">Mygul1n_</h3>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded bg-white text-black font-mono-tech text-[9px] font-bold uppercase tracking-wider">
+                            Founder & Head Dev
+                        </span>
+                        <p id="lanyard-activity" class="text-[10px] text-zinc-500 mt-1 truncate">Načítání...</p>
+                    </div>
                 </div>
-            </div>
-        </section>
 
-        <!-- 02 MANAGEMENT -->
-        <section class="space-y-6">
-            <div class="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-3">
-                <div class="flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-600">02</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">MANAGEMENT</h2>
-                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
-                </div>
-                <span class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">2 Pozice</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
-                <div class="bento-card p-6 text-center flex flex-col items-center">
-                    <div class="w-16 h-16 rounded-full bg-zinc-900 border border-white/10 flex items-center justify-center mb-4 text-zinc-400 font-bold text-lg">
+                <div class="bento-card p-4 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-400 font-bold text-lg shrink-0">
                         H
                     </div>
-                    <h3 class="text-base font-bold text-white">Vedení Serveru</h3>
-                    <p class="text-[11px] font-mono-tech text-zinc-500 mt-0.5 mb-3">@heavenrp</p>
-                    <span class="px-3 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono-tech text-[10px] uppercase tracking-wider text-zinc-300">
-                        Management
-                    </span>
-                </div>
-
-                <div class="bento-card p-6 text-center flex flex-col items-center border-dashed">
-                    <div class="w-16 h-16 rounded-full bg-zinc-900/60 border border-white/10 flex items-center justify-center mb-4 text-zinc-600">
-                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    <div class="min-w-0">
+                        <h3 class="text-base font-bold text-white truncate">Vedení Heaven RP</h3>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded bg-white/[0.07] border border-white/10 text-zinc-300 font-mono-tech text-[9px] font-bold uppercase tracking-wider">
+                            Management
+                        </span>
+                        <p class="text-[10px] text-zinc-500 mt-1 truncate">@heavenrp</p>
                     </div>
-                    <h3 class="text-base font-bold text-zinc-400">Nábor otevřen</h3>
-                    <p class="text-[11px] font-mono-tech text-zinc-600 mt-0.5 mb-3">Volná pozice</p>
-                    <a href="nabor.html" class="px-3 py-1 rounded-md bg-white text-black font-mono-tech text-[10px] font-bold uppercase tracking-wider hover:bg-zinc-200 transition">
-                        Podat žádost
-                    </a>
                 </div>
             </div>
         </section>
 
-        <!-- 03 ADMIN & SUPPORT TEAM -->
-        <section class="space-y-6">
-            <div class="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-3">
-                <div class="flex items-center gap-3">
-                    <span class="font-mono-tech text-xs text-zinc-600">03</span>
-                    <h2 class="text-2xl font-bold uppercase tracking-tight">ADMIN & SUPPORT TEAM</h2>
-                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+        <!-- DEVELOPER -->
+        <section class="space-y-5">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white shrink-0">
+                    <i data-lucide="code-2" class="w-5 h-5"></i>
                 </div>
-                <span class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">Nábor otevřen</span>
+                <div>
+                    <h2 class="text-lg font-bold text-white leading-tight">Developer</h2>
+                    <p class="text-xs text-zinc-500">Vývoj custom skriptů, webu a optimalizace serveru.</p>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
-                <div class="bento-card p-6 text-center flex flex-col items-center border-dashed">
-                    <div class="w-16 h-16 rounded-full bg-zinc-900/60 border border-white/10 flex items-center justify-center mb-4 text-zinc-500">
-                        <i data-lucide="code-2" class="w-5 h-5"></i>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <a href="nabor.html" class="bento-card p-4 flex items-center gap-4 border-dashed group">
+                    <div class="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-zinc-500 group-hover:text-white transition shrink-0">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-base font-bold text-white">Developer</h3>
-                    <p class="text-[11px] font-mono-tech text-zinc-500 mt-0.5 mb-3">Lua / Web / NUI</p>
-                    <a href="nabor.html" class="px-3 py-1 rounded-md bg-white/[0.06] hover:bg-white text-zinc-300 hover:text-black border border-white/10 font-mono-tech text-[10px] uppercase tracking-wider transition">
-                        Přidat se
-                    </a>
-                </div>
-
-                <div class="bento-card p-6 text-center flex flex-col items-center border-dashed">
-                    <div class="w-16 h-16 rounded-full bg-zinc-900/60 border border-white/10 flex items-center justify-center mb-4 text-zinc-500">
-                        <i data-lucide="shield" class="w-5 h-5"></i>
+                    <div>
+                        <h3 class="text-sm font-bold text-zinc-300 group-hover:text-white transition">Hledáme Developera</h3>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded bg-white/[0.06] text-zinc-400 font-mono-tech text-[9px] uppercase tracking-wider">
+                            Nábor otevřen →
+                        </span>
                     </div>
-                    <h3 class="text-base font-bold text-white">Admin Team</h3>
-                    <p class="text-[11px] font-mono-tech text-zinc-500 mt-0.5 mb-3">Dohled & Tickety</p>
-                    <a href="nabor.html" class="px-3 py-1 rounded-md bg-white/[0.06] hover:bg-white text-zinc-300 hover:text-black border border-white/10 font-mono-tech text-[10px] uppercase tracking-wider transition">
-                        Přidat se
-                    </a>
-                </div>
+                </a>
+            </div>
+        </section>
 
-                <div class="bento-card p-6 text-center flex flex-col items-center border-dashed">
-                    <div class="w-16 h-16 rounded-full bg-zinc-900/60 border border-white/10 flex items-center justify-center mb-4 text-zinc-500">
+        <!-- ADMIN & SUPPORT TEAM -->
+        <section class="space-y-5">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white shrink-0">
+                    <i data-lucide="shield" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-white leading-tight">Admin & Support Team</h2>
+                    <p class="text-xs text-zinc-500">Dohled nad pravidly, řešení ticketů a whitelist pohovory.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <a href="nabor.html" class="bento-card p-4 flex items-center gap-4 border-dashed group">
+                    <div class="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-zinc-500 group-hover:text-white transition shrink-0">
+                        <i data-lucide="shield-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-zinc-300 group-hover:text-white transition">Admin Team</h3>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded bg-white/[0.06] text-zinc-400 font-mono-tech text-[9px] uppercase tracking-wider">
+                            Nábor otevřen →
+                        </span>
+                    </div>
+                </a>
+
+                <a href="nabor.html" class="bento-card p-4 flex items-center gap-4 border-dashed group">
+                    <div class="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-zinc-500 group-hover:text-white transition shrink-0">
                         <i data-lucide="headphones" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-base font-bold text-white">Trial Moderátor</h3>
-                    <p class="text-[11px] font-mono-tech text-zinc-500 mt-0.5 mb-3">Support & WL Tester</p>
-                    <a href="nabor.html" class="px-3 py-1 rounded-md bg-white/[0.06] hover:bg-white text-zinc-300 hover:text-black border border-white/10 font-mono-tech text-[10px] uppercase tracking-wider transition">
-                        Přidat se
-                    </a>
-                </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-zinc-300 group-hover:text-white transition">Trial Moderátor</h3>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded bg-white/[0.06] text-zinc-400 font-mono-tech text-[9px] uppercase tracking-wider">
+                            Nábor otevřen →
+                        </span>
+                    </div>
+                </a>
             </div>
         </section>
+
     </main>
 
     <!-- ČISTÁ PATIČKA -->
     <footer class="border-t border-white/[0.06] bg-[#050505] py-8">
-        <div class="max-w-7xl mx-auto px-6 md:px-10 flex flex-wrap items-center justify-between gap-4 text-[11px] text-zinc-600">
+        <div class="max-w-6xl mx-auto px-6 md:px-10 flex flex-wrap items-center justify-between gap-4 text-[11px] text-zinc-600">
             <span>© 2026 HEAVEN RP</span>
             <a href="#" class="hover:text-white transition font-mono-tech">Nahoru ↑</a>
         </div>
