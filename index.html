@@ -41,16 +41,14 @@
         </div>
     </header>
 
-    <!-- VYCENTROVANÝ HERO S OBRÁZKEM NA POZADÍ -->
+    <!-- VYCENTROVANÝ HERO S POZADÍM pozadi.jpg -->
     <section class="relative min-h-[88vh] flex flex-col justify-between pt-20 pb-12 px-6 md:px-10 overflow-hidden border-b border-white/[0.06]">
-        <!-- Tmavý noční obrázek města + viněta -->
         <div class="absolute inset-0 z-[-1] overflow-hidden">
-            <img src="https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1920&q=80" alt="Night City" class="w-full h-full object-cover opacity-35 filter grayscale contrast-125 scale-105">
+            <img id="hero-parallax-img" src="pozadi.jpg" alt="Heaven RP Pozadí" class="w-full h-full object-cover opacity-40 scale-105" onerror="this.style.display='none'">
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,5,5,0.45)_0%,#050505_85%)]"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/80"></div>
         </div>
 
-        <!-- Hlavní vycentrovaný obsah Hero -->
         <div class="max-w-4xl mx-auto w-full my-auto py-8 text-center flex flex-col items-center">
             <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md text-[10px] font-mono-tech uppercase tracking-[0.2em] text-zinc-200 mb-7">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -82,7 +80,6 @@
             </div>
         </div>
 
-        <!-- Spodní vycentrovaná lišta se 3 statistikami -->
         <div class="max-w-4xl mx-auto w-full pt-8 border-t border-white/[0.1]">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-white/[0.1] text-center">
                 <div class="sm:px-6">
@@ -159,7 +156,7 @@
                     </div>
                 </div>
 
-                <!-- LIVE FOUNDER STATUS (Lanyard API) -->
+                <!-- LIVE FOUNDER STATUS -->
                 <div class="bento-card p-8 md:col-span-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                     <div class="flex items-center gap-4">
                         <div class="relative shrink-0">
@@ -197,7 +194,7 @@
         </section>
     </main>
 
-    <!-- ČISTÁ PATIČKA BEZ OBŘÍHO NÁPISU HEAVEN -->
+    <!-- ČISTÁ PATIČKA -->
     <footer class="border-t border-white/[0.06] bg-[#050505] pt-14 pb-10">
         <div class="max-w-7xl mx-auto px-6 md:px-10">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12">
