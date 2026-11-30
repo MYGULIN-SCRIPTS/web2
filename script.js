@@ -16,6 +16,7 @@ const firebaseConfig = {
 const NUDGE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 let db = null;
 let currentDiscordUser = null;
+let userWlStatus = null;
 let activeUserWlId = null;
 let activeUserNaborId = null;
 let activeAdminChatPath = null;
@@ -65,6 +66,13 @@ function getStatusBadge(status) {
     return '<span class="px-3 py-1 rounded-full text-[10px] font-mono-tech font-bold uppercase tracking-wider bg-zinc-800 text-zinc-300 border border-zinc-700">Čeká na posouzení</span>';
 }
 
+function getWlPillHtml(status) {
+    if (status === 'approved') return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono-tech"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Whitelist aktivní</span>';
+    if (status === 'interview') return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/15 border border-white/25 text-white text-[10px] font-mono-tech"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> Pozván na pohovor</span>';
+    if (status === 'pending') return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-mono-tech"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Žádost se posuzuje</span>';
+    return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.05] border border-white/10 text-zinc-400 text-[10px] font-mono-tech"><span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span> Bez whitelistu</span>';
+}
+
 function copyDiscordId(id) {
     const cleanId = String(id || '').trim();
     if (!cleanId || cleanId === '?') return showNotification("Discord ID není k dispozici.", "error");
@@ -101,7 +109,7 @@ async function fetchLanyardStatus() {
         if (!json.success) return;
         const { discord_status, activities, discord_user } = json.data;
 
-        if (dot) dot.className = `absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-[#0a0a0a] ${discord_status}`;
+        if (dot) dot.className = `absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0c] ${discord_status}`;
         if (activityText) {
             if (activities && activities.length > 0) {
                 const act = activities.find(a => a.type === 0) || activities[0];
@@ -116,12 +124,12 @@ async function fetchLanyardStatus() {
     } catch (e) { console.error("Lanyard error:", e); }
 }
 
-// === HORNÍ NAVIGACE + MOBILNÍ MENU ===
+// === HORNÍ NAVIGACE + INTERAKTIVNÍ PROFILOVÝ DROPDOWN ===
 const NAV_LINKS = [
     { href: 'index.html', label: 'Domů' },
     { href: 'pravidla.html', label: 'Pravidla' },
-    { href: 'tym.html', label: 'Tým' },
     { href: 'whitelist.html', label: 'Whitelist' },
+    { href: 'tym.html', label: 'Tým' },
     { href: 'nabor.html', label: 'Nábor' }
 ];
 
@@ -133,27 +141,92 @@ function syncTopNavigation() {
 
     if (nav) {
         nav.innerHTML = NAV_LINKS.map(item =>
-            `<a href="${item.href}" class="${item.href === currentPage ? 'text-white' : 'hover:text-white transition'}">${item.label}</a>`
-        ).join('\n                ');
+            `<a href="${item.href}" class="${item.href === currentPage ? 'text-white font-semibold' : 'hover:text-white transition'}">${item.label}</a>`
+        ).join('\n                ') + `\n                <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="hover:text-white transition">Discord</a>`;
     }
 
-    const rightBox = header.querySelector('div > div:last-child');
-    if (rightBox && !document.getElementById('heaven-mobile-toggle') && nav) {
-        const btn = document.createElement('button');
-        btn.id = 'heaven-mobile-toggle'; btn.type = 'button';
-        btn.className = 'lg:hidden p-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-zinc-300 hover:text-white';
-        btn.innerHTML = '<i data-lucide="menu" class="w-4 h-4"></i>';
-        rightBox.appendChild(btn);
-
+    if (!document.getElementById('heaven-mobile-drawer') && nav) {
         const drawer = document.createElement('div');
         drawer.id = 'heaven-mobile-drawer';
-        drawer.className = 'hidden lg:hidden bg-[#0a0a0a] border-t border-white/10 px-6 py-4 grid grid-cols-2 gap-3 text-xs font-bold uppercase tracking-widest text-zinc-400';
+        drawer.className = 'hidden lg:hidden bg-[#0b0b0c] border-t border-white/10 px-6 py-4 grid grid-cols-2 gap-3 text-xs font-bold uppercase tracking-wider text-zinc-400';
         drawer.innerHTML = NAV_LINKS.map(item =>
             `<a href="${item.href}" class="py-1.5 ${item.href === currentPage ? 'text-white' : 'hover:text-white'}">${item.label}</a>`
-        ).join('\n        ');
+        ).join('\n        ') + `\n        <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="py-1.5 hover:text-white">Discord</a>`;
         header.appendChild(drawer);
-        btn.addEventListener('click', () => drawer.classList.toggle('hidden'));
     }
+
+    renderNavAuthArea();
+}
+
+function toggleProfileDropdown(e) {
+    e.stopPropagation();
+    document.getElementById('nav-profile-dropdown')?.classList.toggle('hidden');
+}
+
+document.addEventListener('click', (e) => {
+    const dd = document.getElementById('nav-profile-dropdown');
+    const wrapper = document.getElementById('nav-profile-wrapper');
+    if (dd && wrapper && !wrapper.contains(e.target)) {
+        dd.classList.add('hidden');
+    }
+});
+
+function renderNavAuthArea() {
+    const area = document.getElementById('nav-auth-area');
+    if (!area) return;
+    const currentPage = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+
+    let authHtml = '';
+    if (currentDiscordUser) {
+        const name = escapeHtml(currentDiscordUser.global_name || currentDiscordUser.username);
+        const handle = escapeHtml(currentDiscordUser.username);
+        const avatar = getDiscordAvatar(currentDiscordUser);
+        const isStaff = dynamicAdminIds.includes(currentDiscordUser.id);
+
+        authHtml = `
+            <div id="nav-profile-wrapper" class="relative">
+                <button type="button" onclick="toggleProfileDropdown(event)" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl bg-[#0b0b0c] hover:bg-zinc-900 border border-white/15 transition cursor-pointer">
+                    <img src="${avatar}" alt="${name}" class="w-7 h-7 rounded-lg object-cover">
+                    <span class="text-xs font-semibold text-white max-w-[110px] truncate">${name}</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+                </button>
+
+                <div id="nav-profile-dropdown" class="hidden absolute right-0 mt-2.5 w-60 rounded-2xl bg-[#0d0d0f] border border-white/15 shadow-2xl p-3 space-y-3 z-50">
+                    <div class="flex items-center gap-3 pb-2.5 border-b border-white/[0.08]">
+                        <img src="${avatar}" alt="${name}" class="w-10 h-10 rounded-xl object-cover shrink-0">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${name}</div>
+                            <div class="text-[11px] font-mono-tech text-zinc-500 truncate">@${handle}</div>
+                        </div>
+                    </div>
+
+                    <div>${getWlPillHtml(userWlStatus)}</div>
+
+                    <div class="space-y-1 pt-1 border-t border-white/[0.08] text-xs">
+                        <a href="ucet.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.06] transition">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5 text-zinc-400"></i> Moje žádost
+                        </a>
+                        ${isStaff ? `<a href="admin.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.06] transition"><i data-lucide="shield" class="w-3.5 h-3.5 text-zinc-400"></i> Staff Panel</a>` : ''}
+                        <button type="button" onclick="adminLogout()" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition text-left cursor-pointer">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Odhlásit se
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+    } else {
+        authHtml = `
+            <a href="whitelist.html" class="btn-outline !py-2 !px-3.5 text-xs hidden sm:inline-flex">Whitelist</a>
+            <button type="button" onclick="loginWithDiscord('${currentPage}')" class="btn-primary !py-2 !px-4 text-xs">
+                <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Přihlásit
+            </button>`;
+    }
+
+    const mobileBtnHtml = `
+        <button type="button" onclick="document.getElementById('heaven-mobile-drawer')?.classList.toggle('hidden')" class="lg:hidden p-2 rounded-xl bg-[#0b0b0c] border border-white/10 text-zinc-300 hover:text-white">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>`;
+
+    area.innerHTML = authHtml + mobileBtnHtml;
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
@@ -161,10 +234,10 @@ function syncTopNavigation() {
 function setRuleCategory(cat, btnEl) {
     currentRuleCat = cat;
     document.querySelectorAll('.rule-cat-btn').forEach(b => {
-        b.className = 'rule-cat-btn px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest bg-[#0a0a0a] text-zinc-400 border border-white/10 hover:text-white transition';
+        b.className = 'rule-cat-btn px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider bg-[#0b0b0c] text-zinc-400 border border-white/10 hover:text-white transition';
     });
     if (btnEl) {
-        btnEl.className = 'rule-cat-btn px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest bg-white text-black transition';
+        btnEl.className = 'rule-cat-btn px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider bg-white text-black transition';
     }
     filterRules();
 }
@@ -193,21 +266,16 @@ function listenGlobalSettings() {
 
 function updateSettingsUI() {
     const wlStat = document.getElementById('global-wl-stat');
-    if (wlStat) wlStat.innerText = isWlOpen ? 'OPEN' : 'CLOSED';
+    if (wlStat) wlStat.innerText = isWlOpen ? 'OTEVŘENÝ' : 'UZAVŘENÝ';
+
+    const heroPill = document.getElementById('hero-wl-pill');
+    if (heroPill) heroPill.innerText = isWlOpen ? 'WHITELIST OTEVŘENÝ • SERIOUS RP' : 'WHITELIST UZAVŘENÝ • SERIOUS RP';
 
     const wlPageBadge = document.getElementById('wl-page-status-badge');
-    if (wlPageBadge) {
-        wlPageBadge.innerHTML = isWlOpen
-            ? '<span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> Whitelist otevřen'
-            : '<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Whitelist uzavřen';
-    }
+    if (wlPageBadge) wlPageBadge.innerText = isWlOpen ? 'WHITELIST ŽÁDOST • OTEVŘENO' : 'WHITELIST ŽÁDOST • UZAVŘENO';
 
     const naborPageBadge = document.getElementById('nabor-page-status-badge');
-    if (naborPageBadge) {
-        naborPageBadge.innerHTML = isNaborOpen
-            ? '<span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> Nábor do A-Teamu otevřen'
-            : '<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Nábor uzavřen';
-    }
+    if (naborPageBadge) naborPageBadge.innerText = isNaborOpen ? 'NÁBOR • TRIAL MODERÁTOR & DEV' : 'NÁBOR • MOMENTÁLNĚ UZAVŘENO';
 
     const isWlPage = !!document.getElementById('form-whitelist');
     const isNaborPage = !!document.getElementById('form-nabor');
@@ -260,7 +328,24 @@ function adminLogout() {
     window.location.reload();
 }
 
+function listenCurrentUserWlBadge() {
+    if (!db || !currentDiscordUser) return;
+    db.ref('heaven_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
+        let latest = null;
+        snap.forEach(c => {
+            const val = c.val();
+            if (!latest || (val.timestamp || 0) > (latest.timestamp || 0)) latest = val;
+        });
+        userWlStatus = latest ? latest.status : null;
+        renderNavAuthArea();
+        const ucetBadge = document.getElementById('ucet-wl-badge');
+        if (ucetBadge) ucetBadge.innerHTML = getWlPillHtml(userWlStatus);
+    });
+}
+
 function renderAuthViews() {
+    renderNavAuthArea();
+
     const loginView = document.getElementById('admin-login-view'), deniedView = document.getElementById('admin-denied-view'), dashView = document.getElementById('admin-dashboard-view');
     if (loginView && dashView) {
         if (!currentDiscordUser) { dashView.classList.add('hidden'); deniedView?.classList.add('hidden'); loginView.classList.remove('hidden'); }
@@ -352,6 +437,7 @@ async function initDiscordAuth() {
         adminsSnap.forEach(c => { if (!dynamicAdminIds.includes(c.key)) dynamicAdminIds.push(c.key); });
         localStorage.setItem('heaven_admin_ids_cache', JSON.stringify(dynamicAdminIds));
     }
+    listenCurrentUserWlBadge();
     renderAuthViews();
 }
 
@@ -362,8 +448,8 @@ function switchUcetTab(tab) {
         const btn = document.getElementById('btn-ucet-tab-' + t);
         if (btn) {
             btn.className = t === tab
-                ? 'flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest bg-white text-black transition'
-                : 'flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white hover:bg-white/5 transition';
+                ? 'flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-white text-black transition'
+                : 'flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white hover:bg-white/5 transition';
         }
     });
 }
@@ -374,7 +460,7 @@ function renderTimeline(containerId, status) {
     const stepIdx = status === 'pending' ? 2 : (status === 'interview' ? 3 : 4);
     el.innerHTML = [{ num: '01', label: 'Podáno' }, { num: '02', label: 'Posuzování' }, { num: '03', label: 'Pohovor' }, { num: '04', label: 'Rozhodnutí' }].map((s, idx) => {
         const active = (idx + 1) <= stepIdx;
-        return `<div class="border ${active ? 'bg-white/10 border-white/35 text-white' : 'bg-black border-white/5 text-zinc-600'} rounded-2xl p-3.5 flex items-center gap-2.5"><span class="font-mono-tech font-bold text-sm ${active ? 'text-white' : 'text-zinc-700'}">${s.num}</span><span class="text-[11px] font-bold uppercase tracking-wider">${s.label}</span></div>`;
+        return `<div class="border ${active ? 'bg-white/10 border-white/35 text-white' : 'bg-black border-white/5 text-zinc-600'} rounded-xl p-3.5 flex items-center gap-2.5"><span class="font-mono-tech font-bold text-sm ${active ? 'text-white' : 'text-zinc-700'}">${s.num}</span><span class="text-[11px] font-bold uppercase tracking-wider">${s.label}</span></div>`;
     }).join('');
 }
 
@@ -382,13 +468,13 @@ function renderChatMessages(containerId, messagesObj, isAdminView) {
     const box = document.getElementById(containerId);
     if (!box) return;
     box.innerHTML = '';
-    if (!messagesObj) { box.innerHTML = '<p class="text-zinc-600 text-xs italic text-center py-8">Zatím žádné zprávy. Můžeš napsat zprávu.</p>'; return; }
+    if (!messagesObj) { box.innerHTML = '<p class="text-zinc-600 text-xs text-center py-8">Zatím žádné zprávy. Můžeš napsat zprávu.</p>'; return; }
     Object.values(messagesObj).forEach(m => {
         const timeStr = m.timestamp ? new Date(m.timestamp).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) : '';
         const div = document.createElement('div');
         if (m.senderType === 'system') {
             div.className = 'flex justify-center my-2';
-            div.innerHTML = `<div class="bg-white/10 border border-white/20 text-zinc-200 px-4 py-2 rounded-2xl text-[11px] font-semibold text-center">${escapeHtml(m.text)}</div>`;
+            div.innerHTML = `<div class="bg-white/10 border border-white/20 text-zinc-200 px-4 py-2 rounded-xl text-[11px] font-semibold text-center">${escapeHtml(m.text)}</div>`;
         } else {
             const isMine = isAdminView ? (m.senderType === 'admin') : (m.senderType === 'user');
             div.className = `flex flex-col ${isMine ? 'items-end' : 'items-start'} mb-3`;
@@ -432,8 +518,8 @@ function loadUserPortal() {
         if (archCnt) archCnt.innerText = sorted.length;
         if (archList) {
             archList.innerHTML = sorted.length
-                ? sorted.map(h => `<div class="bento-card p-5 flex flex-wrap items-center justify-between gap-3"><div><span class="text-[10px] font-mono-tech uppercase text-zinc-500">${escapeHtml(h.kind)}</span><div class="font-bold text-white text-base italic uppercase">${escapeHtml(h.title)}</div><div class="text-xs text-zinc-500">Podáno: ${new Date(h.timestamp).toLocaleDateString('cs-CZ')}</div></div>${getStatusBadge(h.status)}</div>`).join('')
-                : '<div class="bento-card p-8 text-xs text-zinc-500 italic text-center">Zatím nemáš žádné uzavřené žádosti.</div>';
+                ? sorted.map(h => `<div class="bento-card p-5 flex flex-wrap items-center justify-between gap-3"><div><span class="text-[10px] font-mono-tech uppercase text-zinc-500">${escapeHtml(h.kind)}</span><div class="font-bold text-white text-base uppercase">${escapeHtml(h.title)}</div><div class="text-xs text-zinc-500">Podáno: ${new Date(h.timestamp).toLocaleDateString('cs-CZ')}</div></div>${getStatusBadge(h.status)}</div>`).join('')
+                : '<div class="bento-card p-8 text-xs text-zinc-500 text-center">Zatím nemáš žádné uzavřené žádosti.</div>';
         }
     };
 
@@ -469,11 +555,11 @@ function loadUserPortal() {
             const nudgeBtn = document.getElementById('btn-nudge-wl'), nudgeInfo = document.getElementById('wl-nudge-info');
             if (elapsed >= NUDGE_COOLDOWN_MS) {
                 nudgeBtn.disabled = false;
-                nudgeBtn.className = "px-4 py-2.5 rounded-xl bg-white text-black text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 cursor-pointer shrink-0";
+                nudgeBtn.className = "px-4 py-2.5 rounded-xl bg-white text-black text-[10px] font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shrink-0";
                 nudgeInfo.innerText = "Staff neodpověděl déle než 24 hodin. Můžeš poslat pobídnutí.";
             } else {
                 nudgeBtn.disabled = true;
-                nudgeBtn.className = "px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 cursor-not-allowed shrink-0";
+                nudgeBtn.className = "px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider flex items-center gap-2 cursor-not-allowed shrink-0";
                 nudgeInfo.innerText = `Pobídnutí bude dostupné za cca ${Math.ceil((NUDGE_COOLDOWN_MS - elapsed) / 3600000)} hod.`;
             }
             renderChatMessages('user-wl-chat-messages', active.messages, false);
@@ -513,11 +599,11 @@ function loadUserPortal() {
             const nudgeBtn = document.getElementById('btn-nudge-nabor'), nudgeInfo = document.getElementById('nabor-nudge-info');
             if (elapsed >= NUDGE_COOLDOWN_MS) {
                 nudgeBtn.disabled = false;
-                nudgeBtn.className = "px-4 py-2.5 rounded-xl bg-white text-black text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 cursor-pointer shrink-0";
+                nudgeBtn.className = "px-4 py-2.5 rounded-xl bg-white text-black text-[10px] font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shrink-0";
                 nudgeInfo.innerText = "Vedení neodpovědělo déle než 24 hodin. Můžeš poslat pobídnutí.";
             } else {
                 nudgeBtn.disabled = true;
-                nudgeBtn.className = "px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 cursor-not-allowed shrink-0";
+                nudgeBtn.className = "px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-600 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider flex items-center gap-2 cursor-not-allowed shrink-0";
                 nudgeInfo.innerText = `Pobídnutí bude dostupné za cca ${Math.ceil((NUDGE_COOLDOWN_MS - elapsed) / 3600000)} hod.`;
             }
             renderChatMessages('user-nabor-chat-messages', active.messages, false);
@@ -650,23 +736,23 @@ function loadAdminData() {
         if (!list) return;
         const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
         if (cnt) cnt.innerText = items.length;
-        if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500 italic">Žádné Whitelist žádosti.</div>'; return; }
+        if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné Whitelist žádosti.</div>'; return; }
 
         items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
         list.innerHTML = items.map(r => {
             const safeName = (r.icName || '').replace(/'/g, "\\'");
             const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
-            const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-2xl border border-white/15 object-cover shrink-0">` : '';
+            const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
             const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
 
             return `
                 <div class="bento-card p-7 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                         <div class="flex items-center gap-3.5">
                             ${avaHtml}
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="text-2xl font-bold italic uppercase text-white">${escapeHtml(r.icName)}</h4>
+                                    <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(r.icName)}</h4>
                                     ${getStatusBadge(r.status)} ${nudgeBadge}
                                 </div>
                                 <div class="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
@@ -686,13 +772,13 @@ function loadAdminData() {
                     </div>
                     ${intInfo}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
-                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Příběh postavy</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.backstory)}</p></div>
+                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
+                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Příběh postavy</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.backstory)}</p></div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">1. Fear RP & Gun Fear</span><p class="text-zinc-300">${escapeHtml(r.q1)}</p></div>
-                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">2. Discord MG</span><p class="text-zinc-300">${escapeHtml(r.q2)}</p></div>
-                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">3. Passive RP & Ošetření</span><p class="text-zinc-300">${escapeHtml(r.q3)}</p></div>
+                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">1. Fear RP & Gun Fear</span><p class="text-zinc-300">${escapeHtml(r.q1)}</p></div>
+                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">2. Discord MG</span><p class="text-zinc-300">${escapeHtml(r.q2)}</p></div>
+                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">3. Passive RP & Ošetření</span><p class="text-zinc-300">${escapeHtml(r.q3)}</p></div>
                     </div>
                 </div>`;
         }).join('');
@@ -704,23 +790,23 @@ function loadAdminData() {
         if (!list) return;
         const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
         if (cnt) cnt.innerText = items.length;
-        if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500 italic">Žádné přihlášky do týmu.</div>'; return; }
+        if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné přihlášky do týmu.</div>'; return; }
 
         items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
         list.innerHTML = items.map(r => {
             const safeRole = (r.role || '').replace(/'/g, "\\'");
             const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
-            const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-2xl border border-white/15 object-cover shrink-0">` : '';
+            const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
             const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
 
             return `
                 <div class="bento-card p-7 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                         <div class="flex items-center gap-3.5">
                             ${avaHtml}
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="text-2xl font-bold italic uppercase text-white">${escapeHtml(r.role)}</h4>
+                                    <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(r.role)}</h4>
                                     ${getStatusBadge(r.status)} ${nudgeBadge}
                                 </div>
                                 <div class="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
@@ -740,8 +826,8 @@ function loadAdminData() {
                     </div>
                     ${intInfo}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti & ukázky práce</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
-                        <div class="bg-black border border-white/10 p-4 rounded-2xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Motivace & aktivita</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.motivation)}</p></div>
+                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti & ukázky práce</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
+                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Motivace & aktivita</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.motivation)}</p></div>
                     </div>
                 </div>`;
         }).join('');
@@ -753,11 +839,11 @@ function loadAdminData() {
         if (!list) return;
         list.innerHTML = '';
         SUPER_ADMIN_IDS.forEach(id => {
-            list.innerHTML += `<div class="bg-black border border-white/25 p-4 rounded-2xl flex items-center justify-between gap-2"><div><span class="text-xs font-bold text-white uppercase">Majitel & Head Dev (Super Admin)</span><div class="mt-1">${renderCopyIdButton(id)}</div></div><span class="text-[10px] font-mono-tech uppercase text-white px-2.5 py-1 bg-white/10 rounded-full">Chráněno</span></div>`;
+            list.innerHTML += `<div class="bg-black border border-white/25 p-4 rounded-xl flex items-center justify-between gap-2"><div><span class="text-xs font-bold text-white uppercase">Majitel & Head Dev (Super Admin)</span><div class="mt-1">${renderCopyIdButton(id)}</div></div><span class="text-[10px] font-mono-tech uppercase text-white px-2.5 py-1 bg-white/10 rounded-full">Chráněno</span></div>`;
         });
         snap.forEach(c => {
             const val = c.val();
-            list.innerHTML += `<div class="bg-black border border-white/10 p-4 rounded-2xl flex items-center justify-between gap-2"><div><span class="text-xs font-bold text-white">${escapeHtml(val.name)}</span><div class="mt-1 flex items-center gap-2">${renderCopyIdButton(c.key)} <span class="text-[10px] font-mono-tech text-zinc-500">• Přidal: ${escapeHtml(val.addedBy || '?')}</span></div></div><button onclick="removeStaffAdmin('${c.key}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition">Odebrat</button></div>`;
+            list.innerHTML += `<div class="bg-black border border-white/10 p-4 rounded-xl flex items-center justify-between gap-2"><div><span class="text-xs font-bold text-white">${escapeHtml(val.name)}</span><div class="mt-1 flex items-center gap-2">${renderCopyIdButton(c.key)} <span class="text-[10px] font-mono-tech text-zinc-500">• Přidal: ${escapeHtml(val.addedBy || '?')}</span></div></div><button onclick="removeStaffAdmin('${c.key}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition">Odebrat</button></div>`;
         });
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
@@ -830,32 +916,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (pub) {
                 pub.innerHTML = !items.length
-                    ? '<div class="col-span-full bento-card p-10 text-center text-xs text-zinc-500 italic">Zatím nebyly publikovány žádné novinky.</div>'
+                    ? '<div class="col-span-full bento-card p-10 text-center text-xs text-zinc-500">Zatím nebyly publikovány žádné novinky.</div>'
                     : items.slice(0, 6).map(n => `
-                        <div class="bento-card flex flex-col justify-between">
-                            ${n.photo ? `<div class="h-44 overflow-hidden relative border-b border-white/10"><img src="${escapeHtml(n.photo)}" class="w-full h-full object-cover opacity-80"><div class="absolute inset-0 img-overlay"></div></div>` : ''}
-                            <div class="p-8 flex-grow flex flex-col justify-between">
+                        <div class="bento-card overflow-hidden flex flex-col justify-between">
+                            ${n.photo ? `<div class="h-44 overflow-hidden relative border-b border-white/[0.08]"><img src="${escapeHtml(n.photo)}" class="w-full h-full object-cover opacity-80"><div class="absolute inset-0 img-overlay"></div></div>` : ''}
+                            <div class="p-7 flex-grow flex flex-col justify-between">
                                 <div>
                                     <div class="flex items-center justify-between mb-4">
-                                        <span class="font-mono-tech text-[10px] uppercase px-2.5 py-1 rounded-full bg-white text-black font-bold">${escapeHtml(n.category)}</span>
+                                        <span class="font-mono-tech text-[10px] uppercase px-2.5 py-1 rounded-md bg-white text-black font-bold">${escapeHtml(n.category)}</span>
                                         <span class="font-mono-tech text-[10px] text-zinc-500">${new Date(n.timestamp).toLocaleDateString('cs-CZ')}</span>
                                     </div>
-                                    <h3 class="text-2xl font-bold italic uppercase text-white mb-2">${escapeHtml(n.title)}</h3>
-                                    <p class="text-xs text-zinc-400 italic leading-relaxed">${escapeHtml(n.content)}</p>
+                                    <h3 class="text-xl font-bold uppercase text-white mb-2">${escapeHtml(n.title)}</h3>
+                                    <p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(n.content)}</p>
                                 </div>
-                                <div class="mt-5 pt-4 border-t border-white/5 text-[10px] font-mono-tech text-zinc-500">Publikoval: ${escapeHtml(n.author)}</div>
+                                <div class="mt-5 pt-4 border-t border-white/[0.06] text-[10px] font-mono-tech text-zinc-500">Publikoval: ${escapeHtml(n.author)}</div>
                             </div>
                         </div>`).join('');
             }
 
             if (adm) {
-                adm.innerHTML = !items.length ? '<p class="text-xs text-zinc-500 italic text-center py-4">Žádné novinky.</p>' : items.map(n => `
+                adm.innerHTML = !items.length ? '<p class="text-xs text-zinc-500 text-center py-4">Žádné novinky.</p>' : items.map(n => `
                     <div class="bento-card p-5 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
                             ${n.photo ? `<img src="${escapeHtml(n.photo)}" class="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0">` : ''}
                             <div>
                                 <span class="font-mono-tech text-[10px] text-zinc-400 uppercase">${escapeHtml(n.category)}</span>
-                                <h4 class="text-base font-bold italic uppercase text-white">${escapeHtml(n.title)}</h4>
+                                <h4 class="text-base font-bold uppercase text-white">${escapeHtml(n.title)}</h4>
                             </div>
                         </div>
                         <button onclick="deleteEntry('heaven_news', '${n.id}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition shrink-0">Smazat</button>
