@@ -236,7 +236,7 @@ async function fetchLanyardForElement(userId, pfpEl, dotEl, actEl) {
     if (!userId || !/^\d{17,20}$/.test(userId)) return;
 
     try {
-        const botRes = await fetch(`/api/discord?id=${userId}`);
+        const botRes = await fetch(`/api/discord?id=${userId}&t=${Date.now()}`, { cache: 'no-store' });
         if (botRes.ok) {
             const botData = await botRes.json();
             if (pfpEl && botData.avatarUrl) pfpEl.src = botData.avatarUrl;
@@ -591,15 +591,19 @@ function adminLogout() {
     window.location.reload();
 }
 
+// Stav Whitelistu se řídí primárně AKTUÁLNÍ rolí na Discordu
 function listenCurrentUserWlBadge() {
     if (!db || !currentDiscordUser) return;
     db.ref('nyx_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
-        let latest = null;
+        let activeApp = null;
         snap.forEach(c => {
             const val = c.val();
-            if (!latest || (val.timestamp || 0) > (latest.timestamp || 0)) latest = val;
+            if (val.status === 'pending' || val.status === 'interview') activeApp = val;
         });
-        userWlStatus = hasDiscordWlRole ? 'approved' : (latest ? latest.status : null);
+        if (hasDiscordWlRole) userWlStatus = 'approved';
+        else if (activeApp) userWlStatus = activeApp.status;
+        else userWlStatus = null;
+
         renderNavAuthArea();
         const ucetBadge = document.getElementById('ucet-wl-badge');
         if (ucetBadge) ucetBadge.innerHTML = getWlPillHtml(userWlStatus);
@@ -696,20 +700,19 @@ function renderAuthViews() {
             if (activeBox && db) {
                 db.ref(dbPath).orderByChild('discordId').equalTo(currentDiscordUser.id).once('value', snap => {
                     let hasActive = false;
-                    let hasApprovedWl = isWlPage && hasDiscordWlRole;
                     snap.forEach(c => {
                         const st = c.val().status;
                         if (st === 'pending' || st === 'interview') hasActive = true;
-                        if (isWlPage && st === 'approved') hasApprovedWl = true;
                     });
 
-                    if (hasApprovedWl) {
+                    // Pokud má aktuálně na Discordu WL roli -> formulář zablokujeme
+                    if (isWlPage && hasDiscordWlRole) {
                         activeBox.innerHTML = `
                             <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
                                 <i data-lucide="check-circle" class="w-6 h-6 text-emerald-400"></i>
                             </div>
                             <h2 class="text-2xl font-bold uppercase mb-2 text-white">Už máš aktivní Whitelist</h2>
-                            <p class="text-xs text-zinc-400 max-w-md mx-auto mb-6">Tvůj účet už má schválený Whitelist. Další žádost nemůžeš ani nemusíš posílat.</p>
+                            <p class="text-xs text-zinc-400 max-w-md mx-auto mb-6">Tvůj Discord účet už má roli Whitelist. Další žádost nemůžeš ani nemusíš posílat.</p>
                             <a href="ucet.html" class="btn-primary">Otevřít Můj Účet →</a>`;
                         showBoxAnimated(activeBox);
                         formContent.classList.add('hidden');
@@ -746,7 +749,7 @@ async function initDiscordAuth() {
 
     const cachedUserStr = localStorage.getItem('nyx_discord_user'), cachedAdminsStr = localStorage.getItem('nyx_admins_map_cache');
     if (cachedAdminsStr) { try { dynamicAdminsMap = JSON.parse(cachedAdminsStr); } catch (e) {} }
-    if (token && cachedUserStr) { try { currentDiscordUser = JSON.parse(cachedUserStr); renderAuthViews(); } catch (e) {} }
+    if (token && cachedUserStr) { try { currentDiscordUser = JSON.parse(cachedUserStr); } catch (e) {} }
 
     if (token) {
         try {
@@ -764,14 +767,15 @@ async function initDiscordAuth() {
         localStorage.setItem('nyx_admins_map_cache', JSON.stringify(dynamicAdminsMap));
     }
 
+    // Živá kontrola Discord WL role bez cache
     hasDiscordWlRole = false;
     if (currentDiscordUser) {
         try {
-            const roleRes = await fetch(`/api/discord?id=${currentDiscordUser.id}`);
+            const roleRes = await fetch(`/api/discord?id=${currentDiscordUser.id}&t=${Date.now()}`, { cache: 'no-store' });
             if (roleRes.ok) {
                 const roleData = await roleRes.json();
                 hasDiscordWlRole = !!roleData.hasWhitelist;
-                if (hasDiscordWlRole) userWlStatus = 'approved';
+                userWlStatus = hasDiscordWlRole ? 'approved' : null;
             }
         } catch (e) {}
     }
@@ -1005,9 +1009,10 @@ function closeInterviewModal() {
     document.getElementById('admin-interview-modal').classList.add('hidden');
 }
 
-function saveInterviewSchedule(e) {
+async function saveInterviewSchedule(e) {
     e.preventDefault();
     if (!db) return;
+    showNotification("Odesílám pozvánku na pohovor a DM na Discord...", "loading");
     const path = document.getElementById('int-modal-path').value;
     const id = document.getElementById('int-modal-id').value;
     const date = document.getElementById('int-modal-date').value;
@@ -1015,23 +1020,41 @@ function saveInterviewSchedule(e) {
     const location = document.getElementById('int-modal-location').value.trim();
     const note = document.getElementById('int-modal-note').value.trim();
 
-    db.ref(`${path}/${id}`).update({
+    const snap = await db.ref(`${path}/${id}`).once('value');
+    const appData = snap.val() || {};
+
+    await db.ref(`${path}/${id}`).update({
         status: 'interview', nudged: false, lastAdminReply: Date.now(),
         interviewDetails: { date, time, location, note }
-    }).then(() => {
-        db.ref(`${path}/${id}/messages`).push({
-            senderType: 'system', senderName: 'Systém',
-            text: `Pozvánka na pohovor: ${new Date(date).toLocaleDateString('cs-CZ')} v ${time} • Místo: ${location}${note ? ' • Pokyny: ' + note : ''}`,
-            timestamp: Date.now()
-        });
-        closeInterviewModal();
-        showNotification("Pozvánka na pohovor odeslána!", "success");
     });
+    await db.ref(`${path}/${id}/messages`).push({
+        senderType: 'system', senderName: 'Systém',
+        text: `Pozvánka na pohovor: ${new Date(date).toLocaleDateString('cs-CZ')} v ${time} • Místo: ${location}${note ? ' • Pokyny: ' + note : ''}`,
+        timestamp: Date.now()
+    });
+
+    if (appData.discordId) {
+        try {
+            await fetch('/api/wl-role', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: appData.discordId,
+                    action: 'interview',
+                    type: path === 'nyx_whitelist' ? 'wl' : 'nabor',
+                    details: { date, time, location, note }
+                })
+            });
+        } catch (err) {}
+    }
+
+    closeInterviewModal();
+    showNotification("Pozvánka na pohovor byla odeslána na web i do DM!", "success");
 }
 
 async function updateAppStatus(path, id, status, discordId = '') {
     if (!db) return;
-    showNotification(status === 'approved' ? 'Schvaluji žádost a komunikuji s Discordem...' : 'Ukládám rozhodnutí...', 'loading');
+    showNotification(status === 'approved' ? 'Schvaluji žádost a posílám zprávu na Discord...' : 'Zamítám žádost a posílám DM...', 'loading');
 
     const adminName = currentDiscordUser ? (currentDiscordUser.global_name || currentDiscordUser.username) : 'Staff';
     await db.ref(`${path}/${id}`).update({
@@ -1045,21 +1068,26 @@ async function updateAppStatus(path, id, status, discordId = '') {
     const msg = status === 'approved' ? 'Gratulujeme! Tvá žádost byla SCHVÁLENA.' : 'Tvá žádost byla bohužel ZAMÍTNUTA.';
     await db.ref(`${path}/${id}/messages`).push({ senderType: 'system', senderName: 'Systém', text: msg, timestamp: Date.now() });
 
-    if (path === 'nyx_whitelist' && status === 'approved' && discordId) {
+    const type = path === 'nyx_whitelist' ? 'wl' : 'nabor';
+    if (discordId) {
         try {
             const res = await fetch('/api/wl-role', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId: discordId })
+                body: JSON.stringify({ userId: discordId, action: status, type })
             });
             const data = await res.json();
-            if (res.ok && data.success) {
-                showNotification("Whitelist schválen, role nahozena a přesunuto do Auditu!", "success");
+            if (type === 'wl' && status === 'approved') {
+                if (data.roleAdded) {
+                    showNotification(`Schváleno, role nahozena${data.dmSent ? ' a DM odesláno' : ''} (přesunuto do Auditu)!`, "success");
+                } else {
+                    showNotification(`WL schválen, ale role selhala: ${data.error || 'Chyba bota'}`, "error");
+                }
             } else {
-                showNotification(`WL schválen (přesunuto do Auditu), ale role selhala: ${data.error || 'Chyba bota'}`, "error");
+                showNotification(`Vyřízeno${data.dmSent ? ' a DM odesláno' : ''} (přesunuto do Auditu).`, "success");
             }
         } catch (err) {
-            showNotification("WL schválen, ale volání bota pro roli selhalo.", "error");
+            showNotification("Žádost vyřízena, ale volání bota selhalo.", "error");
         }
     } else {
         showNotification("Žádost vyřízena a přesunuta do Auditu.", "success");
@@ -1202,7 +1230,7 @@ function loadAdminData() {
                                 <button onclick="openAdminChatModal('nyx_whitelist', '${r.id}', '${safeName}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
                                 <button onclick="openInterviewModal('nyx_whitelist', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
                                 <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'approved', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit + Role</button>
-                                <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                                <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'rejected', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
                                 <button onclick="deleteEntry('nyx_whitelist', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                             </div>
                         </div>
@@ -1239,6 +1267,7 @@ function loadAdminData() {
             items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
             list.innerHTML = items.map(r => {
                 const safeRole = (r.role || '').replace(/'/g, "\\'");
+                const safeDiscordId = escapeHtml(r.discordId || '');
                 const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
                 const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
                 const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
@@ -1263,8 +1292,8 @@ function loadAdminData() {
                             <div class="flex flex-wrap items-center gap-2">
                                 <button onclick="openAdminChatModal('nyx_nabor', '${r.id}', '${safeRole}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
                                 <button onclick="openInterviewModal('nyx_nabor', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
-                                <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
-                                <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                                <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'approved', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
+                                <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'rejected', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
                                 <button onclick="deleteEntry('nyx_nabor', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                             </div>
                         </div>
@@ -1328,7 +1357,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         if (!isWlOpen) return showNotification("Whitelist je momentálně uzavřen!", "error");
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
-        if (hasDiscordWlRole || userWlStatus === 'approved') return showNotification("Už máš aktivní Whitelist!", "error");
+        if (hasDiscordWlRole) return showNotification("Už máš aktivní Whitelist!", "error");
         const btn = document.getElementById('wl-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
         try {
             await db.ref('nyx_whitelist').push({
