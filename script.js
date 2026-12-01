@@ -43,7 +43,7 @@ function hasPerm(perm) {
     if (SUPER_ADMIN_IDS.includes(currentDiscordUser.id)) return true;
     const entry = dynamicAdminsMap[currentDiscordUser.id];
     if (!entry) return false;
-    if (!entry.perms) return true; // zpětná kompatibilita pro starší záznamy
+    if (!entry.perms) return true;
     return !!entry.perms[perm];
 }
 
@@ -137,20 +137,50 @@ function initScrollExperience() {
     mutationObserver.observe(document.body, { childList: true, subtree: true });
 }
 
-// === POMOCNÉ FUNKCE ===
+// === CENTROVANÉ NOTIFIKACE S NAČÍTACÍ ANIMACÍ ===
 function showNotification(msg, type = 'info') {
     const container = document.getElementById('notification-container');
     if (!container) return;
+
+    container.className = 'fixed inset-0 z-[200] flex items-center justify-center pointer-events-none px-4';
+    container.innerHTML = '';
+
+    const isError = type === 'error';
+    const isLoading = type === 'loading';
+    const borderCol = isError ? 'border-red-500/40' : 'border-white/20';
+    const barCol = isError ? 'bg-red-500' : 'bg-white';
+    const iconHtml = isLoading
+        ? `<div class="w-7 h-7 rounded-full border-2 border-white/20 border-t-white animate-spin shrink-0"></div>`
+        : `<div class="w-9 h-9 rounded-xl ${isError ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-emerald-400'} flex items-center justify-center shrink-0"><i data-lucide="${isError ? 'alert-triangle' : 'check'}" class="w-5 h-5"></i></div>`;
+
     const notif = document.createElement('div');
-    const styleClass = type === 'error'
-        ? 'bg-red-500/15 border border-red-500/40 text-red-300'
-        : 'bg-white/10 border border-white/25 text-white';
-    notif.className = `flex items-center gap-3 px-5 py-3.5 rounded-2xl backdrop-blur-md shadow-2xl transition-all duration-300 transform translate-x-10 opacity-0 pointer-events-auto ${styleClass}`;
-    notif.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-triangle' : 'check-circle'}" class="w-4 h-4 shrink-0"></i><span class="text-xs font-semibold">${msg}</span>`;
+    notif.className = `relative overflow-hidden bg-[#0b0b0d]/95 border ${borderCol} backdrop-blur-xl rounded-2xl px-6 py-5 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.95)] max-w-md w-full flex items-center gap-4 transition-all duration-300 scale-90 opacity-0 pointer-events-auto`;
+    notif.innerHTML = `
+        ${iconHtml}
+        <div class="min-w-0">
+            <div class="text-[10px] font-mono-tech uppercase tracking-widest ${isError ? 'text-red-400' : 'text-zinc-500'}">${isLoading ? 'Zpracovávám...' : (isError ? 'Chyba' : 'NYX RP')}</div>
+            <div class="text-sm font-semibold text-white mt-0.5 leading-snug">${msg}</div>
+        </div>
+        ${!isLoading ? `<div class="notif-bar absolute bottom-0 left-0 h-[3px] ${barCol} w-full transition-all ease-linear" style="transition-duration: 3200ms;"></div>` : ''}
+    `;
+
     container.appendChild(notif);
     if (typeof lucide !== 'undefined') lucide.createIcons();
-    setTimeout(() => notif.classList.remove('translate-x-10', 'opacity-0'), 10);
-    setTimeout(() => { notif.classList.add('opacity-0', 'translate-x-full'); setTimeout(() => notif.remove(), 400); }, 4500);
+
+    requestAnimationFrame(() => {
+        notif.classList.remove('scale-90', 'opacity-0');
+        notif.classList.add('scale-100', 'opacity-100');
+        const bar = notif.querySelector('.notif-bar');
+        if (bar) requestAnimationFrame(() => { bar.style.width = '0%'; });
+    });
+
+    if (!isLoading) {
+        setTimeout(() => {
+            notif.classList.remove('scale-100', 'opacity-100');
+            notif.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => notif.remove(), 300);
+        }, 3200);
+    }
 }
 
 function escapeHtml(str) {
@@ -310,7 +340,6 @@ function listenTeamMembers() {
         const adminList = document.getElementById('team-admin-list');
         if (!mgmtList || !devList || !adminList) return;
 
-        // Čistá karta BEZ šedé tečky u profilovky
         const renderMemberCard = (m, isOwner = false) => {
             const pfpId = isOwner ? 'lanyard-pfp' : `team-pfp-${m.id}`;
             const col = m.color || (isOwner ? '#f59e0b' : '#a1a1aa');
@@ -598,6 +627,9 @@ function applyAdminPermissionsUI() {
         if (btn) btn.classList.toggle('hidden', !allowed);
         if (allowed && !firstAllowedTab) firstAllowedTab = item.tab;
     });
+
+    const auditBtn = document.getElementById('btn-tab-audit');
+    if (auditBtn) auditBtn.classList.toggle('hidden', !hasPerm('wl') && !hasPerm('nabor'));
 
     document.getElementById('nav-group-apps')?.classList.toggle('hidden', !hasPerm('wl') && !hasPerm('nabor'));
     document.getElementById('nav-group-content')?.classList.toggle('hidden', !hasPerm('tym') && !hasPerm('news'));
@@ -892,7 +924,7 @@ function loadUserPortal() {
 
 // === STAFF PANEL (admin.html) ===
 function switchAdminTab(tab) {
-    ['whitelist', 'nabor', 'tym', 'news', 'nastaveni'].forEach(t => {
+    ['whitelist', 'nabor', 'audit', 'tym', 'news', 'nastaveni'].forEach(t => {
         const panel = document.getElementById('tab-' + t);
         if (panel) {
             panel.classList.toggle('hidden', t !== tab);
@@ -964,11 +996,20 @@ function saveInterviewSchedule(e) {
 
 async function updateAppStatus(path, id, status, discordId = '') {
     if (!db) return;
-    await db.ref(`${path}/${id}`).update({ status, nudged: false, lastAdminReply: Date.now() });
+    showNotification(status === 'approved' ? 'Schvaluji žádost a komunikuji s Discordem...' : 'Ukládám rozhodnutí...', 'loading');
+
+    const adminName = currentDiscordUser ? (currentDiscordUser.global_name || currentDiscordUser.username) : 'Staff';
+    await db.ref(`${path}/${id}`).update({
+        status,
+        nudged: false,
+        lastAdminReply: Date.now(),
+        resolvedBy: adminName,
+        resolvedAt: Date.now()
+    });
+
     const msg = status === 'approved' ? 'Gratulujeme! Tvá žádost byla SCHVÁLENA.' : 'Tvá žádost byla bohužel ZAMÍTNUTA.';
     await db.ref(`${path}/${id}/messages`).push({ senderType: 'system', senderName: 'Systém', text: msg, timestamp: Date.now() });
 
-    // Automatické nahození Discord role při schválení Whitelistu
     if (path === 'nyx_whitelist' && status === 'approved' && discordId) {
         try {
             const res = await fetch('/api/wl-role', {
@@ -978,15 +1019,15 @@ async function updateAppStatus(path, id, status, discordId = '') {
             });
             const data = await res.json();
             if (res.ok && data.success) {
-                showNotification("Whitelist schválen a Discord role byla automaticky nahozena!", "success");
+                showNotification("Whitelist schválen, role nahozena a přesunuto do Auditu!", "success");
             } else {
-                showNotification(`WL schválen, ale roli se nepodařilo nahodit: ${data.error || 'Chyba bota'}`, "error");
+                showNotification(`WL schválen (přesunuto do Auditu), ale role selhala: ${data.error || 'Chyba bota'}`, "error");
             }
         } catch (err) {
             showNotification("WL schválen, ale volání bota pro roli selhalo.", "error");
         }
     } else {
-        showNotification("Stav žádosti aktualizován.", "success");
+        showNotification("Žádost vyřízena a přesunuta do Auditu.", "success");
     }
 }
 
@@ -1047,13 +1088,55 @@ function deleteEntry(path, id) {
 function loadAdminData() {
     if (!db) return;
 
+    let auditWlItems = [];
+    let auditNaborItems = [];
+
+    const renderAuditList = () => {
+        const list = document.getElementById('admin-audit-list');
+        const cnt = document.getElementById('count-audit');
+        const all = [...auditWlItems, ...auditNaborItems].sort((a, b) => (b.resolvedAt || b.timestamp || 0) - (a.resolvedAt || a.timestamp || 0));
+        if (cnt) cnt.innerText = all.length;
+        if (!list) return;
+        if (!all.length) {
+            list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Audit je zatím prázdný.</div>';
+            return;
+        }
+        list.innerHTML = all.map(r => `
+            <div class="bento-card p-5 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    ${r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-10 h-10 rounded-xl border border-white/15 object-cover shrink-0">` : ''}
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-white/10 text-zinc-300">${r._kind}</span>
+                            <h4 class="text-base font-bold uppercase text-white">${escapeHtml(r._title)}</h4>
+                            ${getStatusBadge(r.status)}
+                        </div>
+                        <div class="text-[11px] text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
+                            <span>Hráč: <strong class="text-white">${escapeHtml(r.discordUsername)}</strong></span>
+                            ${renderCopyIdButton(r.discordId)}
+                            <span>• Vyřídil: <strong class="text-white">${escapeHtml(r.resolvedBy || 'Staff')}</strong></span>
+                            <span class="font-mono-tech text-zinc-500">(${new Date(r.resolvedAt || r.timestamp).toLocaleString('cs-CZ')})</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="deleteEntry('${r._path}', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition" title="Smazat z auditu"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>`).join('');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
     if (hasPerm('wl')) {
         db.ref('nyx_whitelist').on('value', snap => {
             const list = document.getElementById('admin-whitelist-list'), cnt = document.getElementById('count-whitelist');
             if (!list) return;
-            const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+            const allItems = []; snap.forEach(c => allItems.push({ id: c.key, ...c.val() }));
+            const items = allItems.filter(r => r.status === 'pending' || r.status === 'interview');
+            auditWlItems = allItems
+                .filter(r => r.status === 'approved' || r.status === 'rejected')
+                .map(r => ({ ...r, _kind: 'Whitelist', _title: r.icName, _path: 'nyx_whitelist' }));
+            renderAuditList();
+
             if (cnt) cnt.innerText = items.length;
-            if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné Whitelist žádosti.</div>'; return; }
+            if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné aktivní Whitelist žádosti.</div>'; return; }
 
             items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
             list.innerHTML = items.map(r => {
@@ -1108,9 +1191,15 @@ function loadAdminData() {
         db.ref('nyx_nabor').on('value', snap => {
             const list = document.getElementById('admin-nabor-list'), cnt = document.getElementById('count-nabor');
             if (!list) return;
-            const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+            const allItems = []; snap.forEach(c => allItems.push({ id: c.key, ...c.val() }));
+            const items = allItems.filter(r => r.status === 'pending' || r.status === 'interview');
+            auditNaborItems = allItems
+                .filter(r => r.status === 'approved' || r.status === 'rejected')
+                .map(r => ({ ...r, _kind: 'Nábor', _title: r.role, _path: 'nyx_nabor' }));
+            renderAuditList();
+
             if (cnt) cnt.innerText = items.length;
-            if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné přihlášky do týmu.</div>'; return; }
+            if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné aktivní přihlášky do týmu.</div>'; return; }
 
             items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
             list.innerHTML = items.map(r => {
@@ -1220,7 +1309,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 status: 'pending', nudged: false, timestamp: Date.now()
             });
             showNotification("Whitelist žádost odeslána! Přesměrovávám do účtu...", "success");
-            setTimeout(() => { window.location.href = 'ucet.html'; }, 1000);
+            setTimeout(() => { window.location.href = 'ucet.html'; }, 1200);
         } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat Whitelist žádost'; }
     });
 
@@ -1241,7 +1330,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 status: 'pending', nudged: false, timestamp: Date.now()
             });
             showNotification("Přihláška odeslána! Přesměrovávám do účtu...", "success");
-            setTimeout(() => { window.location.href = 'ucet.html'; }, 1000);
+            setTimeout(() => { window.location.href = 'ucet.html'; }, 1200);
         } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat přihlášku vedení'; }
     });
 
