@@ -1,3 +1,5 @@
+const WL_ANNOUNCE_CHANNEL_ID = '1350488353824571495';
+
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Použij POST' });
@@ -44,7 +46,26 @@ export default async function handler(req, res) {
         }
     }
 
-    // 2. Odeslání DM zprávy hráči
+    // 2. Oznámení s pingem do WL kanálu při schválení Whitelistu
+    let channelSent = false;
+    if (type === 'wl' && action === 'approved' && WL_ANNOUNCE_CHANNEL_ID) {
+        try {
+            const chanRes = await fetch(
+                `https://discord.com/api/v10/channels/${WL_ANNOUNCE_CHANNEL_ID}/messages`,
+                {
+                    method: 'POST',
+                    headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content: `<@${userId}> prošel whitelistem - gratulujeme!`,
+                        allowed_mentions: { users: [userId] }
+                    })
+                }
+            );
+            channelSent = chanRes.ok;
+        } catch (e) {}
+    }
+
+    // 3. Odeslání DM zprávy hráči
     let dmSent = false;
     try {
         const dmChannelRes = await fetch('https://discord.com/api/v10/users/@me/channels', {
@@ -95,5 +116,5 @@ export default async function handler(req, res) {
         }
     } catch (e) {}
 
-    return res.status(200).json({ success: !roleError, roleAdded, dmSent, error: roleError });
+    return res.status(200).json({ success: !roleError, roleAdded, channelSent, dmSent, error: roleError });
 }
