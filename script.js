@@ -23,7 +23,7 @@ let activeAdminChatPath = null;
 let activeAdminChatId = null;
 let isWlOpen = true;
 let isNaborOpen = true;
-let dynamicAdminIds = [...SUPER_ADMIN_IDS];
+let dynamicAdminsMap = {};
 let revealObserver = null;
 
 if (typeof firebase !== 'undefined') {
@@ -31,6 +31,20 @@ if (typeof firebase !== 'undefined') {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.database();
     } catch (e) { console.error("Firebase init error:", e); }
+}
+
+function isUserStaff(id) {
+    if (!id) return false;
+    return SUPER_ADMIN_IDS.includes(id) || !!dynamicAdminsMap[id];
+}
+
+function hasPerm(perm) {
+    if (!currentDiscordUser) return false;
+    if (SUPER_ADMIN_IDS.includes(currentDiscordUser.id)) return true;
+    const entry = dynamicAdminsMap[currentDiscordUser.id];
+    if (!entry) return false;
+    if (!entry.perms) return true; // zpětná kompatibilita pro starší záznamy
+    return !!entry.perms[perm];
 }
 
 function selectNaborRole(roleName) {
@@ -136,7 +150,7 @@ function showNotification(msg, type = 'info') {
     container.appendChild(notif);
     if (typeof lucide !== 'undefined') lucide.createIcons();
     setTimeout(() => notif.classList.remove('translate-x-10', 'opacity-0'), 10);
-    setTimeout(() => { notif.classList.add('opacity-0', 'translate-x-full'); setTimeout(() => notif.remove(), 400); }, 4000);
+    setTimeout(() => { notif.classList.add('opacity-0', 'translate-x-full'); setTimeout(() => notif.remove(), 400); }, 4500);
 }
 
 function escapeHtml(str) {
@@ -186,11 +200,10 @@ function renderCopyIdButton(discordId) {
     return `<button type="button" onclick="copyDiscordId('${safeId}')" title="Kopírovat Discord ID" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-zinc-900 hover:bg-white text-zinc-300 hover:text-black border border-white/10 font-mono-tech text-[10px] transition-colors cursor-pointer"><i data-lucide="copy" class="w-3 h-3"></i> ID: ${safeId}</button>`;
 }
 
-// === DISCORD BOT PROFILOVKA + LANYARD STATUS ===
+// === DISCORD BOT PROFILOVKA ===
 async function fetchLanyardForElement(userId, pfpEl, dotEl, actEl) {
     if (!userId || !/^\d{17,20}$/.test(userId)) return;
 
-    // 1. Profilovka přímo přes tvého Discord bota (funguje vždy)
     try {
         const botRes = await fetch(`/api/discord?id=${userId}`);
         if (botRes.ok) {
@@ -199,22 +212,23 @@ async function fetchLanyardForElement(userId, pfpEl, dotEl, actEl) {
         }
     } catch (e) {}
 
-    // 2. Online status a aktivita (pokud je uživatel na Lanyardu)
-    try {
-        const res = await fetch(`https://api.lanyard.rest/v1/users/${userId}`);
-        const json = await res.json();
-        if (!json.success) return;
-        const { discord_status, activities } = json.data;
-        if (dotEl) dotEl.className = `absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0d] ${discord_status}`;
-        if (actEl) {
-            if (activities && activities.length > 0) {
-                const act = activities.find(a => a.type === 0) || activities[0];
-                actEl.innerText = `Právě dělá: ${act.name}`;
-            } else {
-                actEl.innerText = discord_status === 'offline' ? 'Aktuálně offline' : 'Online • K dispozici';
+    if (dotEl || actEl) {
+        try {
+            const res = await fetch(`https://api.lanyard.rest/v1/users/${userId}`);
+            const json = await res.json();
+            if (!json.success) return;
+            const { discord_status, activities } = json.data;
+            if (dotEl) dotEl.className = `absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0d] ${discord_status}`;
+            if (actEl) {
+                if (activities && activities.length > 0) {
+                    const act = activities.find(a => a.type === 0) || activities[0];
+                    actEl.innerText = `Právě dělá: ${act.name}`;
+                } else {
+                    actEl.innerText = discord_status === 'offline' ? 'Aktuálně offline' : 'Online • K dispozici';
+                }
             }
-        }
-    } catch (e) {}
+        } catch (e) {}
+    }
 }
 
 function fetchLanyardStatus() {
@@ -234,10 +248,10 @@ function setTeamColor(hex) {
 
 function addTeamMember(e) {
     e.preventDefault();
-    if (!db) return;
+    if (!db || !hasPerm('tym')) return showNotification("Nemáš oprávnění spravovat tým.", "error");
     const category = document.getElementById('team-category').value;
     const name = document.getElementById('team-name').value.trim();
-    const role = document.getElementById('team-role').value.trim();
+    const role = document.getElementById('team-role').value;
     const discord = document.getElementById('team-discord').value.trim();
     const discordId = document.getElementById('team-discord-id').value.trim();
     const color = document.getElementById('team-color')?.value || '#a855f7';
@@ -265,7 +279,6 @@ function listenTeamMembers() {
         const cntEl = document.getElementById('count-tym');
         if (cntEl) cntEl.innerText = items.length;
 
-        // 1. Admin seznam členů
         const admList = document.getElementById('admin-tym-list');
         if (admList) {
             const catLabels = { management: 'Management', developer: 'Developer', admin: 'Admin & Support' };
@@ -277,7 +290,6 @@ function listenTeamMembers() {
                     <div class="bento-card p-4 flex flex-wrap items-center justify-between gap-3" style="border-left: 3px solid ${col};">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${col}; box-shadow: 0 0 8px ${col};"></span>
                                 <span class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-white/10 text-zinc-300">${catLabels[m.category] || m.category}</span>
                                 <h4 class="text-sm font-bold text-white">${escapeHtml(m.name)}</h4>
                                 <span class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded" style="background: ${col}20; color: ${col}; border: 1px solid ${col}40;">${escapeHtml(m.role)}</span>
@@ -293,31 +305,27 @@ function listenTeamMembers() {
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        // 2. Veřejná stránka tym.html
         const mgmtList = document.getElementById('team-management-list');
         const devList = document.getElementById('team-developer-list');
         const adminList = document.getElementById('team-admin-list');
         if (!mgmtList || !devList || !adminList) return;
 
+        // Čistá karta BEZ šedé tečky u profilovky
         const renderMemberCard = (m, isOwner = false) => {
             const pfpId = isOwner ? 'lanyard-pfp' : `team-pfp-${m.id}`;
-            const dotId = isOwner ? 'lanyard-dot' : `team-dot-${m.id}`;
-            const actId = isOwner ? 'lanyard-activity' : `team-act-${m.id}`;
             const col = m.color || (isOwner ? '#f59e0b' : '#a1a1aa');
 
             return `
                 <div class="bento-card p-5 flex items-center gap-4 relative overflow-hidden" style="background: radial-gradient(circle at top right, ${col}1f, #0b0b0d 68%); border-color: ${col}33;">
-                    <div class="relative shrink-0">
+                    <div class="shrink-0">
                         <img id="${pfpId}" src="${m.discordId ? 'https://cdn.discordapp.com/embed/avatars/0.png' : 'logo.png'}" alt="${escapeHtml(m.name)}" class="w-14 h-14 rounded-2xl object-cover bg-zinc-900 border-2" style="border-color: ${col}66; box-shadow: 0 0 18px ${col}25;">
-                        ${m.discordId ? `<span id="${dotId}" class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0d] offline"></span>` : ''}
                     </div>
                     <div class="min-w-0">
                         <h3 class="text-base font-bold text-white truncate">${escapeHtml(m.name)}</h3>
                         <span class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-md font-mono-tech text-[9px] font-bold uppercase tracking-wider" style="background: ${col}20; color: ${col}; border: 1px solid ${col}45;">
-                            <span class="w-1.5 h-1.5 rounded-full" style="background: ${col};"></span>
                             ${escapeHtml(m.role)}
                         </span>
-                        <p id="${actId}" class="text-[10px] text-zinc-400 mt-1.5 truncate">${escapeHtml(m.discord)}</p>
+                        <p class="text-[10px] text-zinc-400 mt-1.5 truncate">${escapeHtml(m.discord)}</p>
                     </div>
                 </div>`;
         };
@@ -360,21 +368,16 @@ function listenTeamMembers() {
             </a>`;
 
         if (typeof lucide !== 'undefined') lucide.createIcons();
-        fetchLanyardStatus();
+        fetchLanyardForElement(LANYARD_USER_ID, document.getElementById('lanyard-pfp'), null, null);
         items.forEach(m => {
             if (m.discordId) {
-                fetchLanyardForElement(
-                    m.discordId,
-                    document.getElementById(`team-pfp-${m.id}`),
-                    document.getElementById(`team-dot-${m.id}`),
-                    null
-                );
+                fetchLanyardForElement(m.discordId, document.getElementById(`team-pfp-${m.id}`), null, null);
             }
         });
     });
 }
 
-// === PLOVOUCÍ NAVBAR S IKONKAMI + VLASTNÍ KOMPAKTNÍ PROFILOVÉ MENU ===
+// === PLOVOUCÍ NAVBAR S IKONKAMI + PROFILOVÉ MENU ===
 const NAV_LINKS = [
     { href: 'index.html', label: 'Domů', icon: 'home' },
     { href: 'pravidla.html', label: 'Pravidla', icon: 'book-open' },
@@ -431,7 +434,7 @@ function renderNavAuthArea() {
     if (currentDiscordUser) {
         const name = escapeHtml(currentDiscordUser.global_name || currentDiscordUser.username);
         const avatar = getDiscordAvatar(currentDiscordUser);
-        const isStaff = dynamicAdminIds.includes(currentDiscordUser.id);
+        const isStaff = isUserStaff(currentDiscordUser.id);
 
         authHtml = `
             <div id="nav-profile-wrapper" class="relative">
@@ -535,10 +538,12 @@ function updateSettingsUI() {
 }
 
 function toggleWlStatus() {
+    if (!hasPerm('settings')) return showNotification("Nemáš oprávnění měnit nastavení.", "error");
     if (db) db.ref('nyx_settings/wl_open').set(!isWlOpen).then(() => showNotification(!isWlOpen ? "Whitelist OTEVŘEN." : "Whitelist UZAVŘEN.", "success"));
 }
 
 function toggleNaborStatus() {
+    if (!hasPerm('settings')) return showNotification("Nemáš oprávnění měnit nastavení.", "error");
     if (db) db.ref('nyx_settings/nabor_open').set(!isNaborOpen).then(() => showNotification(!isNaborOpen ? "Nábor OTEVŘEN." : "Nábor UZAVŘEN.", "success"));
 }
 
@@ -551,7 +556,7 @@ function loginWithDiscord(returnPage = 'ucet.html') {
 function adminLogout() {
     localStorage.removeItem('nyx_discord_token');
     localStorage.removeItem('nyx_discord_user');
-    localStorage.removeItem('nyx_admin_ids_cache');
+    localStorage.removeItem('nyx_admins_map_cache');
     sessionStorage.removeItem('nyx_return_url');
     window.location.reload();
 }
@@ -577,18 +582,49 @@ function showBoxAnimated(el) {
     requestAnimationFrame(() => el.classList.add('is-visible'));
 }
 
+function applyAdminPermissionsUI() {
+    const map = [
+        { tab: 'whitelist', perm: 'wl' },
+        { tab: 'nabor', perm: 'nabor' },
+        { tab: 'tym', perm: 'tym' },
+        { tab: 'news', perm: 'news' },
+        { tab: 'nastaveni', perm: 'settings' }
+    ];
+
+    let firstAllowedTab = null;
+    map.forEach(item => {
+        const allowed = hasPerm(item.perm);
+        const btn = document.getElementById('btn-tab-' + item.tab);
+        if (btn) btn.classList.toggle('hidden', !allowed);
+        if (allowed && !firstAllowedTab) firstAllowedTab = item.tab;
+    });
+
+    document.getElementById('nav-group-apps')?.classList.toggle('hidden', !hasPerm('wl') && !hasPerm('nabor'));
+    document.getElementById('nav-group-content')?.classList.toggle('hidden', !hasPerm('tym') && !hasPerm('news'));
+    document.getElementById('nav-group-system')?.classList.toggle('hidden', !hasPerm('settings'));
+
+    const roleEl = document.getElementById('logged-admin-role');
+    if (roleEl && currentDiscordUser) {
+        if (SUPER_ADMIN_IDS.includes(currentDiscordUser.id)) roleEl.innerText = 'Owner & Head Dev';
+        else roleEl.innerText = dynamicAdminsMap[currentDiscordUser.id]?.name || 'Staff';
+    }
+
+    if (firstAllowedTab) switchAdminTab(firstAllowedTab);
+}
+
 function renderAuthViews() {
     renderNavAuthArea();
 
     const loginView = document.getElementById('admin-login-view'), deniedView = document.getElementById('admin-denied-view'), dashView = document.getElementById('admin-dashboard-view');
     if (loginView && dashView) {
         if (!currentDiscordUser) { dashView.classList.add('hidden'); deniedView?.classList.add('hidden'); showBoxAnimated(loginView); }
-        else if (!dynamicAdminIds.includes(currentDiscordUser.id)) { loginView.classList.add('hidden'); dashView.classList.add('hidden'); showBoxAnimated(deniedView); }
+        else if (!isUserStaff(currentDiscordUser.id)) { loginView.classList.add('hidden'); dashView.classList.add('hidden'); showBoxAnimated(deniedView); }
         else {
             loginView.classList.add('hidden'); deniedView?.classList.add('hidden');
             document.getElementById('logged-admin-name').innerText = currentDiscordUser.global_name || currentDiscordUser.username;
             document.getElementById('logged-admin-avatar').src = getDiscordAvatar(currentDiscordUser);
             dashView.classList.remove('hidden');
+            applyAdminPermissionsUI();
             registerRevealElements(dashView);
             loadAdminData();
         }
@@ -654,8 +690,8 @@ async function initDiscordAuth() {
         }
     } else token = localStorage.getItem('nyx_discord_token');
 
-    const cachedUserStr = localStorage.getItem('nyx_discord_user'), cachedAdminsStr = localStorage.getItem('nyx_admin_ids_cache');
-    if (cachedAdminsStr) { try { dynamicAdminIds = JSON.parse(cachedAdminsStr); } catch (e) {} }
+    const cachedUserStr = localStorage.getItem('nyx_discord_user'), cachedAdminsStr = localStorage.getItem('nyx_admins_map_cache');
+    if (cachedAdminsStr) { try { dynamicAdminsMap = JSON.parse(cachedAdminsStr); } catch (e) {} }
     if (token && cachedUserStr) { try { currentDiscordUser = JSON.parse(cachedUserStr); renderAuthViews(); } catch (e) {} }
 
     if (token) {
@@ -669,9 +705,9 @@ async function initDiscordAuth() {
 
     if (db) {
         const adminsSnap = await db.ref('nyx_admins').once('value');
-        dynamicAdminIds = [...SUPER_ADMIN_IDS];
-        adminsSnap.forEach(c => { if (!dynamicAdminIds.includes(c.key)) dynamicAdminIds.push(c.key); });
-        localStorage.setItem('nyx_admin_ids_cache', JSON.stringify(dynamicAdminIds));
+        dynamicAdminsMap = {};
+        adminsSnap.forEach(c => { dynamicAdminsMap[c.key] = c.val(); });
+        localStorage.setItem('nyx_admins_map_cache', JSON.stringify(dynamicAdminsMap));
     }
     listenCurrentUserWlBadge();
     renderAuthViews();
@@ -863,7 +899,7 @@ function switchAdminTab(tab) {
             if (t === tab) registerRevealElements(panel);
         }
         const btn = document.getElementById('btn-tab-' + t);
-        if (btn) {
+        if (btn && !btn.classList.contains('hidden')) {
             btn.className = t === tab
                 ? 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-white text-black transition'
                 : 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white hover:bg-white/5 transition';
@@ -926,18 +962,37 @@ function saveInterviewSchedule(e) {
     });
 }
 
-function updateAppStatus(path, id, status) {
+async function updateAppStatus(path, id, status, discordId = '') {
     if (!db) return;
-    db.ref(`${path}/${id}`).update({ status, nudged: false, lastAdminReply: Date.now() }).then(() => {
-        const msg = status === 'approved' ? 'Gratulujeme! Tvá žádost byla SCHVÁLENA.' : 'Tvá žádost byla bohužel ZAMÍTNUTA.';
-        db.ref(`${path}/${id}/messages`).push({ senderType: 'system', senderName: 'Systém', text: msg, timestamp: Date.now() });
+    await db.ref(`${path}/${id}`).update({ status, nudged: false, lastAdminReply: Date.now() });
+    const msg = status === 'approved' ? 'Gratulujeme! Tvá žádost byla SCHVÁLENA.' : 'Tvá žádost byla bohužel ZAMÍTNUTA.';
+    await db.ref(`${path}/${id}/messages`).push({ senderType: 'system', senderName: 'Systém', text: msg, timestamp: Date.now() });
+
+    // Automatické nahození Discord role při schválení Whitelistu
+    if (path === 'nyx_whitelist' && status === 'approved' && discordId) {
+        try {
+            const res = await fetch('/api/wl-role', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: discordId })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                showNotification("Whitelist schválen a Discord role byla automaticky nahozena!", "success");
+            } else {
+                showNotification(`WL schválen, ale roli se nepodařilo nahodit: ${data.error || 'Chyba bota'}`, "error");
+            }
+        } catch (err) {
+            showNotification("WL schválen, ale volání bota pro roli selhalo.", "error");
+        }
+    } else {
         showNotification("Stav žádosti aktualizován.", "success");
-    });
+    }
 }
 
 function addNewsArticle(e) {
     e.preventDefault();
-    if (!db) return;
+    if (!db || !hasPerm('news')) return showNotification("Nemáš oprávnění publikovat novinky.", "error");
     db.ref('nyx_news').push({
         title: document.getElementById('news-title').value.trim(),
         category: document.getElementById('news-category').value,
@@ -950,23 +1005,38 @@ function addNewsArticle(e) {
 
 function addStaffAdmin(e) {
     e.preventDefault();
-    if (!db) return;
+    if (!db || !hasPerm('settings')) return showNotification("Nemáš oprávnění upravovat Staff přístupy.", "error");
     const id = document.getElementById('new-staff-id').value.trim();
     const label = document.getElementById('new-staff-name').value.trim();
     if (!/^\d{17,20}$/.test(id)) return showNotification("Zadej platné Discord ID (17–20 číslic).", "error");
+
+    const perms = {
+        wl: !!document.getElementById('perm-wl')?.checked,
+        nabor: !!document.getElementById('perm-nabor')?.checked,
+        tym: !!document.getElementById('perm-tym')?.checked,
+        news: !!document.getElementById('perm-news')?.checked,
+        settings: !!document.getElementById('perm-settings')?.checked
+    };
+
+    if (!Object.values(perms).some(Boolean)) {
+        return showNotification("Zaškrtni alespoň jedno oprávnění!", "error");
+    }
+
     db.ref(`nyx_admins/${id}`).set({
         name: label || 'Staff',
+        perms,
         addedBy: currentDiscordUser.global_name || currentDiscordUser.username,
         timestamp: Date.now()
     }).then(() => {
         document.getElementById('new-staff-id').value = '';
         document.getElementById('new-staff-name').value = '';
-        showNotification("Člen Staff byl přidán!", "success");
+        showNotification("Staff přístup a oprávnění byly uloženy!", "success");
     });
 }
 
 function removeStaffAdmin(id) {
     if (SUPER_ADMIN_IDS.includes(id)) return showNotification("Zakladatele nelze odebrat!", "error");
+    if (!hasPerm('settings')) return showNotification("Nemáš oprávnění.", "error");
     if (db && confirm("Odebrat přístup do Staff Panelu?")) db.ref(`nyx_admins/${id}`).remove().then(() => showNotification("Přístup odebrán.", "success"));
 }
 
@@ -977,122 +1047,142 @@ function deleteEntry(path, id) {
 function loadAdminData() {
     if (!db) return;
 
-    db.ref('nyx_whitelist').on('value', snap => {
-        const list = document.getElementById('admin-whitelist-list'), cnt = document.getElementById('count-whitelist');
-        if (!list) return;
-        const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
-        if (cnt) cnt.innerText = items.length;
-        if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné Whitelist žádosti.</div>'; return; }
+    if (hasPerm('wl')) {
+        db.ref('nyx_whitelist').on('value', snap => {
+            const list = document.getElementById('admin-whitelist-list'), cnt = document.getElementById('count-whitelist');
+            if (!list) return;
+            const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+            if (cnt) cnt.innerText = items.length;
+            if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné Whitelist žádosti.</div>'; return; }
 
-        items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
-        list.innerHTML = items.map(r => {
-            const safeName = (r.icName || '').replace(/'/g, "\\'");
-            const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
-            const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
-            const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
+            items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
+            list.innerHTML = items.map(r => {
+                const safeName = (r.icName || '').replace(/'/g, "\\'");
+                const safeDiscordId = escapeHtml(r.discordId || '');
+                const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
+                const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
+                const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
 
-            return `
-                <div class="bento-card p-7 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-                        <div class="flex items-center gap-3.5">
-                            ${avaHtml}
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(r.icName)}</h4>
-                                    ${getStatusBadge(r.status)} ${nudgeBadge}
-                                </div>
-                                <div class="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
-                                    <span>Discord: <strong class="text-white">${escapeHtml(r.discordUsername)}</strong></span>
-                                    ${renderCopyIdButton(r.discordId)}
-                                    <span>• Věk: ${escapeHtml(r.age)}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openAdminChatModal('nyx_whitelist', '${r.id}', '${safeName}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
-                            <button onclick="openInterviewModal('nyx_whitelist', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
-                            <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
-                            <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
-                            <button onclick="deleteEntry('nyx_whitelist', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                        </div>
-                    </div>
-                    ${intInfo}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
-                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Příběh postavy</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.backstory)}</p></div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">1. Fear RP & Gun Fear</span><p class="text-zinc-300">${escapeHtml(r.q1)}</p></div>
-                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">2. Discord MG</span><p class="text-zinc-300">${escapeHtml(r.q2)}</p></div>
-                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">3. Passive RP & Ošetření</span><p class="text-zinc-300">${escapeHtml(r.q3)}</p></div>
-                    </div>
-                </div>`;
-        }).join('');
-        if (typeof lucide !== 'undefined') lucide.createIcons();
-    });
-
-    db.ref('nyx_nabor').on('value', snap => {
-        const list = document.getElementById('admin-nabor-list'), cnt = document.getElementById('count-nabor');
-        if (!list) return;
-        const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
-        if (cnt) cnt.innerText = items.length;
-        if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné přihlášky do týmu.</div>'; return; }
-
-        items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
-        list.innerHTML = items.map(r => {
-            const safeRole = (r.role || '').replace(/'/g, "\\'");
-            const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
-            const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
-            const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
-
-            return `
-                <div class="bento-card p-7 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-                        <div class="flex items-center gap-3.5">
-                            ${avaHtml}
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(r.role)}</h4>
-                                    ${getStatusBadge(r.status)} ${nudgeBadge}
-                                </div>
-                                <div class="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
-                                    <span>Uchazeč: <strong class="text-white">${escapeHtml(r.discordUsername)}</strong></span>
-                                    ${renderCopyIdButton(r.discordId)}
-                                    <span>• Věk: ${escapeHtml(r.age)}</span>
+                return `
+                    <div class="bento-card p-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                            <div class="flex items-center gap-3.5">
+                                ${avaHtml}
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(r.icName)}</h4>
+                                        ${getStatusBadge(r.status)} ${nudgeBadge}
+                                    </div>
+                                    <div class="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
+                                        <span>Discord: <strong class="text-white">${escapeHtml(r.discordUsername)}</strong></span>
+                                        ${renderCopyIdButton(r.discordId)}
+                                        <span>• Věk: ${escapeHtml(r.age)}</span>
+                                    </div>
                                 </div>
                             </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="openAdminChatModal('nyx_whitelist', '${r.id}', '${safeName}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
+                                <button onclick="openInterviewModal('nyx_whitelist', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
+                                <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'approved', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit + Role</button>
+                                <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                                <button onclick="deleteEntry('nyx_whitelist', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openAdminChatModal('nyx_nabor', '${r.id}', '${safeRole}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
-                            <button onclick="openInterviewModal('nyx_nabor', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
-                            <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
-                            <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
-                            <button onclick="deleteEntry('nyx_nabor', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        ${intInfo}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Příběh postavy</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.backstory)}</p></div>
                         </div>
-                    </div>
-                    ${intInfo}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti & ukázky práce</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
-                        <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Motivace & aktivita</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.motivation)}</p></div>
-                    </div>
-                </div>`;
-        }).join('');
-        if (typeof lucide !== 'undefined') lucide.createIcons();
-    });
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">1. Fear RP & Gun Fear</span><p class="text-zinc-300">${escapeHtml(r.q1)}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">2. Discord MG</span><p class="text-zinc-300">${escapeHtml(r.q2)}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">3. Passive RP & Ošetření</span><p class="text-zinc-300">${escapeHtml(r.q3)}</p></div>
+                        </div>
+                    </div>`;
+            }).join('');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+    }
 
-    db.ref('nyx_admins').on('value', snap => {
-        const list = document.getElementById('admin-staff-list');
-        if (!list) return;
-        list.innerHTML = '';
-        SUPER_ADMIN_IDS.forEach(id => {
-            list.innerHTML += `<div class="bg-black border border-white/25 p-4 rounded-xl flex items-center justify-between gap-2"><div><span class="text-xs font-bold text-white uppercase">Mygul1n_ (Owner & Head Dev)</span><div class="mt-1">${renderCopyIdButton(id)}</div></div><span class="text-[10px] font-mono-tech uppercase text-white px-2.5 py-1 bg-white/10 rounded-full">Chráněno</span></div>`;
+    if (hasPerm('nabor')) {
+        db.ref('nyx_nabor').on('value', snap => {
+            const list = document.getElementById('admin-nabor-list'), cnt = document.getElementById('count-nabor');
+            if (!list) return;
+            const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+            if (cnt) cnt.innerText = items.length;
+            if (!items.length) { list.innerHTML = '<div class="bento-card p-10 text-center text-xs text-zinc-500">Žádné přihlášky do týmu.</div>'; return; }
+
+            items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
+            list.innerHTML = items.map(r => {
+                const safeRole = (r.role || '').replace(/'/g, "\\'");
+                const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
+                const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
+                const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
+
+                return `
+                    <div class="bento-card p-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                            <div class="flex items-center gap-3.5">
+                                ${avaHtml}
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(r.role)}</h4>
+                                        ${getStatusBadge(r.status)} ${nudgeBadge}
+                                    </div>
+                                    <div class="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
+                                        <span>Uchazeč: <strong class="text-white">${escapeHtml(r.discordUsername)}</strong></span>
+                                        ${renderCopyIdButton(r.discordId)}
+                                        <span>• Věk: ${escapeHtml(r.age)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="openAdminChatModal('nyx_nabor', '${r.id}', '${safeRole}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
+                                <button onclick="openInterviewModal('nyx_nabor', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
+                                <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
+                                <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                                <button onclick="deleteEntry('nyx_nabor', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        ${intInfo}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti & ukázky práce</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Motivace & aktivita</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.motivation)}</p></div>
+                        </div>
+                    </div>`;
+            }).join('');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         });
-        snap.forEach(c => {
-            const val = c.val();
-            list.innerHTML += `<div class="bg-black border border-white/10 p-4 rounded-xl flex items-center justify-between gap-2"><div><span class="text-xs font-bold text-white">${escapeHtml(val.name)}</span><div class="mt-1 flex items-center gap-2">${renderCopyIdButton(c.key)} <span class="text-[10px] font-mono-tech text-zinc-500">• Přidal: ${escapeHtml(val.addedBy || '?')}</span></div></div><button onclick="removeStaffAdmin('${c.key}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition">Odebrat</button></div>`;
+    }
+
+    if (hasPerm('settings')) {
+        db.ref('nyx_admins').on('value', snap => {
+            const list = document.getElementById('admin-staff-list');
+            if (!list) return;
+            list.innerHTML = '';
+            SUPER_ADMIN_IDS.forEach(id => {
+                list.innerHTML += `<div class="bg-black border border-white/25 p-4 rounded-xl flex flex-wrap items-center justify-between gap-2"><div><span class="text-xs font-bold text-white uppercase">Mygul1n_ (Owner & Head Dev)</span><div class="mt-1 flex flex-wrap items-center gap-2">${renderCopyIdButton(id)} <span class="text-[9px] font-mono-tech uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">Všechna práva</span></div></div><span class="text-[10px] font-mono-tech uppercase text-white px-2.5 py-1 bg-white/10 rounded-full">Chráněno</span></div>`;
+            });
+            const permNames = { wl: 'WL', nabor: 'Nábor', tym: 'Tým', news: 'Novinky', settings: 'Nastavení' };
+            snap.forEach(c => {
+                const val = c.val();
+                const perms = val.perms || { wl: true, nabor: true, tym: true, news: true, settings: true };
+                const badges = Object.entries(perms)
+                    .filter(([, ok]) => ok)
+                    .map(([k]) => `<span class="text-[9px] font-mono-tech uppercase px-2 py-0.5 rounded bg-white/10 text-zinc-300">${permNames[k] || k}</span>`)
+                    .join('');
+                list.innerHTML += `
+                    <div class="bg-black border border-white/10 p-4 rounded-xl flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-bold text-white">${escapeHtml(val.name)}</span>
+                            <div class="flex flex-wrap items-center gap-1.5">${renderCopyIdButton(c.key)} ${badges}</div>
+                        </div>
+                        <button onclick="removeStaffAdmin('${c.key}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition">Odebrat</button>
+                    </div>`;
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         });
-        if (typeof lucide !== 'undefined') lucide.createIcons();
-    });
+    }
 }
 
 // === INICIALIZACE ===
