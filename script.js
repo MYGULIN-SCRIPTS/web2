@@ -886,13 +886,22 @@ function renderAuthViews() {
 
             const dbPath = isWlPage ? 'nyx_whitelist' : 'nyx_nabor';
             const activeBox = document.getElementById(isWlPage ? 'wl-has-active-app' : 'nabor-has-active-app');
-            if (activeBox && db) {
+           if (activeBox && db) {
                 db.ref(dbPath).orderByChild('discordId').equalTo(currentDiscordUser.id).once('value', snap => {
                     let hasActive = false;
+                    let lastRejectedAt = 0;
                     snap.forEach(c => {
-                        const st = c.val().status;
-                        if (st === 'pending' || st === 'interview') hasActive = true;
+                        const val = c.val();
+                        if (val.status === 'pending' || val.status === 'interview') hasActive = true;
+                        if (isWlPage && val.status === 'rejected') {
+                            const t = val.resolvedAt || val.timestamp || 0;
+                            if (t > lastRejectedAt) lastRejectedAt = t;
+                        }
                     });
+
+                    const cooldownLeft = (isWlPage && lastRejectedAt)
+                        ? ((lastRejectedAt + 24 * 60 * 60 * 1000) - Date.now())
+                        : 0;
 
                     if (isWlPage && hasDiscordWlRole) {
                         activeBox.innerHTML = `
@@ -907,6 +916,18 @@ function renderAuthViews() {
                     } else if (hasActive) {
                         showBoxAnimated(activeBox);
                         formContent.classList.add('hidden');
+                    } else if (isWlPage && cooldownLeft > 0) {
+                        const hrs = Math.floor(cooldownLeft / 3600000);
+                        const mins = Math.ceil((cooldownLeft % 3600000) / 60000);
+                        activeBox.innerHTML = `
+                            <div class="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="clock" class="w-6 h-6 text-red-400"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold uppercase mb-2 text-white">Žádost zamítnuta — Cooldown 24h</h2>
+                            <p class="text-xs text-zinc-400 max-w-md mx-auto mb-6">Tvá poslední Whitelist žádost byla zamítnuta. Další žádost můžeš podat za <strong class="text-white">${hrs} hod ${mins} min</strong>.</p>
+                            <a href="pravidla.html" class="btn-outline">Zopakovat si pravidla →</a>`;
+                        showBoxAnimated(activeBox);
+                        formContent.classList.add('hidden');
                     } else {
                         activeBox.classList.add('hidden');
                         if (isWlPage && currentWlQuestions.length === 0) renderRandomWlQuestions();
@@ -915,12 +936,6 @@ function renderAuthViews() {
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 });
             } else {
-                if (isWlPage && currentWlQuestions.length === 0) renderRandomWlQuestions();
-                showBoxAnimated(formContent);
-            }
-        } else {
-            showBoxAnimated(formGate);
-            formContent.classList.add('hidden');
         }
     }
 }
