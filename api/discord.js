@@ -5,6 +5,9 @@ export default async function handler(req, res) {
     }
 
     const token = process.env.DISCORD_BOT_TOKEN;
+    const guildId = process.env.DISCORD_GUILD_ID;
+    const wlRoleId = process.env.DISCORD_WL_ROLE_ID;
+
     if (!token) {
         return res.status(500).json({ error: 'Chybí DISCORD_BOT_TOKEN ve Vercelu' });
     }
@@ -24,12 +27,26 @@ export default async function handler(req, res) {
             ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=256`
             : 'https://cdn.discordapp.com/embed/avatars/0.png';
 
-        res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate');
+        let hasWhitelist = false;
+        if (guildId && wlRoleId) {
+            try {
+                const memberRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/members/${id}`, {
+                    headers: { Authorization: `Bot ${token}` }
+                });
+                if (memberRes.ok) {
+                    const member = await memberRes.json();
+                    hasWhitelist = Array.isArray(member.roles) && member.roles.includes(wlRoleId);
+                }
+            } catch (e) {}
+        }
+
+        res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate');
         return res.status(200).json({
             id: user.id,
             username: user.username,
             global_name: user.global_name || user.username,
-            avatarUrl
+            avatarUrl,
+            hasWhitelist
         });
     } catch (err) {
         return res.status(500).json({ error: 'Chyba při komunikaci s Discordem' });
