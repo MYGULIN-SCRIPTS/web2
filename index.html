@@ -13,7 +13,7 @@
 </head>
 <body class="min-h-screen relative flex flex-col antialiased selection:bg-white selection:text-black">
     <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
-    <div id="notification-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="notification-container" class="fixed inset-0 z-[200] flex items-center justify-center pointer-events-none px-4"></div>
 
     <!-- PLOVOUCÍ NAVBAR -->
     <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
@@ -22,285 +22,176 @@
                 <img src="logo.png" alt="NYX RP" class="w-8 h-8 rounded-lg object-contain">
                 <span>NYX <span class="text-zinc-500">RP</span></span>
             </a>
-
             <nav class="hidden lg:flex items-center gap-1.5 text-xs font-medium text-zinc-400"></nav>
-
             <div id="nav-auth-area" class="flex items-center gap-2 shrink-0">
-                <button onclick="loginWithDiscord('ucet.html')" class="btn-primary !py-2 !px-4 text-xs">
+                <button onclick="loginWithDiscord('index.html')" class="btn-primary !py-2 !px-4 text-xs">
                     <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Přihlásit se
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- HERO S POZADÍM pozadi.jpg & LOGEM logo.png -->
-    <section class="relative min-h-[88vh] flex flex-col justify-between pt-16 pb-12 px-6 md:px-10 -mt-20 overflow-hidden border-b border-white/[0.06]">
-        <div class="absolute inset-0 z-[-1] overflow-hidden">
-            <img id="hero-parallax-img" src="pozadi.jpg" alt="Nyx RP Pozadí" class="w-full h-full object-cover opacity-65 scale-105" onerror="this.style.display='none'">
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,5,5,0.28)_0%,rgba(5,5,5,0.85)_92%)]"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/70"></div>
+    <!-- HERO: VLEVO NÁPIS, VPRAVO LOGO + POZADÍ -->
+    <section class="relative overflow-hidden border-b border-white/[0.06]">
+        <div class="absolute inset-0 z-[-1] overflow-hidden pointer-events-none">
+            <img id="hero-parallax-img" src="pozadi.jpg" alt="NYX RP Město" class="w-full h-full object-cover opacity-25 scale-105">
+            <div class="absolute inset-0 bg-gradient-to-b from-[#050505]/70 via-[#050505]/80 to-[#050505]"></div>
         </div>
 
-        <div class="max-w-4xl mx-auto w-full my-auto pt-20 pb-8 text-center flex flex-col items-center">
-            <img src="logo.png" alt="NYX RP" class="w-20 h-20 sm:w-24 sm:h-24 object-contain mb-5 drop-shadow-[0_0_25px_rgba(255,255,255,0.18)]">
+        <div class="max-w-6xl mx-auto px-6 md:px-10 py-20 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <!-- LEVÁ STRANA -->
+            <div class="lg:col-span-7 space-y-6 text-left">
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono-tech uppercase tracking-[0.2em] text-emerald-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="hero-wl-pill">WHITELIST OTEVŘENÝ • JEDINEČNÝ ROLEPLAY</span>
+                </div>
 
-            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[10px] font-mono-tech uppercase tracking-[0.22em] text-zinc-200 mb-6">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="hero-wl-pill">WHITELIST OTEVŘENÝ • JEDINEČNÝ ROLEPLAY</span>
+                <h1 class="text-5xl sm:text-7xl font-black tracking-tight uppercase leading-[0.95] text-white">
+                    NYX <span class="text-zinc-500">ROLEPLAY</span>
+                </h1>
+
+                <p class="text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
+                    Ulice, byznys nebo zákon. Vyber si svou stranu a napiš příběh, o kterém se bude ve městě mluvit. Žádné Pay-to-Win, jen čistý roleplay.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                    <a href="whitelist.html" class="btn-primary !px-7 !py-3.5 text-xs">
+                        Žádost o Whitelist <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="btn-outline !px-7 !py-3.5 text-xs">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i> Náš Discord
+                    </a>
+                    <a href="https://cfx.re/join/r7l8j7" target="_blank" class="btn-outline !px-5 !py-3.5 text-xs !border-white/15">
+                        <i data-lucide="play" class="w-4 h-4"></i> Připojit se
+                    </a>
+                </div>
             </div>
 
-            <h1 class="text-6xl sm:text-8xl lg:text-[7.2rem] font-bold tracking-tighter uppercase leading-[0.88] mb-3 drop-shadow-[0_8px_30px_rgba(0,0,0,0.9)]">
-                NYX RP
-            </h1>
-            <div class="flex items-center justify-center gap-4 mb-7">
-                <span class="hidden sm:block w-12 h-[2px] bg-white/40"></span>
-                <span class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight uppercase text-outline leading-none">
-                    ROLEPLAY
-                </span>
-                <span class="hidden sm:block w-12 h-[2px] bg-white/40"></span>
-            </div>
-
-            <p class="max-w-lg mx-auto text-zinc-200 text-sm sm:text-base leading-relaxed mb-9 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-                Ulice, byznys nebo zákon. <strong class="text-white">Vyber si stranu</strong> a napiš příběh, o kterém se bude ve městě mluvit.
-            </p>
-
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <a href="whitelist.html" class="btn-primary !px-7 !py-3.5">
-                    Žádost o whitelist <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </a>
-                <a href="#cesty" class="btn-outline !px-7 !py-3.5 bg-black/45 backdrop-blur-md">
-                    Objevit město →
-                </a>
-            </div>
-        </div>
-
-        <!-- Spodní karta se statistikami -->
-        <div class="max-w-4xl mx-auto w-full">
-            <div class="bento-card !bg-[#0b0b0d]/85 backdrop-blur-md p-6 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center sm:text-left" data-no-reveal="true">
-                <div>
-                    <div id="global-wl-stat" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">OTEVŘENÝ</div>
-                    <p class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 mt-1">Whitelist</p>
-                </div>
-                <div class="sm:border-l sm:border-white/[0.08] sm:pl-6">
-                    <div class="text-2xl sm:text-3xl font-bold text-white tracking-tight">128</div>
-                    <p class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 mt-1">Slotů</p>
-                </div>
-                <div class="sm:border-l sm:border-white/[0.08] sm:pl-6">
-                    <div class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Custom</div>
-                    <p class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 mt-1">ESX & Skripty</p>
-                </div>
-                <div class="sm:border-l sm:border-white/[0.08] sm:pl-6">
-                    <div class="text-2xl sm:text-3xl font-bold text-white tracking-tight">24/7</div>
-                    <p class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 mt-1">Podpora Staff</p>
+            <!-- PRAVÁ STRANA: VELKÉ LOGO -->
+            <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                <div class="relative group">
+                    <div class="absolute -inset-6 rounded-full bg-white/[0.06] blur-3xl group-hover:bg-white/[0.1] transition duration-500 pointer-events-none"></div>
+                    <div class="relative w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-[#0b0b0d]/80 backdrop-blur-xl border border-white/15 p-8 flex items-center justify-center shadow-2xl">
+                        <img src="logo.png" alt="NYX RP Logo" class="w-full h-full object-contain drop-shadow-[0_0_25px_rgba(255,255,255,0.18)]">
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <main class="max-w-6xl mx-auto px-6 md:px-10 py-24 space-y-28 flex-grow w-full">
-
-        <!-- SEKCE 1: VYBER SI SVOU CESTU -->
-        <section id="cesty" class="space-y-10">
-            <div>
-                <div class="flex items-center gap-3 mb-3">
-                    <span class="w-6 h-[1px] bg-zinc-600"></span>
-                    <span class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500">Možnosti ve městě</span>
+    <main class="max-w-6xl mx-auto px-6 md:px-10 py-20 flex-grow w-full space-y-24">
+        <!-- SEKCE 1: VIZUÁLNÍ UKÁZKA MĚSTA (3 OBRÁZKY) -->
+        <section class="space-y-8">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <span class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500 block mb-2">— SVĚT NYX RP</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white">Zažij město naplno</h2>
                 </div>
-                <h2 class="text-4xl sm:text-5xl font-bold tracking-tight">Vyber si svou cestu.</h2>
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] font-mono-tech text-zinc-300">
+                    Whitelist: <strong id="global-wl-stat" class="text-emerald-400">OTEVŘENÝ</strong>
+                </span>
             </div>
 
-            <div class="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                <div class="reveal-block py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                    <div class="md:col-span-1 font-mono-tech text-xs text-zinc-500">01</div>
-                    <div class="md:col-span-6 space-y-3">
-                        <h3 class="text-2xl sm:text-3xl font-bold text-white">Staň se pánem ulice</h3>
-                        <p class="text-sm text-zinc-400 leading-relaxed max-w-lg">
-                            Jestli si vybereš nelegální cestu, budeš se muset probojovat až na vrchol. Nebude to lehké — ve městě působí organizace, které si své území hlídají.
-                        </p>
-                        <span class="inline-block px-3 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono-tech text-[10px] uppercase tracking-wider text-zinc-300">
-                            Nelegální cesta
-                        </span>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bento-card overflow-hidden group">
+                    <div class="h-52 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80" alt="Noční město" class="w-full h-full object-cover opacity-75 group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/30 to-transparent"></div>
+                        <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 font-mono-tech text-[9px] uppercase tracking-wider text-white">01 // Ekonomika</span>
                     </div>
-                    <div class="md:col-span-5">
-                        <div class="bento-card p-6 h-36 flex flex-col justify-between bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),transparent_65%)]">
-                            <div class="flex items-center justify-between text-zinc-500">
-                                <span class="font-mono-tech text-[10px] uppercase tracking-widest">Underground</span>
-                                <i data-lucide="skull" class="w-5 h-5 text-white"></i>
-                            </div>
-                            <div class="text-xs text-zinc-400">Gangy • Mafie • Kartely • Vlastní území a loupeže</div>
-                        </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold uppercase text-white mb-1.5">Byznys & Práce</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">Od běžných brigád až po vlastní firmy, podniky a legální i nelegální obchod.</p>
                     </div>
                 </div>
 
-                <div class="reveal-block py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                    <div class="md:col-span-1 font-mono-tech text-xs text-zinc-500">02</div>
-                    <div class="md:col-span-6 space-y-3">
-                        <h3 class="text-2xl sm:text-3xl font-bold text-white">Vydej se za byznysem</h3>
-                        <p class="text-sm text-zinc-400 leading-relaxed max-w-lg">
-                            Získej svůj vysněný podnik, vybuduj firmu, zaměstnej lidi a ovládni trh našeho města. Boj na vrchol bude těžký, ale férový.
-                        </p>
-                        <span class="inline-block px-3 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono-tech text-[10px] uppercase tracking-wider text-zinc-300">
-                            Podnikání
-                        </span>
+                <div class="bento-card overflow-hidden group">
+                    <div class="h-52 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" alt="Auta a ulice" class="w-full h-full object-cover opacity-75 group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/30 to-transparent"></div>
+                        <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 font-mono-tech text-[9px] uppercase tracking-wider text-white">02 // Ulice</span>
                     </div>
-                    <div class="md:col-span-5">
-                        <div class="bento-card p-6 h-36 flex flex-col justify-between bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),transparent_65%)]">
-                            <div class="flex items-center justify-between text-zinc-500">
-                                <span class="font-mono-tech text-[10px] uppercase tracking-widest">Ekonomika</span>
-                                <i data-lucide="briefcase" class="w-5 h-5 text-white"></i>
-                            </div>
-                            <div class="text-xs text-zinc-400">Dílny • Kluby • Restaurace • Vlastní společnosti</div>
-                        </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold uppercase text-white mb-1.5">Vozidla & Nelegál</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">Vyladěný handling, custom systémy a promyšlený podsvětní roleplay s důsledky.</p>
                     </div>
                 </div>
 
-                <div class="reveal-block py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                    <div class="md:col-span-1 font-mono-tech text-xs text-zinc-500">03</div>
-                    <div class="md:col-span-6 space-y-3">
-                        <h3 class="text-2xl sm:text-3xl font-bold text-white">Zachraňuj město</h3>
-                        <p class="text-sm text-zinc-400 leading-relaxed max-w-lg">
-                            Nebaví tě přihlížet zločinům? Nastup do akademie LSPD, LSSD nebo k záchranářům EMS a staň se pevnou součástí státních složek.
-                        </p>
-                        <span class="inline-block px-3 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono-tech text-[10px] uppercase tracking-wider text-zinc-300">
-                            LSPD / LSSD / EMS
-                        </span>
+                <div class="bento-card overflow-hidden group">
+                    <div class="h-52 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80" alt="Složky zákona" class="w-full h-full object-cover opacity-75 group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/30 to-transparent"></div>
+                        <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 font-mono-tech text-[9px] uppercase tracking-wider text-white">03 // Zákon</span>
                     </div>
-                    <div class="md:col-span-5">
-                        <div class="bento-card p-6 h-36 flex flex-col justify-between bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),transparent_65%)]">
-                            <div class="flex items-center justify-between text-zinc-500">
-                                <span class="font-mono-tech text-[10px] uppercase tracking-widest">Státní složky</span>
-                                <i data-lucide="shield" class="w-5 h-5 text-white"></i>
-                            </div>
-                            <div class="text-xs text-zinc-400">Akademie • Vyšetřování • Taktické zásahy • Záchrana životů</div>
-                        </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold uppercase text-white mb-1.5">LSPD, LSSD & EMS</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">Propracované složky s vlastním vybavením, tablety a realistickými postupy.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SEKCE 2: O NÁS -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
-                <div class="flex items-center gap-3">
-                    <span class="w-6 h-[1px] bg-zinc-600"></span>
-                    <span class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500">O nás</span>
-                </div>
-                <h2 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.05]">
+        <!-- SEKCE 2: O NÁS (BEZ PROFILOVKY) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-5 space-y-4">
+                <span class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500 block">— O NÁS</span>
+                <h2 class="text-4xl sm:text-5xl font-bold tracking-tight text-white leading-tight">
                     Roleplay, který dává smysl.
                 </h2>
                 <p class="text-sm text-zinc-400 leading-relaxed">
                     Nyx RP je moderní server zaměřený na kvalitní a férový roleplay. Připoj se k nám a objevuj možnosti našeho města bez Pay-to-Win.
                 </p>
-
-                <div class="pt-4">
-                    <div class="bento-card p-4 flex items-center gap-3.5 w-fit">
-                        <div class="relative shrink-0">
-                            <img id="lanyard-pfp" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Mygul1n_" class="w-11 h-11 rounded-xl object-cover bg-zinc-900 border border-white/15">
-                            <div id="lanyard-dot" class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-[#0b0b0d] offline"></div>
-                        </div>
-                        <div>
-                            <div class="text-xs font-bold text-white">Mygul1n_ <span class="text-zinc-500 font-mono-tech font-normal">• Founder</span></div>
-                            <p id="lanyard-activity" class="text-[11px] text-zinc-400">Načítání stavu...</p>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <div class="lg:col-span-7 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                <div class="reveal-block py-8 flex items-start gap-5">
-                    <div class="w-11 h-11 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 text-white">
-                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <div class="py-6 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-white mb-1.5">Realistický roleplay</h3>
-                        <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                            Snažíme se posouvat roleplay na vyšší úroveň. Jasná pravidla, důraz na příběh postavy a nulová tolerance pro trollování.
-                        </p>
+                        <h3 class="text-base font-bold text-white">Realistický roleplay</h3>
+                        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Snažíme se posouvat roleplay na vyšší úroveň. Jasná pravidla, důraz na příběh postavy a nulová tolerance pro trollování.</p>
                     </div>
                 </div>
 
-                <div class="reveal-block py-8 flex items-start gap-5">
-                    <div class="w-11 h-11 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 text-white">
-                        <i data-lucide="code-2" class="w-5 h-5"></i>
+                <div class="py-6 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white shrink-0">
+                        <i data-lucide="code-2" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-white mb-1.5">Custom skripty</h3>
-                        <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                            Skripty a systémy ladíme tak, aby do sebe přirozeně zapadaly a hra působila jako jeden plynulý, optimalizovaný svět.
-                        </p>
+                        <h3 class="text-base font-bold text-white">Custom skripty</h3>
+                        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Skripty a systémy ladíme tak, aby do sebe přirozeně zapadaly a hra působila jako jeden plynulý, optimalizovaný svět.</p>
                     </div>
                 </div>
 
-                <div class="reveal-block py-8 flex items-start gap-5">
-                    <div class="w-11 h-11 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 text-white">
-                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                <div class="py-6 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white shrink-0">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-white mb-1.5">Zkušený staff-team</h3>
-                        <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                            Férový tým administrátorů k dispozici ve hře i na Discordu. Každá RP akce se vždy dohraje a řeší až následně v klidu v ticketu.
-                        </p>
+                        <h3 class="text-base font-bold text-white">Zkušený staff-team</h3>
+                        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Férový tým administrátorů k dispozici ve hře i na Discordu. Každá RP akce se vždy dohraje a řeší až následně v klidu v ticketu.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SEKCE 3: NOVINKY & CHANGELOG -->
-        <section>
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-                <div>
-                    <div class="flex items-center gap-3 mb-3">
-                        <span class="w-6 h-[1px] bg-zinc-600"></span>
-                        <span class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500">Devlog & Oznámení</span>
-                    </div>
-                    <h2 class="text-3xl sm:text-5xl font-bold tracking-tight">Novinky ze serveru.</h2>
-                </div>
-                <p class="text-xs text-zinc-500 max-w-xs">Aktuální updaty, opravy a komunitní akce přímo ze Staff panelu.</p>
+        <!-- SEKCE 3: DEVLOG & NOVINKY Z FIREBASE -->
+        <section class="space-y-8">
+            <div>
+                <span class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500 block mb-2">— DEVLOG & OZNÁMENÍ</span>
+                <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white">Novinky ze serveru</h2>
             </div>
-            <div id="public-news-list" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div id="public-news-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div class="col-span-full bento-card p-10 text-center text-xs text-zinc-500">Načítání novinek...</div>
             </div>
         </section>
-
-        <!-- SEKCE 4: DISCORD CTA BANNER -->
-        <section class="bento-card p-8 sm:p-12 md:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.08),transparent_60%)] border-white/15">
-            <div class="space-y-2.5 max-w-xl">
-                <div class="flex items-center gap-3">
-                    <span class="w-5 h-[1px] bg-zinc-500"></span>
-                    <span class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-400">Discord</span>
-                </div>
-                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Připoj se na náš Discord!</h2>
-                <p class="text-sm text-zinc-400 leading-relaxed">
-                    Tady najdeš komunitu, podporu, tickety i všechny novinky ze serveru Nyx RP. Stačí jedno kliknutí.
-                </p>
-            </div>
-            <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="btn-primary !px-7 !py-3.5 shrink-0">
-                <i data-lucide="message-circle" class="w-4 h-4"></i> Otevřít Discord →
-            </a>
-        </section>
-
     </main>
 
-    <footer class="border-t border-white/[0.06] bg-[#050505] py-10">
-        <div class="max-w-6xl mx-auto px-6 md:px-10 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-2.5 font-bold uppercase tracking-tight text-sm">
-                    <img src="logo.png" alt="NYX RP" class="w-6 h-6 object-contain">
-                    <span>NYX <span class="text-zinc-500">RP</span></span>
-                </div>
-                <div class="flex flex-wrap items-center gap-6 text-xs text-zinc-400">
-                    <a href="index.html" class="hover:text-white transition">Domů</a>
-                    <a href="pravidla.html" class="hover:text-white transition">Pravidla</a>
-                    <a href="whitelist.html" class="hover:text-white transition">Whitelist</a>
-                    <a href="tym.html" class="hover:text-white transition">Tým</a>
-                    <a href="nabor.html" class="hover:text-white transition">Nábor</a>
-                    <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="hover:text-white transition">Discord</a>
-                </div>
-            </div>
-            <div class="pt-5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-4 text-[11px] text-zinc-600">
-                <span>© 2026 NYX RP • Nejsme nijak spjati s Rockstar Games ani Take-Two Interactive.</span>
-                <a href="#" class="hover:text-white transition font-mono-tech">Nahoru ↑</a>
-            </div>
+    <footer class="border-t border-white/[0.06] bg-[#050505] py-8">
+        <div class="max-w-6xl mx-auto px-6 md:px-10 flex flex-wrap items-center justify-between gap-4 text-[11px] text-zinc-600">
+            <span>© 2026 NYX RP</span>
+            <a href="#" class="hover:text-white transition font-mono-tech">Nahoru ↑</a>
         </div>
     </footer>
 
