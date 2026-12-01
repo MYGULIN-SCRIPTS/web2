@@ -3,8 +3,8 @@ const DISCORD_REDIRECT_URI = "https://nyxroleplay.vercel.app/admin.html";
 const SUPER_ADMIN_IDS = ["947135911907450931"];
 const LANYARD_USER_ID = "947135911907450931";
 
-const WL_RULES_PICK = 10;
-const WL_SITUATIONS_PICK = 2;
+const WL_RULES_PICK = 8;
+const WL_SITUATIONS_PICK = 1;
 
 const WL_RULES_POOL = [
     { id: 'ooc', type: 'text', q: 'Co je to OOC?' },
@@ -447,7 +447,6 @@ function renderTeamViews() {
     const items = cachedTeamMembers;
     const cats = customTeamCategories;
 
-    // 1. Naplnění <select id="team-category"> v admin.html
     const catSelect = document.getElementById('team-category');
     if (catSelect) {
         const prevVal = catSelect.value;
@@ -456,7 +455,6 @@ function renderTeamViews() {
         if ([...catSelect.options].some(o => o.value === prevVal)) catSelect.value = prevVal;
     }
 
-    // 2. Seznam kategorií v admin.html
     const catListEl = document.getElementById('admin-tym-categories-list');
     if (catListEl) {
         catListEl.innerHTML = !cats.length
@@ -474,7 +472,6 @@ function renderTeamViews() {
                 </div>`).join('');
     }
 
-    // 3. Seznam členů v admin.html
     const cntEl = document.getElementById('count-tym');
     if (cntEl) cntEl.innerText = items.length;
 
@@ -506,7 +503,6 @@ function renderTeamViews() {
             }).join('');
     }
 
-    // 4. Veřejná stránka tym.html
     const mgmtList = document.getElementById('team-management-list');
     const dynCatsContainer = document.getElementById('team-dynamic-categories');
     if (mgmtList) {
@@ -886,7 +882,7 @@ function renderAuthViews() {
 
             const dbPath = isWlPage ? 'nyx_whitelist' : 'nyx_nabor';
             const activeBox = document.getElementById(isWlPage ? 'wl-has-active-app' : 'nabor-has-active-app');
-           if (activeBox && db) {
+            if (activeBox && db) {
                 db.ref(dbPath).orderByChild('discordId').equalTo(currentDiscordUser.id).once('value', snap => {
                     let hasActive = false;
                     let lastRejectedAt = 0;
@@ -936,6 +932,12 @@ function renderAuthViews() {
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 });
             } else {
+                if (isWlPage && currentWlQuestions.length === 0) renderRandomWlQuestions();
+                showBoxAnimated(formContent);
+            }
+        } else {
+            showBoxAnimated(formGate);
+            formContent.classList.add('hidden');
         }
     }
 }
