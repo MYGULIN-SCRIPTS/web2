@@ -189,11 +189,22 @@ function renderCopyIdButton(discordId) {
 // === LANYARD LIVE DISCORD STATUS ===
 async function fetchLanyardForElement(userId, pfpEl, dotEl, actEl) {
     if (!userId || !/^\d{17,20}$/.test(userId)) return;
+
+    // 1. Profilovka přímo přes tvého Discord bota (funguje vždy)
+    try {
+        const botRes = await fetch(`/api/discord?id=${userId}`);
+        if (botRes.ok) {
+            const botData = await botRes.json();
+            if (pfpEl && botData.avatarUrl) pfpEl.src = botData.avatarUrl;
+        }
+    } catch (e) {}
+
+    // 2. Online status a aktivita (pokud je uživatel na Lanyardu)
     try {
         const res = await fetch(`https://api.lanyard.rest/v1/users/${userId}`);
         const json = await res.json();
         if (!json.success) return;
-        const { discord_status, activities, discord_user } = json.data;
+        const { discord_status, activities } = json.data;
         if (dotEl) dotEl.className = `absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0d] ${discord_status}`;
         if (actEl) {
             if (activities && activities.length > 0) {
@@ -202,9 +213,6 @@ async function fetchLanyardForElement(userId, pfpEl, dotEl, actEl) {
             } else {
                 actEl.innerText = discord_status === 'offline' ? 'Aktuálně offline' : 'Online • K dispozici';
             }
-        }
-        if (pfpEl && discord_user && discord_user.avatar) {
-            pfpEl.src = `https://cdn.discordapp.com/avatars/${userId}/${discord_user.avatar}.png?size=128`;
         }
     } catch (e) {}
 }
