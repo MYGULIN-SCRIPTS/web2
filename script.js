@@ -186,7 +186,7 @@ function renderCopyIdButton(discordId) {
     return `<button type="button" onclick="copyDiscordId('${safeId}')" title="Kopírovat Discord ID" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-zinc-900 hover:bg-white text-zinc-300 hover:text-black border border-white/10 font-mono-tech text-[10px] transition-colors cursor-pointer"><i data-lucide="copy" class="w-3 h-3"></i> ID: ${safeId}</button>`;
 }
 
-// === LANYARD LIVE DISCORD STATUS ===
+// === DISCORD BOT PROFILOVKA + LANYARD STATUS ===
 async function fetchLanyardForElement(userId, pfpEl, dotEl, actEl) {
     if (!userId || !/^\d{17,20}$/.test(userId)) return;
 
@@ -227,6 +227,11 @@ function fetchLanyardStatus() {
 }
 
 // === SPRÁVA ČLENŮ TÝMU (admin.html -> tym.html) ===
+function setTeamColor(hex) {
+    const input = document.getElementById('team-color');
+    if (input) input.value = hex;
+}
+
 function addTeamMember(e) {
     e.preventDefault();
     if (!db) return;
@@ -235,15 +240,17 @@ function addTeamMember(e) {
     const role = document.getElementById('team-role').value.trim();
     const discord = document.getElementById('team-discord').value.trim();
     const discordId = document.getElementById('team-discord-id').value.trim();
+    const color = document.getElementById('team-color')?.value || '#a855f7';
 
     if (discordId && !/^\d{17,20}$/.test(discordId)) {
         return showNotification("Discord ID musí mít 17–20 číslic (nebo ho nech prázdné).", "error");
     }
 
     db.ref('nyx_team').push({
-        category, name, role, discord, discordId, timestamp: Date.now()
+        category, name, role, discord, discordId, color, timestamp: Date.now()
     }).then(() => {
         e.target.reset();
+        setTeamColor('#a855f7');
         showNotification(`Člen ${name} byl přidán na stránku Tým!`, "success");
     });
 }
@@ -264,21 +271,25 @@ function listenTeamMembers() {
             const catLabels = { management: 'Management', developer: 'Developer', admin: 'Admin & Support' };
             admList.innerHTML = !items.length
                 ? '<div class="bento-card p-6 text-center text-xs text-zinc-500">Zatím jsi nepřidal žádné další členy týmu (tvůj profil Ownera je na webu napevno).</div>'
-                : items.map(m => `
-                    <div class="bento-card p-4 flex flex-wrap items-center justify-between gap-3">
+                : items.map(m => {
+                    const col = m.color || '#a1a1aa';
+                    return `
+                    <div class="bento-card p-4 flex flex-wrap items-center justify-between gap-3" style="border-left: 3px solid ${col};">
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${col}; box-shadow: 0 0 8px ${col};"></span>
                                 <span class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-white/10 text-zinc-300">${catLabels[m.category] || m.category}</span>
                                 <h4 class="text-sm font-bold text-white">${escapeHtml(m.name)}</h4>
-                                <span class="text-[10px] font-mono-tech text-zinc-400">• ${escapeHtml(m.role)}</span>
+                                <span class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded" style="background: ${col}20; color: ${col}; border: 1px solid ${col}40;">${escapeHtml(m.role)}</span>
                             </div>
-                            <div class="text-[11px] text-zinc-500 mt-1 flex items-center gap-2">
+                            <div class="text-[11px] text-zinc-500 mt-1.5 flex items-center gap-2">
                                 <span>${escapeHtml(m.discord)}</span>
                                 ${m.discordId ? renderCopyIdButton(m.discordId) : ''}
                             </div>
                         </div>
                         <button onclick="deleteEntry('nyx_team', '${m.id}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition">Smazat</button>
-                    </div>`).join('');
+                    </div>`;
+                }).join('');
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
@@ -292,22 +303,21 @@ function listenTeamMembers() {
             const pfpId = isOwner ? 'lanyard-pfp' : `team-pfp-${m.id}`;
             const dotId = isOwner ? 'lanyard-dot' : `team-dot-${m.id}`;
             const actId = isOwner ? 'lanyard-activity' : `team-act-${m.id}`;
-            const badgeClass = isOwner
-                ? 'bg-white text-black'
-                : 'bg-white/[0.07] border border-white/10 text-zinc-300';
+            const col = m.color || (isOwner ? '#f59e0b' : '#a1a1aa');
 
             return `
-                <div class="bento-card p-4 flex items-center gap-4">
+                <div class="bento-card p-5 flex items-center gap-4 relative overflow-hidden" style="background: radial-gradient(circle at top right, ${col}1f, #0b0b0d 68%); border-color: ${col}33;">
                     <div class="relative shrink-0">
-                        <img id="${pfpId}" src="${m.discordId ? 'https://cdn.discordapp.com/embed/avatars/0.png' : 'logo.png'}" alt="${escapeHtml(m.name)}" class="w-14 h-14 rounded-xl object-cover border border-white/15 bg-zinc-900">
+                        <img id="${pfpId}" src="${m.discordId ? 'https://cdn.discordapp.com/embed/avatars/0.png' : 'logo.png'}" alt="${escapeHtml(m.name)}" class="w-14 h-14 rounded-2xl object-cover bg-zinc-900 border-2" style="border-color: ${col}66; box-shadow: 0 0 18px ${col}25;">
                         ${m.discordId ? `<span id="${dotId}" class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#0b0b0d] offline"></span>` : ''}
                     </div>
                     <div class="min-w-0">
                         <h3 class="text-base font-bold text-white truncate">${escapeHtml(m.name)}</h3>
-                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded ${badgeClass} font-mono-tech text-[9px] font-bold uppercase tracking-wider">
+                        <span class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-md font-mono-tech text-[9px] font-bold uppercase tracking-wider" style="background: ${col}20; color: ${col}; border: 1px solid ${col}45;">
+                            <span class="w-1.5 h-1.5 rounded-full" style="background: ${col};"></span>
                             ${escapeHtml(m.role)}
                         </span>
-                        <p id="${actId}" class="text-[10px] text-zinc-500 mt-1 truncate">${escapeHtml(m.discord)}</p>
+                        <p id="${actId}" class="text-[10px] text-zinc-400 mt-1.5 truncate">${escapeHtml(m.discord)}</p>
                     </div>
                 </div>`;
         };
@@ -317,7 +327,8 @@ function listenTeamMembers() {
             name: 'Mygul1n_',
             role: 'Owner & Head Developer',
             discord: '@mygul1n_',
-            discordId: LANYARD_USER_ID
+            discordId: LANYARD_USER_ID,
+            color: '#f59e0b'
         }, true);
 
         const mgmtItems = items.filter(m => m.category === 'management');
@@ -327,24 +338,24 @@ function listenTeamMembers() {
         mgmtList.innerHTML = ownerCardHtml + mgmtItems.map(m => renderMemberCard(m)).join('');
 
         devList.innerHTML = devItems.map(m => renderMemberCard(m)).join('') + `
-            <a href="nabor.html" class="bento-card p-4 flex items-center gap-4 border-dashed group">
-                <div class="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-zinc-500 group-hover:text-white transition shrink-0">
+            <a href="nabor.html" class="bento-card p-5 flex items-center gap-4 border-dashed group">
+                <div class="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-zinc-500 group-hover:text-white transition shrink-0">
                     <i data-lucide="plus" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <h3 class="text-sm font-bold text-zinc-300 group-hover:text-white transition">Hledáme Developera</h3>
-                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded bg-white/[0.06] text-zinc-400 font-mono-tech text-[9px] uppercase tracking-wider">Nábor otevřen →</span>
+                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-white/[0.06] text-zinc-400 font-mono-tech text-[9px] uppercase tracking-wider">Nábor otevřen →</span>
                 </div>
             </a>`;
 
         adminList.innerHTML = adminItems.map(m => renderMemberCard(m)).join('') + `
-            <a href="nabor.html" class="bento-card p-4 flex items-center gap-4 border-dashed group">
-                <div class="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-zinc-500 group-hover:text-white transition shrink-0">
+            <a href="nabor.html" class="bento-card p-5 flex items-center gap-4 border-dashed group">
+                <div class="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-zinc-500 group-hover:text-white transition shrink-0">
                     <i data-lucide="shield-plus" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <h3 class="text-sm font-bold text-zinc-300 group-hover:text-white transition">Přidej se k nám</h3>
-                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded bg-white/[0.06] text-zinc-400 font-mono-tech text-[9px] uppercase tracking-wider">Nábor otevřen →</span>
+                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-white/[0.06] text-zinc-400 font-mono-tech text-[9px] uppercase tracking-wider">Nábor otevřen →</span>
                 </div>
             </a>`;
 
