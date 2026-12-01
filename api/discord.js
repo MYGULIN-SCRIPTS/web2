@@ -14,7 +14,8 @@ export default async function handler(req, res) {
 
     try {
         const response = await fetch(`https://discord.com/api/v10/users/${id}`, {
-            headers: { Authorization: `Bot ${token}` }
+            headers: { Authorization: `Bot ${token}` },
+            cache: 'no-store'
         });
 
         if (!response.ok) {
@@ -31,7 +32,8 @@ export default async function handler(req, res) {
         if (guildId && wlRoleId) {
             try {
                 const memberRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/members/${id}`, {
-                    headers: { Authorization: `Bot ${token}` }
+                    headers: { Authorization: `Bot ${token}` },
+                    cache: 'no-store'
                 });
                 if (memberRes.ok) {
                     const member = await memberRes.json();
@@ -40,7 +42,8 @@ export default async function handler(req, res) {
             } catch (e) {}
         }
 
-        res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate');
+        // Žádná mezipaměť – změna role na Discordu se projeví ihned
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
         return res.status(200).json({
             id: user.id,
             username: user.username,
