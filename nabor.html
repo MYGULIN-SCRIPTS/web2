@@ -13,7 +13,7 @@
 </head>
 <body class="min-h-screen relative flex flex-col antialiased selection:bg-white selection:text-black">
     <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
-    <div id="notification-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="notification-container" class="fixed inset-0 z-[200] flex items-center justify-center pointer-events-none px-4"></div>
 
     <!-- PLOVOUCÍ NAVBAR -->
     <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
@@ -41,35 +41,11 @@
             Staň se součástí <span class="text-zinc-500">týmu</span>
         </h1>
         <p class="text-sm text-zinc-400 max-w-xl mx-auto leading-relaxed">
-            Vyber si pozici, která ti sedí nejvíc, a pošli nám krátkou přihlášku. Vedení se ti ozve přímo v tvém účtu ohledně pohovoru.
+            Vyber si pozici, která ti sedí nejvíc, a pošli nám krátkou přihlášku. Vedení se ti ozve přímo v tvém účtu i na Discordu.
         </p>
     </section>
 
     <main class="max-w-4xl mx-auto px-6 py-4 pb-20 flex-grow w-full space-y-8">
-        <!-- KLIKATELNÉ KARTY POZIC NAHOŘE -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <button type="button" onclick="selectNaborRole('Trial Moderátor / Support')" class="bento-card p-5 text-left cursor-pointer group">
-                <i data-lucide="headphones" class="w-4 h-4 text-zinc-400 group-hover:text-white mb-3 transition"></i>
-                <h3 class="text-xs font-bold uppercase text-white">Support / Moderátor</h3>
-                <p class="text-[11px] text-zinc-500 mt-1">Tickety, pomoc hráčům a dohled.</p>
-            </button>
-            <button type="button" onclick="selectNaborRole('Whitelist Tester')" class="bento-card p-5 text-left cursor-pointer group">
-                <i data-lucide="file-check" class="w-4 h-4 text-zinc-400 group-hover:text-white mb-3 transition"></i>
-                <h3 class="text-xs font-bold uppercase text-white">WL Tester</h3>
-                <p class="text-[11px] text-zinc-500 mt-1">Posuzování přihlášek a pohovory.</p>
-            </button>
-            <button type="button" onclick="selectNaborRole('Developer (Lua / Web)')" class="bento-card p-5 text-left cursor-pointer group">
-                <i data-lucide="code-2" class="w-4 h-4 text-zinc-400 group-hover:text-white mb-3 transition"></i>
-                <h3 class="text-xs font-bold uppercase text-white">Developer</h3>
-                <p class="text-[11px] text-zinc-500 mt-1">Lua (ESX / ox_lib), NUI a web.</p>
-            </button>
-            <button type="button" onclick="selectNaborRole('Vedení Frakce')" class="bento-card p-5 text-left cursor-pointer group">
-                <i data-lucide="shield" class="w-4 h-4 text-zinc-400 group-hover:text-white mb-3 transition"></i>
-                <h3 class="text-xs font-bold uppercase text-white">Vedení Frakce</h3>
-                <p class="text-[11px] text-zinc-500 mt-1">LSPD, LSSD, EMS nebo nelegál.</p>
-            </button>
-        </div>
-
         <!-- UZAVŘENÝ NÁBOR -->
         <div id="nabor-closed-box" class="hidden bento-card p-10 text-center">
             <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4">
@@ -124,11 +100,10 @@
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Zvolená pozice *</label>
                         <select id="nabor-role" class="obs-input">
-                            <option value="Trial Moderátor / Support">Trial Moderátor / Support</option>
-                            <option value="Whitelist Tester">Whitelist Tester</option>
+                            <option value="Trial Staff / Support">Trial Staff / Support</option>
+                            <option value="WL Adder">WL Adder</option>
                             <option value="Developer (Lua / Web)">Developer (Lua / Web)</option>
                             <option value="Event Manager">Event Manager</option>
-                            <option value="Vedení Frakce">Vedení Frakce (LSPD / LSSD / EMS / Gang)</option>
                         </select>
                     </div>
                     <div>
