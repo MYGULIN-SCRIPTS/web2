@@ -122,6 +122,7 @@
                                     <input type="text" id="team-name" required placeholder="Např. Vokiz" class="obs-input">
                                 </div>
                             </div>
+
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1.5">Role / Štítek *</label>
@@ -136,6 +137,25 @@
                                     <input type="text" id="team-discord-id" placeholder="Volitelné (17-20 číslic)" class="obs-input font-mono-tech">
                                 </div>
                             </div>
+
+                            <!-- VÝBĚR BARVY -->
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Barva role & karty</label>
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <input type="color" id="team-color" value="#a855f7" class="w-11 h-10 rounded-xl bg-black border border-white/15 cursor-pointer p-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button type="button" onclick="setTeamColor('#ef4444')" class="w-7 h-7 rounded-full bg-red-500 border-2 border-white/20 hover:scale-110 transition cursor-pointer" title="Červená"></button>
+                                        <button type="button" onclick="setTeamColor('#f59e0b')" class="w-7 h-7 rounded-full bg-amber-500 border-2 border-white/20 hover:scale-110 transition cursor-pointer" title="Zlatá"></button>
+                                        <button type="button" onclick="setTeamColor('#a855f7')" class="w-7 h-7 rounded-full bg-purple-500 border-2 border-white/20 hover:scale-110 transition cursor-pointer" title="Fialová"></button>
+                                        <button type="button" onclick="setTeamColor('#3b82f6')" class="w-7 h-7 rounded-full bg-blue-500 border-2 border-white/20 hover:scale-110 transition cursor-pointer" title="Modrá"></button>
+                                        <button type="button" onclick="setTeamColor('#06b6d4')" class="w-7 h-7 rounded-full bg-cyan-500 border-2 border-white/20 hover:scale-110 transition cursor-pointer" title="Azurová"></button>
+                                        <button type="button" onclick="setTeamColor('#10b981')" class="w-7 h-7 rounded-full bg-emerald-500 border-2 border-white/20 hover:scale-110 transition cursor-pointer" title="Zelená"></button>
+                                        <button type="button" onclick="setTeamColor('#ec4899')" class="w-7 h-7 rounded-full bg-pink-500 border-2 border-white/20 hover:scale-110 transition cursor-pointer" title="Růžová"></button>
+                                        <button type="button" onclick="setTeamColor('#ffffff')" class="w-7 h-7 rounded-full bg-white border-2 border-white/30 hover:scale-110 transition cursor-pointer" title="Bílá"></button>
+                                    </div>
+                                </div>
+                            </div>
+
                             <button type="submit" class="btn-primary">Přidat člena na stránku Tým</button>
                         </form>
                     </div>
