@@ -38,38 +38,72 @@
             <div class="absolute inset-0 bg-gradient-to-b from-[#050505]/35 via-[#050505]/55 to-[#050505]"></div>
         </div>
 
-        <div class="max-w-6xl mx-auto px-6 md:px-10 pt-40 pb-24 lg:pt-48 lg:pb-32 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <!-- LEVÁ STRANA -->
-            <div class="lg:col-span-7 space-y-5 text-left">
-                <div>
-                    <h1 class="text-6xl sm:text-8xl font-black tracking-tight uppercase leading-[0.9] text-white">
-                        NYX <span class="text-zinc-500">ROLEPLAY</span>
-                    </h1>
-                    <p class="mt-3 text-sm sm:text-base font-mono-tech font-bold uppercase tracking-[0.35em] text-zinc-300">
-                        Semi-WL
+        <div class="max-w-6xl mx-auto px-6 md:px-10 pt-40 pb-16 lg:pt-48 lg:pb-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- LEVÁ STRANA -->
+                <div class="lg:col-span-7 space-y-5 text-left">
+                    <div>
+                        <h1 class="text-6xl sm:text-8xl font-black tracking-tight uppercase leading-[0.9] text-white">
+                            NYX <span class="text-zinc-500">ROLEPLAY</span>
+                        </h1>
+                        <p class="mt-3 text-sm sm:text-base font-mono-tech font-bold uppercase tracking-[0.35em] text-zinc-300">
+                            Semi-WL
+                        </p>
+                    </div>
+
+                    <p class="text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed pt-1">
+                        Ulice, byznys nebo zákon. Vyber si svou stranu a napiš příběh, o kterém se bude ve městě mluvit. Žádné Pay-to-Win, jen čistý roleplay.
                     </p>
+
+                    <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                        <a href="whitelist.html" class="btn-primary !px-7 !py-3.5 text-xs">
+                            Žádost o Whitelist <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="btn-outline !px-7 !py-3.5 text-xs">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i> Náš Discord
+                        </a>
+                        <a href="https://cfx.re/join/r7l8j7" target="_blank" class="btn-outline !px-5 !py-3.5 text-xs !border-white/15">
+                            <i data-lucide="play" class="w-4 h-4"></i> Připojit se
+                        </a>
+                    </div>
                 </div>
 
-                <p class="text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed pt-1">
-                    Ulice, byznys nebo zákon. Vyber si svou stranu a napiš příběh, o kterém se bude ve městě mluvit. Žádné Pay-to-Win, jen čistý roleplay.
-                </p>
-
-                <div class="flex flex-wrap items-center gap-3.5 pt-2">
-                    <a href="whitelist.html" class="btn-primary !px-7 !py-3.5 text-xs">
-                        Žádost o Whitelist <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </a>
-                    <a href="https://discord.gg/vcgffUTMFw" target="_blank" class="btn-outline !px-7 !py-3.5 text-xs">
-                        <i data-lucide="message-circle" class="w-4 h-4"></i> Náš Discord
-                    </a>
-                    <a href="https://cfx.re/join/r7l8j7" target="_blank" class="btn-outline !px-5 !py-3.5 text-xs !border-white/15">
-                        <i data-lucide="play" class="w-4 h-4"></i> Připojit se
-                    </a>
+                <!-- PRAVÁ STRANA: ČISTÉ LOGO BEZ RÁMEČKU A POZADÍ -->
+                <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                    <img src="logo.png" alt="NYX RP Logo" class="w-56 h-56 sm:w-72 sm:h-72 object-contain drop-shadow-[0_0_35px_rgba(255,255,255,0.12)]">
                 </div>
             </div>
 
-            <!-- PRAVÁ STRANA: ČISTÉ LOGO BEZ RÁMEČKU A POZADÍ -->
-            <div class="lg:col-span-5 flex justify-center lg:justify-end">
-                <img src="logo.png" alt="NYX RP Logo" class="w-56 h-56 sm:w-72 sm:h-72 object-contain drop-shadow-[0_0_35px_rgba(255,255,255,0.12)]">
+            <!-- ODPOČET DO STARTU SERVERU -->
+            <div class="mt-14 lg:mt-16 rounded-2xl bg-[#0b0b0d]/75 backdrop-blur-xl border border-white/10 p-6 sm:p-7 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
+                <div class="text-center md:text-left">
+                    <div class="inline-flex items-center gap-2 text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-400">
+                        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                        Start serveru // 22. 12. 2026 • 20:00
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-tight text-white mt-1">
+                        Odpočet do otevření města
+                    </h2>
+                </div>
+
+                <div id="launch-countdown" class="grid grid-cols-4 gap-2.5 sm:gap-3.5 w-full md:w-auto">
+                    <div class="bg-black/70 border border-white/10 rounded-xl px-3 py-3 sm:px-5 sm:py-3.5 text-center min-w-[70px] sm:min-w-[88px]">
+                        <div id="cd-days" class="text-2xl sm:text-3xl font-black font-mono-tech text-white leading-none">00</div>
+                        <div class="text-[9px] font-mono-tech uppercase tracking-widest text-zinc-500 mt-1.5">Dny</div>
+                    </div>
+                    <div class="bg-black/70 border border-white/10 rounded-xl px-3 py-3 sm:px-5 sm:py-3.5 text-center min-w-[70px] sm:min-w-[88px]">
+                        <div id="cd-hours" class="text-2xl sm:text-3xl font-black font-mono-tech text-white leading-none">00</div>
+                        <div class="text-[9px] font-mono-tech uppercase tracking-widest text-zinc-500 mt-1.5">Hodiny</div>
+                    </div>
+                    <div class="bg-black/70 border border-white/10 rounded-xl px-3 py-3 sm:px-5 sm:py-3.5 text-center min-w-[70px] sm:min-w-[88px]">
+                        <div id="cd-minutes" class="text-2xl sm:text-3xl font-black font-mono-tech text-white leading-none">00</div>
+                        <div class="text-[9px] font-mono-tech uppercase tracking-widest text-zinc-500 mt-1.5">Minuty</div>
+                    </div>
+                    <div class="bg-black/70 border border-white/10 rounded-xl px-3 py-3 sm:px-5 sm:py-3.5 text-center min-w-[70px] sm:min-w-[88px]">
+                        <div id="cd-seconds" class="text-2xl sm:text-3xl font-black font-mono-tech text-white leading-none">00</div>
+                        <div class="text-[9px] font-mono-tech uppercase tracking-widest text-zinc-500 mt-1.5">Sekundy</div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -186,6 +220,43 @@
     </footer>
 
     <script src="script.js"></script>
-    <script>if (typeof lucide !== 'undefined') lucide.createIcons();</script>
+    <script>
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        // Odpočet do 22. 12. 2026 20:00 (Europe/Prague = CET, UTC+01:00)
+        (function () {
+            const targetTime = new Date('2026-12-22T20:00:00+01:00').getTime();
+            const elDays = document.getElementById('cd-days');
+            const elHours = document.getElementById('cd-hours');
+            const elMins = document.getElementById('cd-minutes');
+            const elSecs = document.getElementById('cd-seconds');
+            const box = document.getElementById('launch-countdown');
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function tick() {
+                const diff = targetTime - Date.now();
+                if (diff <= 0) {
+                    if (box) {
+                        box.className = 'inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 font-mono-tech text-xs font-bold uppercase tracking-widest';
+                        box.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span> Server je spuštěn!';
+                    }
+                    return;
+                }
+                const days = Math.floor(diff / 86400000);
+                const hours = Math.floor((diff % 86400000) / 3600000);
+                const mins = Math.floor((diff % 3600000) / 60000);
+                const secs = Math.floor((diff % 60000) / 1000);
+
+                if (elDays) elDays.textContent = pad(days);
+                if (elHours) elHours.textContent = pad(hours);
+                if (elMins) elMins.textContent = pad(mins);
+                if (elSecs) elSecs.textContent = pad(secs);
+            }
+
+            tick();
+            setInterval(tick, 1000);
+        })();
+    </script>
 </body>
 </html>
