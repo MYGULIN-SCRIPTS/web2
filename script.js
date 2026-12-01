@@ -711,6 +711,7 @@ function adminLogout() {
     localStorage.removeItem('nyx_discord_token');
     localStorage.removeItem('nyx_discord_user');
     localStorage.removeItem('nyx_admins_map_cache');
+    localStorage.removeItem('nyx_has_wl_cache');
     sessionStorage.removeItem('nyx_return_url');
     window.location.reload();
 }
@@ -867,44 +868,84 @@ async function initDiscordAuth() {
         window.history.replaceState({}, document.title, window.location.pathname);
         const returnUrl = sessionStorage.getItem('nyx_return_url');
         if (returnUrl && returnUrl !== 'admin.html' && !window.location.pathname.endsWith(returnUrl)) {
-            sessionStorage.removeItem('nyx_return_url'); window.location.href = returnUrl; return;
+            sessionStorage.removeItem('nyx_return_url');
+            window.location.href = returnUrl;
+            return;
         }
-    } else token = localStorage.getItem('nyx_discord_token');
+    } else {
+        token = localStorage.getItem('nyx_discord_token');
+    }
 
-    const cachedUserStr = localStorage.getItem('nyx_discord_user'), cachedAdminsStr = localStorage.getItem('nyx_admins_map_cache');
+    // 1. OKAMŽITÉ VYKRESLENÍ Z CACHE (0 ms zpoždění)
+    const cachedUserStr = localStorage.getItem('nyx_discord_user');
+    const cachedAdminsStr = localStorage.getItem('nyx_admins_map_cache');
+    const cachedWl = localStorage.getItem('nyx_has_wl_cache');
+
     if (cachedAdminsStr) { try { dynamicAdminsMap = JSON.parse(cachedAdminsStr); } catch (e) {} }
-    if (token && cachedUserStr) { try { currentDiscordUser = JSON.parse(cachedUserStr); } catch (e) {} }
-
-    if (token) {
+    if (token && cachedUserStr) {
         try {
-            const res = await fetch('https://discord.com/api/users/@me', { headers: { authorization: `Bearer ${token}` } });
-            if (!res.ok) throw new Error('Invalid token');
-            currentDiscordUser = await res.json();
-            localStorage.setItem('nyx_discord_user', JSON.stringify(currentDiscordUser));
-        } catch (e) { localStorage.removeItem('nyx_discord_token'); localStorage.removeItem('nyx_discord_user'); currentDiscordUser = null; }
-    } else currentDiscordUser = null;
+            currentDiscordUser = JSON.parse(cachedUserStr);
+            hasDiscordWlRole = cachedWl === '1';
+            userWlStatus = hasDiscordWlRole ? 'approved' : null;
+            listenCurrentUserWlBadge();
+            renderAuthViews();
+        } catch (e) {}
+    } else if (!token) {
+        currentDiscordUser = null;
+        hasDiscordWlRole = false;
+        renderAuthViews();
+        return;
+    }
 
-    if (db) {
-        const adminsSnap = await db.ref('nyx_admins').once('value');
+    // 2. OVĚŘENÍ NA POZADÍ PARALELNĚ (vše najednou)
+    const prevWl = hasDiscordWlRole;
+    const prevUserId = currentDiscordUser?.id || null;
+    const prevStaff = isUserStaff(prevUserId);
+
+    const [userRes, adminsSnap, roleRes] = await Promise.all([
+        fetch('https://discord.com/api/users/@me', { headers: { authorization: `Bearer ${token}` } }).catch(() => null),
+        db ? db.ref('nyx_admins').once('value').catch(() => null) : Promise.resolve(null),
+        prevUserId ? fetch(`/api/discord?id=${prevUserId}&t=${Date.now()}`, { cache: 'no-store' }).catch(() => null) : Promise.resolve(null)
+    ]);
+
+    if (userRes && userRes.ok) {
+        currentDiscordUser = await userRes.json();
+        localStorage.setItem('nyx_discord_user', JSON.stringify(currentDiscordUser));
+    } else if (userRes && userRes.status === 401) {
+        localStorage.removeItem('nyx_discord_token');
+        localStorage.removeItem('nyx_discord_user');
+        localStorage.removeItem('nyx_has_wl_cache');
+        currentDiscordUser = null;
+    }
+
+    if (adminsSnap) {
         dynamicAdminsMap = {};
         adminsSnap.forEach(c => { dynamicAdminsMap[c.key] = c.val(); });
         localStorage.setItem('nyx_admins_map_cache', JSON.stringify(dynamicAdminsMap));
     }
 
-    hasDiscordWlRole = false;
     if (currentDiscordUser) {
-        try {
-            const roleRes = await fetch(`/api/discord?id=${currentDiscordUser.id}&t=${Date.now()}`, { cache: 'no-store' });
-            if (roleRes.ok) {
-                const roleData = await roleRes.json();
-                hasDiscordWlRole = !!roleData.hasWhitelist;
-                userWlStatus = hasDiscordWlRole ? 'approved' : null;
-            }
-        } catch (e) {}
+        let rRes = roleRes;
+        if (!rRes || prevUserId !== currentDiscordUser.id) {
+            rRes = await fetch(`/api/discord?id=${currentDiscordUser.id}&t=${Date.now()}`, { cache: 'no-store' }).catch(() => null);
+        }
+        if (rRes && rRes.ok) {
+            const roleData = await rRes.json();
+            hasDiscordWlRole = !!roleData.hasWhitelist;
+            localStorage.setItem('nyx_has_wl_cache', hasDiscordWlRole ? '1' : '0');
+            userWlStatus = hasDiscordWlRole ? 'approved' : null;
+        }
+    } else {
+        hasDiscordWlRole = false;
     }
 
-    listenCurrentUserWlBadge();
-    renderAuthViews();
+    const changed = !prevUserId || prevUserId !== currentDiscordUser?.id || prevWl !== hasDiscordWlRole || prevStaff !== isUserStaff(currentDiscordUser?.id);
+    if (changed) {
+        listenCurrentUserWlBadge();
+        renderAuthViews();
+    } else {
+        renderNavAuthArea();
+    }
 }
 
 // === HRÁČSKÝ PORTÁL (ucet.html) ===
@@ -1333,7 +1374,6 @@ function loadAdminData() {
                 const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
                 const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
 
-                // Nový dynamický formát vs starší žádosti
                 let bodyHtml = '';
                 if (Array.isArray(r.answers) && r.answers.length) {
                     const answersHtml = r.answers.map((ans, idx) => {
