@@ -13,7 +13,7 @@
 </head>
 <body class="min-h-screen relative flex flex-col antialiased selection:bg-white selection:text-black">
     <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
-    <div id="notification-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="notification-container" class="fixed inset-0 z-[200] flex items-center justify-center pointer-events-none px-4"></div>
 
     <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
         <div class="floating-nav max-w-6xl mx-auto px-5 h-16 rounded-2xl flex justify-between items-center">
@@ -65,6 +65,10 @@
                                 <span class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> Nábor</span>
                                 <span id="count-nabor" class="font-mono-tech text-[11px]">0</span>
                             </button>
+                            <button id="btn-tab-audit" onclick="switchAdminTab('audit')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                                <span class="flex items-center gap-2"><i data-lucide="history" class="w-4 h-4"></i> Audit</span>
+                                <span id="count-audit" class="font-mono-tech text-[11px]">0</span>
+                            </button>
                         </div>
                     </div>
 
@@ -102,6 +106,7 @@
             <section class="lg:col-span-9 space-y-6 min-w-0">
                 <div id="tab-whitelist" class="space-y-4"><div id="admin-whitelist-list" class="space-y-4"></div></div>
                 <div id="tab-nabor" class="hidden space-y-4"><div id="admin-nabor-list" class="space-y-4"></div></div>
+                <div id="tab-audit" class="hidden space-y-4"><div id="admin-audit-list" class="space-y-4"></div></div>
 
                 <!-- SPRÁVA ČLENŮ VEDENÍ / TÝMU NA WEBU -->
                 <div id="tab-tym" class="hidden space-y-6">
