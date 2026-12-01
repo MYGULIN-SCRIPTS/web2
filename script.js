@@ -1,7 +1,75 @@
 const DISCORD_CLIENT_ID = "1577322417045377086";
+const DISCORD_CLIENT_ID = "SEM_VLOZ_NOVE_CLIENT_ID_BOTA";
 const DISCORD_REDIRECT_URI = "https://nyxroleplay.vercel.app/admin.html";
 const SUPER_ADMIN_IDS = ["947135911907450931"];
 const LANYARD_USER_ID = "947135911907450931";
+
+// Kolik náhodných otázek dostane každý žadatel o Whitelist
+const WL_RULES_PICK = 8;       // z celkem 15 otázek na pravidla
+const WL_SITUATIONS_PICK = 1;  // z celkem 2 modelových situací
+
+const WL_RULES_POOL = [
+    { id: 'ooc', type: 'text', q: 'Co je to OOC?' },
+    { id: 'ic', type: 'text', q: 'Co je to IC?' },
+    { id: 'dome', type: 'text', q: 'Jaký je rozdíl mezi /do a /me?' },
+    {
+        id: 'pk',
+        type: 'choice',
+        q: 'Co je to PK?',
+        options: [
+            { text: 'Stav, kdy jste v Dead screenu, objeví se odpočet do respawnu. Postava si vše pamatuje dokud není v Dead screenu.', correct: false },
+            { text: 'Stav, kdy jste v Dead screenu, objeví se odpočet do respawnu. Postava si nepamatuje nic, když je v Dead screenu.', correct: true }
+        ]
+    },
+    { id: 'ck', type: 'text', q: 'Jaké jsou druhy CK? (Uveďte 3 možnosti)' },
+    { id: 'mg', type: 'text', q: 'Co je to Metagaming? Uveďte příklad.' },
+    { id: 'pg', type: 'text', q: 'Co je to Powergaming? Uveďte příklad.' },
+    {
+        id: 'nonrpdriving',
+        type: 'choice',
+        q: 'Co je to NonRPDriving?',
+        options: [
+            { text: 'Reálné řízení vozidla v terénu', correct: false },
+            { text: 'Nereálné řízení vozidla v terénu', correct: true }
+        ]
+    },
+    { id: 'fearrp', type: 'text', q: 'Co je to FearRP?' },
+    { id: 'nvl', type: 'text', q: 'Co je to NVL (Not Valuing Life)?' },
+    {
+        id: 'mixing',
+        type: 'choice',
+        q: 'Co je to Mixing?',
+        options: [
+            { text: 'Míchání OOC do IC', correct: true },
+            { text: 'Míchání IC do OOC', correct: false }
+        ]
+    },
+    {
+        id: 'kos',
+        type: 'choice',
+        q: 'Co je to KOS?',
+        options: [
+            { text: 'Zabití na první pohled bez předešlé RP akce', correct: true },
+            { text: 'Zabití na první pohled s předešlou RP akcí', correct: false }
+        ]
+    },
+    { id: 'passiverp', type: 'text', q: 'Co je to PassiveRP?' },
+    { id: 'grossrp', type: 'text', q: 'Co je to GrossRP a co k tomu patří?' },
+    { id: 'failrp', type: 'text', q: 'Co je to FailRP? Uveďte 3 příklady.' }
+];
+
+const WL_SITUATIONS_POOL = [
+    {
+        id: 'sit_discord_ambush',
+        q: 'Jedeš se svou postavou večer po městě, když ti kamarád přes Discord napíše, že se poblíž nachází ozbrojená skupina, která přepadává projíždějící vozidla. Ty následně přijedeš na místo, kde tě skutečně zastaví několik ozbrojených osob a namíří na tebe zbraně.\n\nOtázka: Jak se v této situaci zachováš? Dopustil by ses nějakého porušení pravidel, pokud bys na základě informace od kamaráda přes Discord začal okamžitě ujíždět nebo se ozbrojeným osobám bránit? Vysvětli proč.'
+    },
+    {
+        id: 'sit_injuries',
+        q: 'Při přestřelce dostaneš několik zásahů do těla. Přestože jsi viditelně zraněný, rozhodneš se pokračovat v přestřelce, následně nasedneš do vozidla a začneš ujíždět vysokou rychlostí.\n\nOtázka: Jaké chyby jsi v této situaci udělal? Jak bys měl správně reagovat na utrpěná zranění a proč je důležité dbát na RP Injuries a hodnotu vlastního života?'
+    }
+];
+
+let currentWlQuestions = [];
 
 const firebaseConfig = {
     apiKey: "AIzaSyBEfCd3z8E2AxHrZzXuR0xQHQPGPFNheDU",
@@ -32,6 +100,63 @@ if (typeof firebase !== 'undefined') {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.database();
     } catch (e) { console.error("Firebase init error:", e); }
+}
+
+function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function renderRandomWlQuestions() {
+    const rulesBox = document.getElementById('wl-dynamic-rules');
+    const sitBox = document.getElementById('wl-dynamic-situations');
+    if (!rulesBox || !sitBox) return;
+
+    const pickedRules = shuffleArray(WL_RULES_POOL).slice(0, WL_RULES_PICK);
+    const pickedSits = shuffleArray(WL_SITUATIONS_POOL).slice(0, WL_SITUATIONS_PICK);
+
+    currentWlQuestions = [];
+
+    rulesBox.innerHTML = pickedRules.map((item, idx) => {
+        if (item.type === 'choice') {
+            const shuffledOpts = shuffleArray(item.options);
+            const qObj = { ...item, shuffledOpts, section: 'Pravidla' };
+            currentWlQuestions.push(qObj);
+            const labels = ['A', 'B', 'C', 'D'];
+            return `
+                <div class="bg-black/60 border border-white/10 rounded-xl p-4 space-y-3">
+                    <label class="block text-xs font-bold text-white">${idx + 1}. ${escapeHtml(item.q)} *</label>
+                    <div class="space-y-2">
+                        ${shuffledOpts.map((opt, oIdx) => `
+                            <label class="flex items-start gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 cursor-pointer transition">
+                                <input type="radio" name="wl_dyn_${item.id}" value="${oIdx}" required class="mt-0.5 accent-white shrink-0">
+                                <span class="text-xs text-zinc-300 leading-relaxed"><strong class="text-white font-mono-tech mr-1">${labels[oIdx]})</strong> ${escapeHtml(opt.text)}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>`;
+        } else {
+            currentWlQuestions.push({ ...item, section: 'Pravidla' });
+            return `
+                <div>
+                    <label class="block text-[11px] font-bold text-zinc-300 mb-2">${idx + 1}. ${escapeHtml(item.q)} *</label>
+                    <textarea id="wl_dyn_${item.id}" rows="2" required placeholder="Odpověz vlastními slovy..." class="obs-input"></textarea>
+                </div>`;
+        }
+    }).join('');
+
+    sitBox.innerHTML = pickedSits.map((item) => {
+        currentWlQuestions.push({ ...item, type: 'text', section: 'Situace' });
+        return `
+            <div class="bg-black/60 border border-white/10 rounded-xl p-5 space-y-3">
+                <p class="text-xs text-zinc-200 leading-relaxed whitespace-pre-line">${escapeHtml(item.q)}</p>
+                <textarea id="wl_dyn_${item.id}" rows="4" required placeholder="Rozepiš svou reakci a vysvětli pravidla..." class="obs-input"></textarea>
+            </div>`;
+    }).join('');
 }
 
 function isUserStaff(id) {
@@ -591,7 +716,6 @@ function adminLogout() {
     window.location.reload();
 }
 
-// Stav Whitelistu se řídí primárně AKTUÁLNÍ rolí na Discordu
 function listenCurrentUserWlBadge() {
     if (!db || !currentDiscordUser) return;
     db.ref('nyx_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
@@ -705,7 +829,6 @@ function renderAuthViews() {
                         if (st === 'pending' || st === 'interview') hasActive = true;
                     });
 
-                    // Pokud má aktuálně na Discordu WL roli -> formulář zablokujeme
                     if (isWlPage && hasDiscordWlRole) {
                         activeBox.innerHTML = `
                             <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
@@ -721,11 +844,13 @@ function renderAuthViews() {
                         formContent.classList.add('hidden');
                     } else {
                         activeBox.classList.add('hidden');
+                        if (isWlPage && currentWlQuestions.length === 0) renderRandomWlQuestions();
                         showBoxAnimated(formContent);
                     }
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 });
             } else {
+                if (isWlPage && currentWlQuestions.length === 0) renderRandomWlQuestions();
                 showBoxAnimated(formContent);
             }
         } else {
@@ -767,7 +892,6 @@ async function initDiscordAuth() {
         localStorage.setItem('nyx_admins_map_cache', JSON.stringify(dynamicAdminsMap));
     }
 
-    // Živá kontrola Discord WL role bez cache
     hasDiscordWlRole = false;
     if (currentDiscordUser) {
         try {
@@ -876,7 +1000,7 @@ function loadUserPortal() {
         snap.forEach(c => {
             const val = { id: c.key, ...c.val() };
             if (val.status === 'pending' || val.status === 'interview') active = val;
-            else archiveItems.push({ kind: 'Whitelist', title: val.icName, ...val });
+            else archiveItems.push({ kind: 'Whitelist', title: val.icName || val.discordUsername || 'Whitelist žádost', ...val });
         });
         renderArchive();
 
@@ -884,7 +1008,7 @@ function loadUserPortal() {
         if (active) {
             activeUserWlId = active.id; noEl.classList.add('hidden'); actEl.classList.remove('hidden');
             registerRevealElements(actEl);
-            document.getElementById('active-wl-name').innerText = active.icName;
+            document.getElementById('active-wl-name').innerText = active.icName || active.discordUsername || 'Whitelist žádost';
             document.getElementById('active-wl-date').innerText = new Date(active.timestamp).toLocaleString('cs-CZ');
             document.getElementById('active-wl-status').innerHTML = getStatusBadge(active.status);
             renderTimeline('wl-timeline', active.status);
@@ -1195,7 +1319,7 @@ function loadAdminData() {
             const items = allItems.filter(r => r.status === 'pending' || r.status === 'interview');
             auditWlItems = allItems
                 .filter(r => r.status === 'approved' || r.status === 'rejected')
-                .map(r => ({ ...r, _kind: 'Whitelist', _title: r.icName, _path: 'nyx_whitelist' }));
+                .map(r => ({ ...r, _kind: 'Whitelist', _title: r.icName || r.discordUsername || 'Whitelist', _path: 'nyx_whitelist' }));
             renderAuditList();
 
             if (cnt) cnt.innerText = items.length;
@@ -1203,11 +1327,53 @@ function loadAdminData() {
 
             items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
             list.innerHTML = items.map(r => {
-                const safeName = (r.icName || '').replace(/'/g, "\\'");
+                const titleLabel = r.icName || r.discordUsername || 'Žadatel';
+                const safeName = titleLabel.replace(/'/g, "\\'");
                 const safeDiscordId = escapeHtml(r.discordId || '');
                 const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
                 const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
                 const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
+
+                // Nový dynamický formát vs starší žádosti
+                let bodyHtml = '';
+                if (Array.isArray(r.answers) && r.answers.length) {
+                    const answersHtml = r.answers.map((ans, idx) => {
+                        let checkBadge = '';
+                        if (ans.type === 'choice') {
+                            checkBadge = ans.isCorrect
+                                ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono-tech text-[9px] font-bold uppercase">✓ Správně</span>'
+                                : '<span class="px-2 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/30 font-mono-tech text-[9px] font-bold uppercase">✗ Špatně</span>';
+                        }
+                        return `
+                            <div class="bg-black border border-white/10 p-4 rounded-xl space-y-1.5 ${ans.section === 'Situace' ? 'md:col-span-2' : ''}">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-[10px] font-mono-tech uppercase text-zinc-500 whitespace-pre-line">${idx + 1}. ${escapeHtml(ans.q)}</span>
+                                    ${checkBadge}
+                                </div>
+                                <p class="text-xs text-zinc-200 leading-relaxed whitespace-pre-line">${escapeHtml(ans.a)}</p>
+                            </div>`;
+                    }).join('');
+
+                    bodyHtml = `
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Hodiny na FiveM</span><span class="text-white font-semibold">${escapeHtml(r.hours || '-')}</span></div>
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Steam profil</span>${r.steam ? `<a href="${escapeHtml(r.steam)}" target="_blank" class="text-white underline hover:text-zinc-300 truncate block">${escapeHtml(r.steam)}</a>` : '-'}</div>
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Odkud se dozvěděl</span><span class="text-white">${escapeHtml(r.source || '-')}</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti s RP</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Co chce dělat / RPit</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.plans)}</p></div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-2 border-t border-white/[0.06]">
+                            ${answersHtml}
+                        </div>`;
+                } else {
+                    bodyHtml = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Příběh postavy</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.backstory)}</p></div>
+                        </div>`;
+                }
 
                 return `
                     <div class="bento-card p-7 space-y-5">
@@ -1216,7 +1382,7 @@ function loadAdminData() {
                                 ${avaHtml}
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(r.icName)}</h4>
+                                        <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(titleLabel)}</h4>
                                         ${getStatusBadge(r.status)} ${nudgeBadge}
                                     </div>
                                     <div class="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
@@ -1235,15 +1401,7 @@ function loadAdminData() {
                             </div>
                         </div>
                         ${intInfo}
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Příběh postavy</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.backstory)}</p></div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">1. Fear RP & Gun Fear</span><p class="text-zinc-300">${escapeHtml(r.q1)}</p></div>
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">2. Discord MG</span><p class="text-zinc-300">${escapeHtml(r.q2)}</p></div>
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">3. Passive RP & Ošetření</span><p class="text-zinc-300">${escapeHtml(r.q3)}</p></div>
-                        </div>
+                        ${bodyHtml}
                     </div>`;
             }).join('');
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -1358,16 +1516,43 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isWlOpen) return showNotification("Whitelist je momentálně uzavřen!", "error");
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
         if (hasDiscordWlRole) return showNotification("Už máš aktivní Whitelist!", "error");
+
+        const answers = [];
+        for (const item of currentWlQuestions) {
+            if (item.type === 'choice') {
+                const checked = document.querySelector(`input[name="wl_dyn_${item.id}"]:checked`);
+                if (!checked) return showNotification("Vyplň prosím všechny otázky!", "error");
+                const chosenOpt = item.shuffledOpts[Number(checked.value)];
+                answers.push({
+                    section: item.section,
+                    type: 'choice',
+                    q: item.q,
+                    a: chosenOpt.text,
+                    isCorrect: !!chosenOpt.correct
+                });
+            } else {
+                const val = document.getElementById(`wl_dyn_${item.id}`)?.value.trim() || '';
+                if (!val) return showNotification("Vyplň prosím všechny otázky!", "error");
+                answers.push({
+                    section: item.section,
+                    type: 'text',
+                    q: item.q,
+                    a: val
+                });
+            }
+        }
+
         const btn = document.getElementById('wl-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
         try {
             await db.ref('nyx_whitelist').push({
-                icName: document.getElementById('wl-ic-name').value.trim(),
+                icName: currentDiscordUser.global_name || currentDiscordUser.username,
                 age: document.getElementById('wl-age').value.trim(),
+                hours: document.getElementById('wl-hours').value.trim(),
+                steam: document.getElementById('wl-steam').value.trim(),
+                source: document.getElementById('wl-source').value.trim(),
                 experience: document.getElementById('wl-experience').value.trim(),
-                backstory: document.getElementById('wl-backstory').value.trim(),
-                q1: document.getElementById('wl-q1').value.trim(),
-                q2: document.getElementById('wl-q2').value.trim(),
-                q3: document.getElementById('wl-q3').value.trim(),
+                plans: document.getElementById('wl-plans').value.trim(),
+                answers,
                 discordId: currentDiscordUser.id,
                 discordUsername: currentDiscordUser.global_name || currentDiscordUser.username,
                 discordAvatar: getDiscordAvatar(currentDiscordUser),
