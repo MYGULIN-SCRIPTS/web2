@@ -4,7 +4,7 @@ const SUPER_ADMIN_IDS = ["947135911907450931"];
 const LANYARD_USER_ID = "947135911907450931";
 
 const WL_RULES_PICK = 10;
-const WL_SITUATIONS_PICK = 3;
+const WL_SITUATIONS_PICK = 2;
 
 const WL_RULES_POOL = [
     { id: 'ooc', type: 'text', q: 'Co je to OOC?' },
