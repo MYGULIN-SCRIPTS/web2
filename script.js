@@ -599,7 +599,7 @@ function listenCurrentUserWlBadge() {
             const val = c.val();
             if (!latest || (val.timestamp || 0) > (latest.timestamp || 0)) latest = val;
         });
-        userWlStatus = latest ? latest.status : null;
+        userWlStatus = hasDiscordWlRole ? 'approved' : (latest ? latest.status : null);
         renderNavAuthArea();
         const ucetBadge = document.getElementById('ucet-wl-badge');
         if (ucetBadge) ucetBadge.innerHTML = getWlPillHtml(userWlStatus);
@@ -696,9 +696,30 @@ function renderAuthViews() {
             if (activeBox && db) {
                 db.ref(dbPath).orderByChild('discordId').equalTo(currentDiscordUser.id).once('value', snap => {
                     let hasActive = false;
-                    snap.forEach(c => { if (c.val().status === 'pending' || c.val().status === 'interview') hasActive = true; });
-                    if (hasActive) { showBoxAnimated(activeBox); formContent.classList.add('hidden'); }
-                    else { activeBox.classList.add('hidden'); showBoxAnimated(formContent); }
+                    let hasApprovedWl = isWlPage && hasDiscordWlRole;
+                    snap.forEach(c => {
+                        const st = c.val().status;
+                        if (st === 'pending' || st === 'interview') hasActive = true;
+                        if (isWlPage && st === 'approved') hasApprovedWl = true;
+                    });
+
+                    if (hasApprovedWl) {
+                        activeBox.innerHTML = `
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="check-circle" class="w-6 h-6 text-emerald-400"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold uppercase mb-2 text-white">Už máš aktivní Whitelist</h2>
+                            <p class="text-xs text-zinc-400 max-w-md mx-auto mb-6">Tvůj účet už má schválený Whitelist. Další žádost nemůžeš ani nemusíš posílat.</p>
+                            <a href="ucet.html" class="btn-primary">Otevřít Můj Účet →</a>`;
+                        showBoxAnimated(activeBox);
+                        formContent.classList.add('hidden');
+                    } else if (hasActive) {
+                        showBoxAnimated(activeBox);
+                        formContent.classList.add('hidden');
+                    } else {
+                        activeBox.classList.add('hidden');
+                        showBoxAnimated(formContent);
+                    }
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 });
             } else {
@@ -742,6 +763,19 @@ async function initDiscordAuth() {
         adminsSnap.forEach(c => { dynamicAdminsMap[c.key] = c.val(); });
         localStorage.setItem('nyx_admins_map_cache', JSON.stringify(dynamicAdminsMap));
     }
+
+    hasDiscordWlRole = false;
+    if (currentDiscordUser) {
+        try {
+            const roleRes = await fetch(`/api/discord?id=${currentDiscordUser.id}`);
+            if (roleRes.ok) {
+                const roleData = await roleRes.json();
+                hasDiscordWlRole = !!roleData.hasWhitelist;
+                if (hasDiscordWlRole) userWlStatus = 'approved';
+            }
+        } catch (e) {}
+    }
+
     listenCurrentUserWlBadge();
     renderAuthViews();
 }
@@ -1294,6 +1328,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         if (!isWlOpen) return showNotification("Whitelist je momentálně uzavřen!", "error");
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
+        if (hasDiscordWlRole || userWlStatus === 'approved') return showNotification("Už máš aktivní Whitelist!", "error");
         const btn = document.getElementById('wl-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
         try {
             await db.ref('nyx_whitelist').push({
