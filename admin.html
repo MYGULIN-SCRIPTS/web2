@@ -108,8 +108,29 @@
                 <div id="tab-nabor" class="hidden space-y-4"><div id="admin-nabor-list" class="space-y-4"></div></div>
                 <div id="tab-audit" class="hidden space-y-4"><div id="admin-audit-list" class="space-y-4"></div></div>
 
-                <!-- SPRÁVA ČLENŮ VEDENÍ / TÝMU NA WEBU -->
+                <!-- SPRÁVA KATEGORIÍ A ČLENŮ TÝMU -->
                 <div id="tab-tym" class="hidden space-y-6">
+                    <!-- VYTVÁŘENÍ KATEGORIÍ (POUZE OWNER) -->
+                    <div id="owner-categories-box" class="hidden bento-card p-8 space-y-5">
+                        <h3 class="text-xl font-bold uppercase border-b border-white/[0.08] pb-3">Kategorie na stránce Tým (Owner)</h3>
+                        <form onsubmit="addTeamCategory(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                            <input type="text" id="cat-title" required placeholder="Název kategorie (např. Staff Team) *" class="obs-input md:col-span-4">
+                            <input type="text" id="cat-desc" placeholder="Krátký popis kategorie" class="obs-input md:col-span-4">
+                            <select id="cat-icon" class="obs-input md:col-span-2">
+                                <option value="shield">Štít</option>
+                                <option value="code-2">Kód / Dev</option>
+                                <option value="users">Lidé</option>
+                                <option value="crown">Koruna</option>
+                                <option value="file-check">Whitelist</option>
+                                <option value="headphones">Support</option>
+                                <option value="star">Hvězda</option>
+                            </select>
+                            <button type="submit" class="btn-primary md:col-span-2 !px-3">Vytvořit</button>
+                        </form>
+                        <div id="admin-tym-categories-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- PŘIDÁNÍ ČLENA -->
                     <div class="bento-card p-8">
                         <h3 class="text-2xl font-bold uppercase border-b border-white/[0.08] pb-3 mb-5">Přidat člena vedení / týmu na web</h3>
                         <form onsubmit="addTeamMember(event)" class="space-y-4">
@@ -118,8 +139,6 @@
                                     <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1.5">Sekce na stránce Tým *</label>
                                     <select id="team-category" class="obs-input">
                                         <option value="management">Management / Vedení</option>
-                                        <option value="developer">Developer</option>
-                                        <option value="admin">Admin & Support Team</option>
                                     </select>
                                 </div>
                                 <div>
@@ -155,7 +174,6 @@
                                 </div>
                             </div>
 
-                            <!-- VÝBĚR BARVY -->
                             <div>
                                 <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Barva role & karty</label>
                                 <div class="flex flex-wrap items-center gap-3">
