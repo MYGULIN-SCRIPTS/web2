@@ -15,7 +15,6 @@
     <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
     <div id="notification-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- PLOVOUCÍ NAVBAR -->
     <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
         <div class="floating-nav max-w-6xl mx-auto px-5 h-16 rounded-2xl flex justify-between items-center">
             <a href="index.html" class="text-sm font-bold tracking-tight flex items-center gap-2.5 uppercase">
@@ -72,6 +71,10 @@
                     <div>
                         <p class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 px-2 mb-1.5">Obsah webu</p>
                         <div class="space-y-1">
+                            <button id="btn-tab-tym" onclick="switchAdminTab('tym')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                                <span class="flex items-center gap-2"><i data-lucide="crown" class="w-4 h-4"></i> Členové týmu</span>
+                                <span id="count-tym" class="font-mono-tech text-[11px]">0</span>
+                            </button>
                             <button id="btn-tab-news" onclick="switchAdminTab('news')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white hover:bg-white/5 transition">
                                 <span class="flex items-center gap-2"><i data-lucide="newspaper" class="w-4 h-4"></i> Novinky</span>
                                 <span id="count-news" class="font-mono-tech text-[11px]">0</span>
@@ -100,6 +103,46 @@
                 <div id="tab-whitelist" class="space-y-4"><div id="admin-whitelist-list" class="space-y-4"></div></div>
                 <div id="tab-nabor" class="hidden space-y-4"><div id="admin-nabor-list" class="space-y-4"></div></div>
 
+                <!-- SPRÁVA ČLENŮ VEDENÍ / TÝMU NA WEBU -->
+                <div id="tab-tym" class="hidden space-y-6">
+                    <div class="bento-card p-8">
+                        <h3 class="text-2xl font-bold uppercase border-b border-white/[0.08] pb-3 mb-5">Přidat člena vedení / týmu na web</h3>
+                        <form onsubmit="addTeamMember(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1.5">Kategorie na stránce Tým *</label>
+                                    <select id="team-category" class="obs-input">
+                                        <option value="management">Management / Vedení</option>
+                                        <option value="developer">Developer</option>
+                                        <option value="admin">Admin & Support Team</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1.5">Přezdívka (jméno) *</label>
+                                    <input type="text" id="team-name" required placeholder="Např. Vokiz" class="obs-input">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1.5">Role / Štítek *</label>
+                                    <input type="text" id="team-role" required placeholder="Např. Co-Owner, Head Admin..." class="obs-input">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1.5">Discord @nick *</label>
+                                    <input type="text" id="team-discord" required placeholder="Např. @vokiz" class="obs-input">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1.5">Discord ID (pro živý avatar)</label>
+                                    <input type="text" id="team-discord-id" placeholder="Volitelné (17-20 číslic)" class="obs-input font-mono-tech">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">Přidat člena na stránku Tým</button>
+                        </form>
+                    </div>
+                    <div id="admin-tym-list" class="space-y-3"></div>
+                </div>
+
+                <!-- NOVINKY -->
                 <div id="tab-news" class="hidden space-y-6">
                     <div class="bento-card p-8">
                         <h3 class="text-2xl font-bold uppercase border-b border-white/[0.08] pb-3 mb-5">Publikovat novinku / Changelog</h3>
@@ -121,6 +164,7 @@
                     <div id="admin-news-list" class="space-y-3"></div>
                 </div>
 
+                <!-- NASTAVENÍ & STAFF PŘÍSTUPY -->
                 <div id="tab-nastaveni" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-6">
                     <div class="space-y-6">
                         <div class="bento-card p-7 space-y-4">
