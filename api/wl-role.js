@@ -46,19 +46,19 @@ export default async function handler(req, res) {
         }
     }
 
-    // 2. Oznámení s JEDNÍM pingem a embedem do WL kanálu (schváleno i zamítnuto)
+    // 2. Oznámení s embedem do WL kanálu (označení jen uvnitř zprávy)
     let channelSent = false;
     if (type === 'wl' && (action === 'approved' || action === 'rejected') && WL_ANNOUNCE_CHANNEL_ID) {
         const channelEmbed = action === 'approved'
             ? {
                 title: '✅ Whitelist SCHVÁLEN!',
-                description: 'Gratulujeme! Prošel jsi whitelistem na **NYX RP** a na Discordu ti byla automaticky nahozena role **Whitelist**.',
+                description: `Gratulujeme! <@${userId}> prošel whitelistem na **NYX RP** a na Discordu mu byla automaticky nahozena role **Whitelist**.`,
                 color: 0x22c55e,
                 footer: { text: 'NYX RP • Automatická notifikace' }
             }
             : {
                 title: '❌ Whitelist ZAMÍTNUT',
-                description: 'Bohužel jsi neprošel whitelistem na **NYX RP**. Zkontroluj si pravidla a můžeš to zkusit znovu za **24 hodin**.',
+                description: `<@${userId}> bohužel neprošel whitelistem na **NYX RP**. Zkontroluj si pravidla a můžeš to zkusit znovu za **24 hodin**.`,
                 color: 0xef4444,
                 footer: { text: 'NYX RP • Automatická notifikace' }
             };
@@ -70,7 +70,6 @@ export default async function handler(req, res) {
                     method: 'POST',
                     headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        content: `<@${userId}>`,
                         embeds: [channelEmbed],
                         allowed_mentions: { users: [userId] }
                     })
