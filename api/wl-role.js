@@ -46,9 +46,23 @@ export default async function handler(req, res) {
         }
     }
 
-    // 2. Oznámení s pingem do WL kanálu při schválení Whitelistu
+    // 2. Oznámení s pingem a embedem do WL kanálu (schváleno i zamítnuto)
     let channelSent = false;
-    if (type === 'wl' && action === 'approved' && WL_ANNOUNCE_CHANNEL_ID) {
+    if (type === 'wl' && (action === 'approved' || action === 'rejected') && WL_ANNOUNCE_CHANNEL_ID) {
+        const channelEmbed = action === 'approved'
+            ? {
+                title: '✅ Whitelist SCHVÁLEN!',
+                description: `Gratulujeme! <@${userId}> prošel whitelistem na **NYX RP** a na Discordu mu byla automaticky nahozena role **Whitelist**.`,
+                color: 0x22c55e,
+                footer: { text: 'NYX RP • Automatická notifikace' }
+            }
+            : {
+                title: '❌ Whitelist ZAMÍTNUT',
+                description: `<@${userId}> bohužel neprošel whitelistem na **NYX RP**. Zkontroluj si pravidla a můžeš to zkusit znovu.`,
+                color: 0xef4444,
+                footer: { text: 'NYX RP • Automatická notifikace' }
+            };
+
         try {
             const chanRes = await fetch(
                 `https://discord.com/api/v10/channels/${WL_ANNOUNCE_CHANNEL_ID}/messages`,
@@ -56,7 +70,8 @@ export default async function handler(req, res) {
                     method: 'POST',
                     headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        content: `<@${userId}> prošel whitelistem - gratulujeme!`,
+                        content: `<@${userId}>`,
+                        embeds: [channelEmbed],
                         allowed_mentions: { users: [userId] }
                     })
                 }
@@ -65,7 +80,7 @@ export default async function handler(req, res) {
         } catch (e) {}
     }
 
-    // 3. Odeslání DM zprávy hráči
+    // 3. Odeslání DM zprávy hráči (pohovory + nábor + záložní DM pro WL)
     let dmSent = false;
     try {
         const dmChannelRes = await fetch('https://discord.com/api/v10/users/@me/channels', {
