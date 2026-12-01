@@ -3,7 +3,7 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: 'Použij POST' });
     }
 
-    const { userId } = req.body || {};
+    const { userId, action = 'approved', type = 'wl', details = null } = req.body || {};
     if (!userId || !/^\d{17,20}$/.test(userId)) {
         return res.status(400).json({ error: 'Neplatné Discord ID hráče' });
     }
@@ -12,31 +12,88 @@ export default async function handler(req, res) {
     const guildId = process.env.DISCORD_GUILD_ID;
     const roleId = process.env.DISCORD_WL_ROLE_ID;
 
-    if (!token || !guildId || !roleId) {
-        return res.status(500).json({ error: 'Ve Vercelu chybí DISCORD_BOT_TOKEN, DISCORD_GUILD_ID nebo DISCORD_WL_ROLE_ID' });
+    if (!token) {
+        return res.status(500).json({ error: 'Ve Vercelu chybí DISCORD_BOT_TOKEN' });
     }
 
-    try {
-        const response = await fetch(
-            `https://discord.com/api/v10/guilds/${guildId}/members/${userId}/roles/${roleId}`,
-            {
-                method: 'PUT',
-                headers: {
-                    Authorization: `Bot ${token}`,
-                    'Content-Type': 'application/json'
+    let roleAdded = false;
+    let roleError = null;
+
+    // 1. Nahození WL role při schválení Whitelistu
+    if (type === 'wl' && action === 'approved') {
+        if (!guildId || !roleId) {
+            roleError = 'Chybí DISCORD_GUILD_ID nebo DISCORD_WL_ROLE_ID';
+        } else {
+            try {
+                const roleRes = await fetch(
+                    `https://discord.com/api/v10/guilds/${guildId}/members/${userId}/roles/${roleId}`,
+                    {
+                        method: 'PUT',
+                        headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' }
+                    }
+                );
+                if (roleRes.status === 204 || roleRes.ok) {
+                    roleAdded = true;
+                } else {
+                    const errData = await roleRes.json().catch(() => ({}));
+                    roleError = errData.message || 'Nepodařilo se nahodit roli';
                 }
+            } catch (e) {
+                roleError = 'Chyba při přidávání role';
             }
-        );
-
-        if (response.status === 204 || response.ok) {
-            return res.status(200).json({ success: true });
         }
-
-        const errData = await response.json().catch(() => ({}));
-        return res.status(response.status).json({
-            error: errData.message || 'Nepodařilo se nahodit roli (je hráč na Discordu a je role bota výš?)'
-        });
-    } catch (err) {
-        return res.status(500).json({ error: 'Chyba při komunikaci s Discordem' });
     }
+
+    // 2. Odeslání DM zprávy hráči
+    let dmSent = false;
+    try {
+        const dmChannelRes = await fetch('https://discord.com/api/v10/users/@me/channels', {
+            method: 'POST',
+            headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ recipient_id: userId })
+        });
+
+        if (dmChannelRes.ok) {
+            const dmChannel = await dmChannelRes.json();
+            const isWl = type === 'wl';
+            let embed = {};
+
+            if (action === 'approved') {
+                embed = {
+                    title: isWl ? '✅ Whitelist SCHVÁLEN!' : '✅ Přihláška do týmu SCHVÁLENA!',
+                    description: isWl
+                        ? 'Gratulujeme! Tvá žádost o Whitelist na **NYX RP** byla schválena a na Discordu ti byla automaticky nahozena role **Whitelist**.'
+                        : 'Gratulujeme! Tvá přihláška do týmu **NYX RP** byla schválena. Vedení se s tebou brzy spojí.',
+                    color: 0x22c55e,
+                    footer: { text: 'NYX RP • Automatická notifikace' }
+                };
+            } else if (action === 'rejected') {
+                embed = {
+                    title: isWl ? '❌ Whitelist ZAMÍTNUT' : '❌ Přihláška do týmu ZAMÍTNUTA',
+                    description: isWl
+                        ? 'Tvá žádost o Whitelist na **NYX RP** byla bohužel zamítnuta. Zkontroluj si pravidla a můžeš to zkusit znovu.'
+                        : 'Tvá přihláška do týmu **NYX RP** byla bohužel zamítnuta. Děkujeme za zájem.',
+                    color: 0xef4444,
+                    footer: { text: 'NYX RP • Automatická notifikace' }
+                };
+            } else if (action === 'interview') {
+                const dateStr = details?.date ? new Date(details.date).toLocaleDateString('cs-CZ') : '-';
+                embed = {
+                    title: isWl ? '📅 Pozvánka na Whitelist pohovor' : '📅 Pozvánka na pohovor do týmu',
+                    description: `Byl jsi pozván na pohovor na **NYX RP**!\n\n**Datum:** ${dateStr}\n**Čas:** ${details?.time || '-'}\n**Místo:** ${details?.location || 'Discord'}${details?.note ? `\n**Pokyny:** ${details.note}` : ''}`,
+                    color: 0xffffff,
+                    footer: { text: 'NYX RP • Automatická notifikace' }
+                };
+            }
+
+            const msgRes = await fetch(`https://discord.com/api/v10/channels/${dmChannel.id}/messages`, {
+                method: 'POST',
+                headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ embeds: [embed] })
+            });
+            dmSent = msgRes.ok;
+        }
+    } catch (e) {}
+
+    return res.status(200).json({ success: !roleError, roleAdded, dmSent, error: roleError });
 }
