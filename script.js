@@ -3,9 +3,8 @@ const DISCORD_REDIRECT_URI = "https://nyxroleplay.vercel.app/admin.html";
 const SUPER_ADMIN_IDS = ["947135911907450931"];
 const LANYARD_USER_ID = "947135911907450931";
 
-// Kolik náhodných otázek dostane každý žadatel o Whitelist
-const WL_RULES_PICK = 8;       // z celkem 15 otázek na pravidla
-const WL_SITUATIONS_PICK = 1;  // z celkem 2 modelových situací
+const WL_RULES_PICK = 8;
+const WL_SITUATIONS_PICK = 1;
 
 const WL_RULES_POOL = [
     { id: 'ooc', type: 'text', q: 'Co je to OOC?' },
@@ -69,6 +68,8 @@ const WL_SITUATIONS_POOL = [
 ];
 
 let currentWlQuestions = [];
+let customTeamCategories = [];
+let cachedTeamMembers = [];
 
 const firebaseConfig = {
     apiKey: "AIzaSyBEfCd3z8E2AxHrZzXuR0xQHQPGPFNheDU",
@@ -395,10 +396,28 @@ function fetchLanyardStatus() {
     }
 }
 
-// === SPRÁVA ČLENŮ TÝMU (admin.html -> tym.html) ===
+// === SPRÁVA KATEGORIÍ A ČLENŮ TÝMU (admin.html -> tym.html) ===
 function setTeamColor(hex) {
     const input = document.getElementById('team-color');
     if (input) input.value = hex;
+}
+
+function addTeamCategory(e) {
+    e.preventDefault();
+    if (!db || !currentDiscordUser || !SUPER_ADMIN_IDS.includes(currentDiscordUser.id)) {
+        return showNotification("Kategorie může vytvářet pouze Owner.", "error");
+    }
+    const title = document.getElementById('cat-title').value.trim();
+    const desc = document.getElementById('cat-desc').value.trim();
+    const icon = document.getElementById('cat-icon').value || 'shield';
+    if (!title) return;
+
+    db.ref('nyx_team_categories').push({
+        title, desc, icon, timestamp: Date.now()
+    }).then(() => {
+        e.target.reset();
+        showNotification(`Kategorie "${title}" vytvořena!`, "success");
+    });
 }
 
 function addTeamMember(e) {
@@ -424,47 +443,73 @@ function addTeamMember(e) {
     });
 }
 
-function listenTeamMembers() {
-    if (!db) return;
-    db.ref('nyx_team').on('value', snap => {
-        const items = [];
-        snap.forEach(c => items.push({ id: c.key, ...c.val() }));
-        items.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+function renderTeamViews() {
+    const items = cachedTeamMembers;
+    const cats = customTeamCategories;
 
-        const cntEl = document.getElementById('count-tym');
-        if (cntEl) cntEl.innerText = items.length;
+    // 1. Naplnění <select id="team-category"> v admin.html
+    const catSelect = document.getElementById('team-category');
+    if (catSelect) {
+        const prevVal = catSelect.value;
+        catSelect.innerHTML = `<option value="management">Management / Vedení</option>` +
+            cats.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('');
+        if ([...catSelect.options].some(o => o.value === prevVal)) catSelect.value = prevVal;
+    }
 
-        const admList = document.getElementById('admin-tym-list');
-        if (admList) {
-            const catLabels = { management: 'Management', developer: 'Developer', admin: 'Admin & Support' };
-            admList.innerHTML = !items.length
-                ? '<div class="bento-card p-6 text-center text-xs text-zinc-500">Zatím jsi nepřidal žádné další členy týmu (tvůj profil Ownera je na webu napevno).</div>'
-                : items.map(m => {
-                    const col = m.color || '#a1a1aa';
-                    return `
-                    <div class="bento-card p-4 flex flex-wrap items-center justify-between gap-3" style="border-left: 3px solid ${col};">
+    // 2. Seznam kategorií v admin.html
+    const catListEl = document.getElementById('admin-tym-categories-list');
+    if (catListEl) {
+        catListEl.innerHTML = !cats.length
+            ? '<p class="text-[11px] text-zinc-500">Zatím nemáš žádné vlastní kategorie (kromě pevné Management).</p>'
+            : cats.map(c => `
+                <div class="bg-black border border-white/10 px-4 py-2.5 rounded-xl flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="${escapeHtml(c.icon || 'shield')}" class="w-4 h-4 text-zinc-400"></i>
                         <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-white/10 text-zinc-300">${catLabels[m.category] || m.category}</span>
-                                <h4 class="text-sm font-bold text-white">${escapeHtml(m.name)}</h4>
-                                <span class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded" style="background: ${col}20; color: ${col}; border: 1px solid ${col}40;">${escapeHtml(m.role)}</span>
-                            </div>
-                            <div class="text-[11px] text-zinc-500 mt-1.5 flex items-center gap-2">
-                                <span>${escapeHtml(m.discord)}</span>
-                                ${m.discordId ? renderCopyIdButton(m.discordId) : ''}
-                            </div>
+                            <span class="text-xs font-bold text-white">${escapeHtml(c.title)}</span>
+                            ${c.desc ? `<span class="text-[11px] text-zinc-500 ml-2">— ${escapeHtml(c.desc)}</span>` : ''}
                         </div>
-                        <button onclick="deleteEntry('nyx_team', '${m.id}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition">Smazat</button>
-                    </div>`;
-                }).join('');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
+                    </div>
+                    <button onclick="deleteEntry('nyx_team_categories', '${c.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition">Smazat</button>
+                </div>`).join('');
+    }
 
-        const mgmtList = document.getElementById('team-management-list');
-        const devList = document.getElementById('team-developer-list');
-        const adminList = document.getElementById('team-admin-list');
-        if (!mgmtList || !devList || !adminList) return;
+    // 3. Seznam členů v admin.html
+    const cntEl = document.getElementById('count-tym');
+    if (cntEl) cntEl.innerText = items.length;
 
+    const admList = document.getElementById('admin-tym-list');
+    if (admList) {
+        const catMap = { management: 'Management' };
+        cats.forEach(c => { catMap[c.id] = c.title; });
+
+        admList.innerHTML = !items.length
+            ? '<div class="bento-card p-6 text-center text-xs text-zinc-500">Zatím jsi nepřidal žádné další členy týmu (tvůj profil Ownera je na webu napevno).</div>'
+            : items.map(m => {
+                const col = m.color || '#a1a1aa';
+                const catName = catMap[m.category] || 'Jiná sekce';
+                return `
+                <div class="bento-card p-4 flex flex-wrap items-center justify-between gap-3" style="border-left: 3px solid ${col};">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-white/10 text-zinc-300">${escapeHtml(catName)}</span>
+                            <h4 class="text-sm font-bold text-white">${escapeHtml(m.name)}</h4>
+                            <span class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded" style="background: ${col}20; color: ${col}; border: 1px solid ${col}40;">${escapeHtml(m.role)}</span>
+                        </div>
+                        <div class="text-[11px] text-zinc-500 mt-1.5 flex items-center gap-2">
+                            <span>${escapeHtml(m.discord)}</span>
+                            ${m.discordId ? renderCopyIdButton(m.discordId) : ''}
+                        </div>
+                    </div>
+                    <button onclick="deleteEntry('nyx_team', '${m.id}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition">Smazat</button>
+                </div>`;
+            }).join('');
+    }
+
+    // 4. Veřejná stránka tym.html
+    const mgmtList = document.getElementById('team-management-list');
+    const dynCatsContainer = document.getElementById('team-dynamic-categories');
+    if (mgmtList) {
         const renderMemberCard = (m, isOwner = false) => {
             const pfpId = isOwner ? 'lanyard-pfp' : `team-pfp-${m.id}`;
             const col = m.color || (isOwner ? '#f59e0b' : '#a1a1aa');
@@ -494,40 +539,55 @@ function listenTeamMembers() {
         }, true);
 
         const mgmtItems = items.filter(m => m.category === 'management');
-        const devItems = items.filter(m => m.category === 'developer');
-        const adminItems = items.filter(m => m.category === 'admin');
-
         mgmtList.innerHTML = ownerCardHtml + mgmtItems.map(m => renderMemberCard(m)).join('');
 
-        devList.innerHTML = devItems.map(m => renderMemberCard(m)).join('') + `
-            <a href="nabor.html" class="bento-card p-5 flex items-center gap-4 border-dashed group">
-                <div class="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-zinc-500 group-hover:text-white transition shrink-0">
-                    <i data-lucide="plus" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h3 class="text-sm font-bold text-zinc-300 group-hover:text-white transition">Hledáme Developera</h3>
-                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-white/[0.06] text-zinc-400 font-mono-tech text-[9px] uppercase tracking-wider">Nábor otevřen →</span>
-                </div>
-            </a>`;
+        if (dynCatsContainer) {
+            dynCatsContainer.innerHTML = cats.map(c => {
+                const catMembers = items.filter(m => m.category === c.id);
+                return `
+                    <section class="space-y-5">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white shrink-0">
+                                <i data-lucide="${escapeHtml(c.icon || 'shield')}" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-white leading-tight">${escapeHtml(c.title)}</h2>
+                                ${c.desc ? `<p class="text-xs text-zinc-500">${escapeHtml(c.desc)}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${catMembers.length
+                                ? catMembers.map(m => renderMemberCard(m)).join('')
+                                : '<div class="bento-card p-5 text-xs text-zinc-500">V této kategorii zatím nikdo není.</div>'}
+                        </div>
+                    </section>`;
+            }).join('');
+        }
 
-        adminList.innerHTML = adminItems.map(m => renderMemberCard(m)).join('') + `
-            <a href="nabor.html" class="bento-card p-5 flex items-center gap-4 border-dashed group">
-                <div class="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-zinc-500 group-hover:text-white transition shrink-0">
-                    <i data-lucide="shield-plus" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h3 class="text-sm font-bold text-zinc-300 group-hover:text-white transition">Přidej se k nám</h3>
-                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-white/[0.06] text-zinc-400 font-mono-tech text-[9px] uppercase tracking-wider">Nábor otevřen →</span>
-                </div>
-            </a>`;
-
-        if (typeof lucide !== 'undefined') lucide.createIcons();
         fetchLanyardForElement(LANYARD_USER_ID, document.getElementById('lanyard-pfp'), null, null);
         items.forEach(m => {
             if (m.discordId) {
                 fetchLanyardForElement(m.discordId, document.getElementById(`team-pfp-${m.id}`), null, null);
             }
         });
+    }
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function listenTeamMembers() {
+    if (!db) return;
+    db.ref('nyx_team_categories').on('value', snap => {
+        customTeamCategories = [];
+        snap.forEach(c => customTeamCategories.push({ id: c.key, ...c.val() }));
+        customTeamCategories.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        renderTeamViews();
+    });
+    db.ref('nyx_team').on('value', snap => {
+        cachedTeamMembers = [];
+        snap.forEach(c => cachedTeamMembers.push({ id: c.key, ...c.val() }));
+        cachedTeamMembers.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        renderTeamViews();
     });
 }
 
@@ -760,6 +820,11 @@ function applyAdminPermissionsUI() {
     const auditBtn = document.getElementById('btn-tab-audit');
     if (auditBtn) auditBtn.classList.toggle('hidden', !hasPerm('wl') && !hasPerm('nabor'));
 
+    const ownerCatBox = document.getElementById('owner-categories-box');
+    if (ownerCatBox && currentDiscordUser) {
+        ownerCatBox.classList.toggle('hidden', !SUPER_ADMIN_IDS.includes(currentDiscordUser.id));
+    }
+
     document.getElementById('nav-group-apps')?.classList.toggle('hidden', !hasPerm('wl') && !hasPerm('nabor'));
     document.getElementById('nav-group-content')?.classList.toggle('hidden', !hasPerm('tym') && !hasPerm('news'));
     document.getElementById('nav-group-system')?.classList.toggle('hidden', !hasPerm('settings'));
@@ -876,7 +941,6 @@ async function initDiscordAuth() {
         token = localStorage.getItem('nyx_discord_token');
     }
 
-    // 1. OKAMŽITÉ VYKRESLENÍ Z CACHE (0 ms zpoždění)
     const cachedUserStr = localStorage.getItem('nyx_discord_user');
     const cachedAdminsStr = localStorage.getItem('nyx_admins_map_cache');
     const cachedWl = localStorage.getItem('nyx_has_wl_cache');
@@ -897,7 +961,6 @@ async function initDiscordAuth() {
         return;
     }
 
-    // 2. OVĚŘENÍ NA POZADÍ PARALELNĚ (vše najednou)
     const prevWl = hasDiscordWlRole;
     const prevUserId = currentDiscordUser?.id || null;
     const prevStaff = isUserStaff(prevUserId);
