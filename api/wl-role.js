@@ -46,19 +46,19 @@ export default async function handler(req, res) {
         }
     }
 
-    // 2. Oznámení s pingem a embedem do WL kanálu (schváleno i zamítnuto)
+    // 2. Oznámení s JEDNÍM pingem a embedem do WL kanálu (schváleno i zamítnuto)
     let channelSent = false;
     if (type === 'wl' && (action === 'approved' || action === 'rejected') && WL_ANNOUNCE_CHANNEL_ID) {
         const channelEmbed = action === 'approved'
             ? {
                 title: '✅ Whitelist SCHVÁLEN!',
-                description: `Gratulujeme! <@${userId}> prošel whitelistem na **NYX RP** a na Discordu mu byla automaticky nahozena role **Whitelist**.`,
+                description: 'Gratulujeme! Prošel jsi whitelistem na **NYX RP** a na Discordu ti byla automaticky nahozena role **Whitelist**.',
                 color: 0x22c55e,
                 footer: { text: 'NYX RP • Automatická notifikace' }
             }
             : {
                 title: '❌ Whitelist ZAMÍTNUT',
-                description: `<@${userId}> bohužel neprošel whitelistem na **NYX RP**. Zkontroluj si pravidla a můžeš to zkusit znovu.`,
+                description: 'Bohužel jsi neprošel whitelistem na **NYX RP**. Zkontroluj si pravidla a můžeš to zkusit znovu za **24 hodin**.',
                 color: 0xef4444,
                 footer: { text: 'NYX RP • Automatická notifikace' }
             };
@@ -107,7 +107,7 @@ export default async function handler(req, res) {
                 embed = {
                     title: isWl ? '❌ Whitelist ZAMÍTNUT' : '❌ Přihláška do týmu ZAMÍTNUTA',
                     description: isWl
-                        ? 'Tvá žádost o Whitelist na **NYX RP** byla bohužel zamítnuta. Zkontroluj si pravidla a můžeš to zkusit znovu.'
+                        ? 'Tvá žádost o Whitelist na **NYX RP** byla bohužel zamítnuta. Zkontroluj si pravidla a můžeš to zkusit znovu za **24 hodin**.'
                         : 'Tvá přihláška do týmu **NYX RP** byla bohužel zamítnuta. Děkujeme za zájem.',
                     color: 0xef4444,
                     footer: { text: 'NYX RP • Automatická notifikace' }
