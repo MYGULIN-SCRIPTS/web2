@@ -13,7 +13,7 @@
 </head>
 <body class="min-h-screen relative flex flex-col antialiased selection:bg-white selection:text-black">
     <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
-    <div id="notification-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="notification-container" class="fixed inset-0 z-[200] flex items-center justify-center pointer-events-none px-4"></div>
 
     <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
         <div class="floating-nav max-w-6xl mx-auto px-5 h-16 rounded-2xl flex justify-between items-center gap-4">
@@ -40,7 +40,7 @@
 
     <main class="max-w-5xl mx-auto px-6 md:px-10 py-8 pb-20 flex-grow w-full space-y-12">
 
-        <!-- MANAGEMENT -->
+        <!-- MANAGEMENT (VŽDY NAHOŘE) -->
         <section class="space-y-5">
             <div class="flex items-center gap-3.5">
                 <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white shrink-0">
@@ -52,40 +52,11 @@
                 </div>
             </div>
 
-            <div id="team-management-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Pevný profil Ownera + dynamicky přidaní členové z Firebase -->
-            </div>
+            <div id="team-management-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- DEVELOPER -->
-        <section class="space-y-5">
-            <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white shrink-0">
-                    <i data-lucide="code-2" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h2 class="text-lg font-bold text-white leading-tight">Developer</h2>
-                    <p class="text-xs text-zinc-500">Vývoj custom skriptů, webu a optimalizace serveru.</p>
-                </div>
-            </div>
-
-            <div id="team-developer-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </section>
-
-        <!-- ADMIN & SUPPORT TEAM -->
-        <section class="space-y-5">
-            <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white shrink-0">
-                    <i data-lucide="shield" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h2 class="text-lg font-bold text-white leading-tight">Admin & Support Team</h2>
-                    <p class="text-xs text-zinc-500">Dohled nad pravidly, řešení ticketů a whitelist pohovory.</p>
-                </div>
-            </div>
-
-            <div id="team-admin-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </section>
+        <!-- VLASTNÍ KATEGORIE VYTVOŘENÉ OWNEREM -->
+        <div id="team-dynamic-categories" class="space-y-12"></div>
 
     </main>
 
