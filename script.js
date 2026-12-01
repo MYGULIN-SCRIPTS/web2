@@ -17,6 +17,7 @@ const NUDGE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 let db = null;
 let currentDiscordUser = null;
 let userWlStatus = null;
+let hasDiscordWlRole = false;
 let activeUserWlId = null;
 let activeUserNaborId = null;
 let activeAdminChatPath = null;
