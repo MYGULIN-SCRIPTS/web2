@@ -74,20 +74,20 @@
                 </div>
             </div>
 
-            <!-- ODPOČET DO STARTU SERVERU -->
+            <!-- ODPOČET DO STARTU / RESTARTU SERVERU -->
             <div class="mt-14 lg:mt-16 rounded-2xl bg-[#0b0b0d]/75 backdrop-blur-xl border border-white/10 p-6 sm:p-7 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
                 <div class="text-center md:text-left">
                     <div class="inline-flex items-center gap-2 text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-400">
-                        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                        Start serveru // 22. 12. 2026 • 20:00
+                        <span id="cd-dot" class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                        <span id="cd-subtitle">Start serveru // 22. 12. 2026 • 20:00</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-tight text-white mt-1">
+                    <h2 id="cd-title" class="text-xl sm:text-2xl font-bold uppercase tracking-tight text-white mt-1">
                         Odpočet do otevření města
                     </h2>
                 </div>
 
                 <div id="launch-countdown" class="grid grid-cols-4 gap-2.5 sm:gap-3.5 w-full md:w-auto">
-                    <div class="bg-black/70 border border-white/10 rounded-xl px-3 py-3 sm:px-5 sm:py-3.5 text-center min-w-[70px] sm:min-w-[88px]">
+                    <div id="cd-days-box" class="bg-black/70 border border-white/10 rounded-xl px-3 py-3 sm:px-5 sm:py-3.5 text-center min-w-[70px] sm:min-w-[88px]">
                         <div id="cd-days" class="text-2xl sm:text-3xl font-black font-mono-tech text-white leading-none">00</div>
                         <div class="text-[9px] font-mono-tech uppercase tracking-widest text-zinc-500 mt-1.5">Dny</div>
                     </div>
@@ -223,35 +223,75 @@
     <script>
         if (typeof lucide !== 'undefined') lucide.createIcons();
 
-        // Odpočet do 22. 12. 2026 20:00 (Europe/Prague = CET, UTC+01:00)
+        // Odpočet do startu (22. 12. 2026 20:00 Praha), poté automaticky odpočet do restartu (00:00, 06:00, 12:00, 18:00 Praha)
         (function () {
-            const targetTime = new Date('2026-12-22T20:00:00+01:00').getTime();
+            const launchTime = new Date('2026-12-22T20:00:00+01:00').getTime();
             const elDays = document.getElementById('cd-days');
+            const elDaysBox = document.getElementById('cd-days-box');
             const elHours = document.getElementById('cd-hours');
             const elMins = document.getElementById('cd-minutes');
             const elSecs = document.getElementById('cd-seconds');
+            const elTitle = document.getElementById('cd-title');
+            const elSubtitle = document.getElementById('cd-subtitle');
+            const elDot = document.getElementById('cd-dot');
             const box = document.getElementById('launch-countdown');
+
+            const pragueFormatter = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Europe/Prague',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
 
             function pad(n) { return String(n).padStart(2, '0'); }
 
             function tick() {
-                const diff = targetTime - Date.now();
-                if (diff <= 0) {
-                    if (box) {
-                        box.className = 'inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 font-mono-tech text-xs font-bold uppercase tracking-widest';
-                        box.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span> Server je spuštěn!';
-                    }
-                    return;
-                }
-                const days = Math.floor(diff / 86400000);
-                const hours = Math.floor((diff % 86400000) / 3600000);
-                const mins = Math.floor((diff % 3600000) / 60000);
-                const secs = Math.floor((diff % 60000) / 1000);
+                const now = Date.now();
+                const diff = launchTime - now;
 
-                if (elDays) elDays.textContent = pad(days);
-                if (elHours) elHours.textContent = pad(hours);
-                if (elMins) elMins.textContent = pad(mins);
-                if (elSecs) elSecs.textContent = pad(secs);
+                if (diff > 0) {
+                    const days = Math.floor(diff / 86400000);
+                    const hours = Math.floor((diff % 86400000) / 3600000);
+                    const mins = Math.floor((diff % 3600000) / 60000);
+                    const secs = Math.floor((diff % 60000) / 1000);
+
+                    if (elDays) elDays.textContent = pad(days);
+                    if (elHours) elHours.textContent = pad(hours);
+                    if (elMins) elMins.textContent = pad(mins);
+                    if (elSecs) elSecs.textContent = pad(secs);
+                } else {
+                    // Server spuštěn -> odpočet do dalšího restartu (00:00, 06:00, 12:00, 18:00 Europe/Prague)
+                    if (elDaysBox) elDaysBox.classList.add('hidden');
+                    if (box) {
+                        box.classList.remove('grid-cols-4');
+                        box.classList.add('grid-cols-3');
+                    }
+                    if (elDot) {
+                        elDot.classList.remove('bg-white');
+                        elDot.classList.add('bg-emerald-400');
+                    }
+                    if (elSubtitle) elSubtitle.textContent = 'Automatický restart // 00:00 • 06:00 • 12:00 • 18:00';
+                    if (elTitle) elTitle.textContent = 'Odpočet do dalšího restartu';
+
+                    const parts = pragueFormatter.formatToParts(new Date(now));
+                    const h = Number(parts.find(p => p.type === 'hour').value) % 24;
+                    const m = Number(parts.find(p => p.type === 'minute').value);
+                    const s = Number(parts.find(p => p.type === 'second').value);
+
+                    const secNow = h * 3600 + m * 60 + s;
+                    const nextRestartHour = (Math.floor(h / 6) + 1) * 6;
+                    let diffSec = nextRestartHour * 3600 - secNow;
+                    if (diffSec <= 0) diffSec = 6 * 3600;
+
+                    const hours = Math.floor(diffSec / 3600);
+                    const mins = Math.floor((diffSec % 3600) / 60);
+                    const secs = diffSec % 60;
+
+                    if (elHours) elHours.textContent = pad(hours);
+                    if (elMins) elMins.textContent = pad(mins);
+                    if (elSecs) elSecs.textContent = pad(secs);
+                }
             }
 
             tick();
