@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NYX RP — Nábor do týmu</title>
+    <title>NYX RP — Nábor do A-Teamu</title>
     <link rel="icon" type="image/png" href="logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -15,7 +15,6 @@
     <div class="fixed inset-0 z-[-2] bg-grid pointer-events-none"></div>
     <div id="notification-container" class="fixed inset-0 z-[200] flex items-center justify-center pointer-events-none px-4"></div>
 
-    <!-- PLOVOUCÍ NAVBAR -->
     <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
         <div class="floating-nav max-w-6xl mx-auto px-5 h-16 rounded-2xl flex justify-between items-center gap-4">
             <a href="index.html" class="text-sm font-bold tracking-tight flex items-center gap-2.5 uppercase shrink-0">
@@ -31,98 +30,115 @@
         </div>
     </header>
 
-    <!-- VYCENTROVANÁ HLAVIČKA -->
-    <section class="max-w-4xl mx-auto px-6 pt-14 pb-8 text-center w-full">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono-tech uppercase tracking-[0.2em] text-zinc-300 mb-5">
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-            <span id="nabor-page-status-badge">NÁBOR • OTEVŘENÉ POZICE</span>
-        </div>
-        <h1 class="text-4xl sm:text-6xl font-bold tracking-tight uppercase mb-4">
-            Staň se součástí <span class="text-zinc-500">týmu</span>
-        </h1>
-        <p class="text-sm text-zinc-400 max-w-xl mx-auto leading-relaxed">
-            Vyber si pozici, která ti sedí nejvíc, a pošli nám krátkou přihlášku. Vedení se ti ozve přímo v tvém účtu i na Discordu.
+    <section class="max-w-4xl mx-auto px-6 md:px-10 pt-14 pb-8 w-full">
+        <span id="nabor-page-status-badge" class="inline-block text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500 mb-3">NÁBOR • A-TEAM (TRIAL STAFF)</span>
+        <h1 class="text-5xl sm:text-6xl font-bold tracking-tight mb-3">Nábor do A-Teamu</h1>
+        <p class="text-sm text-zinc-400 max-w-xl">
+            Chceš pomoct s chodem serveru, řešit tickety a dohlížet na kvalitu RP? Vyplň přihlášku na pozici <strong class="text-white">Trial Staff</strong>.
         </p>
     </section>
 
-    <main class="max-w-4xl mx-auto px-6 py-4 pb-20 flex-grow w-full space-y-8">
-        <!-- UZAVŘENÝ NÁBOR -->
+    <main class="max-w-4xl mx-auto px-6 md:px-10 py-6 pb-20 flex-grow w-full">
+
+        <!-- NÁBOR UZAVŘEN -->
         <div id="nabor-closed-box" class="hidden bento-card p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="lock" class="w-6 h-6 text-red-400"></i>
+            </div>
+            <h2 class="text-2xl font-bold uppercase mb-2 text-white">Nábor do A-Teamu je momentálně uzavřen</h2>
+            <p class="text-xs text-zinc-400 max-w-md mx-auto">Sleduj náš Discord, kde oznámíme další otevření náboru.</p>
+        </div>
+
+        <!-- NEPŘIHLÁŠENÝ UŽIVATEL -->
+        <div id="discord-form-gate" class="hidden bento-card p-10 text-center">
             <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4">
-                <i data-lucide="lock" class="w-6 h-6 text-zinc-400"></i>
+                <i data-lucide="shield" class="w-6 h-6 text-white"></i>
             </div>
-            <h2 class="text-2xl font-bold uppercase mb-2">Nábor je momentálně uzavřen</h2>
-            <p class="text-xs text-zinc-400 max-w-md mx-auto">Aktuálně nehledáme nové posily do týmu. Sleduj náš Discord pro další náborové vlny.</p>
-        </div>
-
-        <!-- JIŽ MÁ AKTIVNÍ PŘIHLÁŠKU -->
-        <div id="nabor-has-active-app" class="hidden bento-card p-10 text-center border-white/20">
-            <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center mx-auto mb-4">
-                <i data-lucide="clock" class="w-6 h-6 text-white"></i>
-            </div>
-            <h2 class="text-2xl font-bold uppercase mb-2">Už máš aktivní přihlášku do týmu</h2>
-            <p class="text-xs text-zinc-400 max-w-md mx-auto mb-6">Tvá přihláška se právě posuzuje. Sleduj stav a zprávy od vedení ve svém účtu.</p>
-            <a href="ucet.html" class="btn-primary">Otevřít Můj Účet →</a>
-        </div>
-
-        <!-- BRÁNA PŘIHLÁŠENÍ -->
-        <div id="discord-form-gate" class="hidden bento-card p-10 md:p-12 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-white text-black flex items-center justify-center mx-auto mb-5">
-                <i data-lucide="users" class="w-6 h-6"></i>
-            </div>
-            <h2 class="text-2xl font-bold uppercase mb-2">Ověření přes Discord</h2>
-            <p class="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
-                Pro podání přihlášky do týmu se přihlas svým Discord účtem, aby se tvá přihláška spárovala s tvým profilem.
-            </p>
-            <button onclick="loginWithDiscord('nabor.html')" class="btn-primary !px-7 !py-3.5">
+            <h2 class="text-2xl font-bold uppercase mb-2 text-white">Přihlášení přes Discord</h2>
+            <p class="text-xs text-zinc-400 max-w-md mx-auto mb-6">Pro podání přihlášky do A-Teamu se musíš nejdřív přihlásit svým Discord účtem.</p>
+            <button onclick="loginWithDiscord('nabor.html')" class="btn-primary">
                 <i data-lucide="log-in" class="w-4 h-4"></i> Přihlásit se přes Discord
             </button>
         </div>
 
-        <!-- FORMULÁŘ NÁBORU -->
-        <div id="discord-form-content" class="hidden bento-card p-7 md:p-10">
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-white/[0.08]">
-                <div>
-                    <span class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">Nyx RP // Přihláška</span>
-                    <h2 class="text-2xl font-bold uppercase mt-0.5">Formulář do týmu</h2>
-                </div>
-                <div class="flex items-center gap-3 bg-black border border-white/10 px-4 py-2.5 rounded-xl">
-                    <img id="form-user-avatar" src="" class="w-9 h-9 rounded-lg object-cover">
-                    <div class="text-left">
-                        <div id="form-user-name" class="text-xs font-bold text-white leading-none"></div>
-                        <div id="form-user-id" class="text-[10px] font-mono-tech text-zinc-500 mt-1"></div>
+        <!-- AKTIVNÍ PŘIHLÁŠKA -->
+        <div id="nabor-has-active-app" class="hidden bento-card p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="clock" class="w-6 h-6 text-white"></i>
+            </div>
+            <h2 class="text-2xl font-bold uppercase mb-2 text-white">Už máš aktivní přihlášku</h2>
+            <p class="text-xs text-zinc-400 max-w-md mx-auto mb-6">Tvá přihláška do A-Teamu se momentálně posuzuje. Stav a chat s vedením najdeš ve svém účtu.</p>
+            <a href="ucet.html" class="btn-primary">Otevřít Můj Účet →</a>
+        </div>
+
+        <!-- FORMULÁŘ: ČISTĚ A-TEAM (TRIAL STAFF) -->
+        <div id="discord-form-content" class="hidden bento-card p-7 sm:p-10 space-y-6">
+            <div class="flex items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
+                <div class="flex items-center gap-3.5">
+                    <img id="form-user-avatar" src="" alt="Profil" class="w-12 h-12 rounded-xl border border-white/15 object-cover">
+                    <div>
+                        <span class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 block">Přihlášený uchazeč</span>
+                        <div id="form-user-name" class="text-base font-bold text-white"></div>
+                        <div id="form-user-id" class="text-[11px] font-mono-tech text-zinc-500"></div>
                     </div>
                 </div>
+                <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/15 text-[10px] font-mono-tech uppercase font-bold text-white">Trial Staff</span>
             </div>
 
             <form id="form-nabor" class="space-y-5">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Zvolená pozice *</label>
-                        <select id="nabor-role" class="obs-input">
-                            <option value="Trial Staff / Support">Trial Staff / Support</option>
-                            <option value="WL Adder">WL Adder</option>
-                            <option value="Developer (Lua / Web)">Developer (Lua / Web)</option>
-                            <option value="Event Manager">Event Manager</option>
-                        </select>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Hodiny na RP *</label>
+                        <input type="text" id="nabor-hours" required placeholder="Např. 450 hodin" class="obs-input">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Tvůj OOC věk *</label>
-                        <input type="number" id="nabor-age" required min="15" max="99" placeholder="Např. 17" class="obs-input font-mono-tech">
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Discord (např.: mygul1n_) *</label>
+                        <input type="text" id="nabor-discord-tag" required placeholder="Např. mygul1n_" class="obs-input">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Zkušenosti & ukázky práce (předchozí A-Team, GitHub, praxe) *</label>
-                    <textarea id="nabor-experience" rows="3" required placeholder="Popiš své zkušenosti s danou pozicí..." class="obs-input"></textarea>
+                    <label class="block text-xs font-bold text-zinc-300 mb-2">Váš Steam účet *</label>
+                    <input type="text" id="nabor-steam" required placeholder="Odkaz na Steam profil nebo Steam jméno" class="obs-input">
+                </div>
+
+                <div class="bg-black/60 border border-white/10 rounded-xl p-4 space-y-3">
+                    <label class="block text-xs font-bold text-white">Máte nějaké předešlé zkušenosti z jiných serverů? *</label>
+                    <div class="flex flex-wrap gap-3">
+                        <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 cursor-pointer transition">
+                            <input type="radio" name="nabor-prev-exp" value="ANO" required class="accent-white">
+                            <span class="text-xs font-bold text-white">ANO</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 cursor-pointer transition">
+                            <input type="radio" name="nabor-prev-exp" value="NE" required class="accent-white">
+                            <span class="text-xs font-bold text-white">NE</span>
+                        </label>
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Proč právě ty & kolik času denně můžeš serveru věnovat? *</label>
-                    <textarea id="nabor-motivation" rows="3" required placeholder="Napiš nám něco o sobě a své časové aktivitě..." class="obs-input"></textarea>
+                    <label class="block text-xs font-bold text-zinc-300 mb-2">Proč zrovna Vy? (Doporučuji rozepsat se) *</label>
+                    <textarea id="nabor-why-you" rows="4" required placeholder="Rozepiš, čím můžeš týmu pomoct..." class="obs-input"></textarea>
                 </div>
 
-                <button type="submit" id="nabor-submit-btn" class="btn-primary w-full !py-4">Odeslat přihlášku vedení</button>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-2">Napište něco o sobě (Doporučuji rozepsat se) *</label>
+                    <textarea id="nabor-about" rows="4" required placeholder="Věk, povaha, co děláš ve volném čase..." class="obs-input"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-2">Proč zrovna chcete jít do AT na pozici Trial Staff? *</label>
+                    <textarea id="nabor-why-at" rows="4" required placeholder="Tvá motivace pro pozici Trial Staff..." class="obs-input"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-2">Vaše průměrná denní aktivita? *</label>
+                    <input type="text" id="nabor-activity" required placeholder="Např. 3–5 hodin denně" class="obs-input">
+                </div>
+
+                <button type="submit" id="nabor-submit-btn" class="btn-primary w-full !py-3.5 text-xs">
+                    Odeslat přihlášku do A-Teamu
+                </button>
             </form>
         </div>
     </main>
