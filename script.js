@@ -1109,7 +1109,16 @@ function loadUserPortal() {
         if (archCnt) archCnt.innerText = sorted.length;
         if (archList) {
             archList.innerHTML = sorted.length
-                ? sorted.map(h => `<div class="bento-card p-5 flex flex-wrap items-center justify-between gap-3"><div><span class="text-[10px] font-mono-tech uppercase text-zinc-500">${escapeHtml(h.kind)}</span><div class="font-bold text-white text-base uppercase">${escapeHtml(h.title)}</div><div class="text-xs text-zinc-500">Podáno: ${new Date(h.timestamp).toLocaleDateString('cs-CZ')}</div></div>${getStatusBadge(h.status)}</div>`).join('')
+                ? sorted.map(h => `
+                    <div class="bento-card p-5 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] font-mono-tech uppercase text-zinc-500">${escapeHtml(h.kind)}</span>
+                            <div class="font-bold text-white text-base uppercase">${escapeHtml(h.title)}</div>
+                            <div class="text-xs text-zinc-500">Podáno: ${new Date(h.timestamp).toLocaleDateString('cs-CZ')}</div>
+                            ${h.rejectReason ? `<div class="text-xs text-red-300 mt-1.5">Důvod: ${escapeHtml(h.rejectReason)}</div>` : ''}
+                        </div>
+                        ${getStatusBadge(h.status)}
+                    </div>`).join('')
                 : '<div class="bento-card p-8 text-xs text-zinc-500 text-center">Zatím nemáš žádné uzavřené žádosti.</div>';
         }
     };
@@ -1253,6 +1262,30 @@ function closeInterviewModal() {
     document.getElementById('admin-interview-modal').classList.add('hidden');
 }
 
+function openRejectModal(path, id, discordId) {
+    document.getElementById('rej-modal-path').value = path;
+    document.getElementById('rej-modal-id').value = id;
+    document.getElementById('rej-modal-discord').value = discordId || '';
+    const reasonEl = document.getElementById('rej-modal-reason');
+    if (reasonEl) reasonEl.value = '';
+    document.getElementById('admin-reject-modal').classList.remove('hidden');
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function closeRejectModal() {
+    document.getElementById('admin-reject-modal').classList.add('hidden');
+}
+
+async function confirmRejectApp(e) {
+    e.preventDefault();
+    const path = document.getElementById('rej-modal-path').value;
+    const id = document.getElementById('rej-modal-id').value;
+    const discordId = document.getElementById('rej-modal-discord').value;
+    const reason = document.getElementById('rej-modal-reason').value.trim();
+    closeRejectModal();
+    await updateAppStatus(path, id, 'rejected', discordId, reason);
+}
+
 async function saveInterviewSchedule(e) {
     e.preventDefault();
     if (!db) return;
@@ -1296,20 +1329,25 @@ async function saveInterviewSchedule(e) {
     showNotification("Pozvánka na pohovor byla odeslána na web i do DM!", "success");
 }
 
-async function updateAppStatus(path, id, status, discordId = '') {
+async function updateAppStatus(path, id, status, discordId = '', reason = '') {
     if (!db) return;
     showNotification(status === 'approved' ? 'Schvaluji žádost a posílám zprávu na Discord...' : 'Zamítám žádost a posílám DM...', 'loading');
 
     const adminName = currentDiscordUser ? (currentDiscordUser.global_name || currentDiscordUser.username) : 'Staff';
-    await db.ref(`${path}/${id}`).update({
+    const updatePayload = {
         status,
         nudged: false,
         lastAdminReply: Date.now(),
         resolvedBy: adminName,
         resolvedAt: Date.now()
-    });
+    };
+    if (status === 'rejected' && reason) updatePayload.rejectReason = reason;
 
-    const msg = status === 'approved' ? 'Gratulujeme! Tvá žádost byla SCHVÁLENA.' : 'Tvá žádost byla bohužel ZAMÍTNUTA.';
+    await db.ref(`${path}/${id}`).update(updatePayload);
+
+    const msg = status === 'approved'
+        ? 'Gratulujeme! Tvá žádost byla SCHVÁLENA.'
+        : `Tvá žádost byla bohužel ZAMÍTNUTA.${reason ? ' Důvod: ' + reason : ''}`;
     await db.ref(`${path}/${id}/messages`).push({ senderType: 'system', senderName: 'Systém', text: msg, timestamp: Date.now() });
 
     const type = path === 'nyx_whitelist' ? 'wl' : 'nabor';
@@ -1318,7 +1356,7 @@ async function updateAppStatus(path, id, status, discordId = '') {
             const res = await fetch('/api/wl-role', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId: discordId, action: status, type })
+                body: JSON.stringify({ userId: discordId, action: status, type, reason })
             });
             const data = await res.json();
             if (type === 'wl' && status === 'approved') {
@@ -1424,6 +1462,7 @@ function loadAdminData() {
                             <span>• Vyřídil: <strong class="text-white">${escapeHtml(r.resolvedBy || 'Staff')}</strong></span>
                             <span class="font-mono-tech text-zinc-500">(${new Date(r.resolvedAt || r.timestamp).toLocaleString('cs-CZ')})</span>
                         </div>
+                        ${r.rejectReason ? `<div class="text-[11px] text-red-300 mt-1">Důvod: ${escapeHtml(r.rejectReason)}</div>` : ''}
                     </div>
                 </div>
                 <button onclick="deleteEntry('${r._path}', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition" title="Smazat z auditu"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -1515,7 +1554,7 @@ function loadAdminData() {
                                 <button onclick="openAdminChatModal('nyx_whitelist', '${r.id}', '${safeName}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
                                 <button onclick="openInterviewModal('nyx_whitelist', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
                                 <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'approved', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit + Role</button>
-                                <button onclick="updateAppStatus('nyx_whitelist', '${r.id}', 'rejected', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                                <button onclick="openRejectModal('nyx_whitelist', '${r.id}', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
                                 <button onclick="deleteEntry('nyx_whitelist', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                             </div>
                         </div>
@@ -1570,7 +1609,7 @@ function loadAdminData() {
                                 <button onclick="openAdminChatModal('nyx_nabor', '${r.id}', '${safeRole}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Chat</button>
                                 <button onclick="openInterviewModal('nyx_nabor', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Pohovor</button>
                                 <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'approved', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black text-[10px] font-bold uppercase tracking-wider transition">Schválit</button>
-                                <button onclick="updateAppStatus('nyx_nabor', '${r.id}', 'rejected', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
+                                <button onclick="openRejectModal('nyx_nabor', '${r.id}', '${safeDiscordId}')" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-wider transition">Zamítnout</button>
                                 <button onclick="deleteEntry('nyx_nabor', '${r.id}')" class="p-2 rounded-xl bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                             </div>
                         </div>
@@ -1662,21 +1701,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const btn = document.getElementById('wl-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
+        const ageVal = document.getElementById('wl-age').value.trim();
+        const hoursVal = document.getElementById('wl-hours').value.trim();
+        const usernameVal = currentDiscordUser.global_name || currentDiscordUser.username;
+
         try {
             await db.ref('nyx_whitelist').push({
-                icName: currentDiscordUser.global_name || currentDiscordUser.username,
-                age: document.getElementById('wl-age').value.trim(),
-                hours: document.getElementById('wl-hours').value.trim(),
+                icName: usernameVal,
+                age: ageVal,
+                hours: hoursVal,
                 steam: document.getElementById('wl-steam').value.trim(),
                 source: document.getElementById('wl-source').value.trim(),
                 experience: document.getElementById('wl-experience').value.trim(),
                 plans: document.getElementById('wl-plans').value.trim(),
                 answers,
                 discordId: currentDiscordUser.id,
-                discordUsername: currentDiscordUser.global_name || currentDiscordUser.username,
+                discordUsername: usernameVal,
                 discordAvatar: getDiscordAvatar(currentDiscordUser),
                 status: 'pending', nudged: false, timestamp: Date.now()
             });
+
+            fetch('/api/wl-role', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: currentDiscordUser.id,
+                    action: 'new_app',
+                    type: 'wl',
+                    details: { username: usernameVal, age: ageVal, hours: hoursVal }
+                })
+            }).catch(() => {});
+
             showNotification("Whitelist žádost odeslána! Přesměrovávám do účtu...", "success");
             setTimeout(() => { window.location.href = 'ucet.html'; }, 1200);
         } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat Whitelist žádost'; }
@@ -1687,17 +1742,33 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isNaborOpen) return showNotification("Nábor je momentálně uzavřen!", "error");
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
         const btn = document.getElementById('nabor-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
+        const roleVal = document.getElementById('nabor-role').value;
+        const ageVal = document.getElementById('nabor-age').value.trim();
+        const usernameVal = currentDiscordUser.global_name || currentDiscordUser.username;
+
         try {
             await db.ref('nyx_nabor').push({
-                role: document.getElementById('nabor-role').value,
-                age: document.getElementById('nabor-age').value.trim(),
+                role: roleVal,
+                age: ageVal,
                 experience: document.getElementById('nabor-experience').value.trim(),
                 motivation: document.getElementById('nabor-motivation').value.trim(),
                 discordId: currentDiscordUser.id,
-                discordUsername: currentDiscordUser.global_name || currentDiscordUser.username,
+                discordUsername: usernameVal,
                 discordAvatar: getDiscordAvatar(currentDiscordUser),
                 status: 'pending', nudged: false, timestamp: Date.now()
             });
+
+            fetch('/api/wl-role', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: currentDiscordUser.id,
+                    action: 'new_app',
+                    type: 'nabor',
+                    details: { username: usernameVal, role: roleVal, age: ageVal }
+                })
+            }).catch(() => {});
+
             showNotification("Přihláška odeslána! Přesměrovávám do účtu...", "success");
             setTimeout(() => { window.location.href = 'ucet.html'; }, 1200);
         } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat přihlášku vedení'; }
