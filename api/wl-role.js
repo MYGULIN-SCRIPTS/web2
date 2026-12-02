@@ -1,4 +1,4 @@
-const WL_ANNOUNCE_CHANNEL_ID = '1350488353824571495';
+const WL_ANNOUNCE_CHANNEL_ID = '1577473315302416556';
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
