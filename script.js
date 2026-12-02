@@ -3,8 +3,8 @@ const DISCORD_REDIRECT_URI = "https://nyxroleplay.vercel.app/admin.html";
 const SUPER_ADMIN_IDS = ["947135911907450931"];
 const LANYARD_USER_ID = "947135911907450931";
 
-const WL_RULES_PICK = 12;
-const WL_SITUATIONS_PICK = 4;
+const WL_RULES_PICK = 8;
+const WL_SITUATIONS_PICK = 1;
 
 const WL_RULES_POOL = [
     { id: 'ooc', type: 'text', q: 'Co je to OOC?' },
@@ -58,24 +58,20 @@ const WL_RULES_POOL = [
 
 const WL_SITUATIONS_POOL = [
     {
-        id: 'sit_discord_ambush',
-        q: 'Stojíš u bankomatu ve městě a týpek na tebe namíří zbraň. Ty máš u sebe pistoli, ale on tě na vteřinu přehlédne.\n\nOtázka:  Kdy už ji podle pravidel smíš vytáhnout a kdy je to ještě blbost?'
-    },
-     {
-        id: 'sit_discord_ambush',
-        q: 'Je bílý den na rušný ulici, nikde okolo nevidíš žádnýho hráče ani NPC, ale ty chceš někoho sbalit a unést nebo tam začít střílet. \n\nOtázka: Proč to nejde?'
-    },
-      {
-        id: 'sit_discord_ambush',
-        q: 'Jsi v noci v tmavý uličce nebo mimo město. \n\nOtázka:Jak se tam liší Passive RP oproti hlavnímu tahu přes den?'
-    },
-     {
-        id: 'sit_discord_ambush',
-        q: 'Vletíš ve třech stovkách čelně do zdi, auto je na kaši, ale tobě se nechce zdržovat a napíšeš jen /me oklepává se a hned jedeš dál. \n\nOtázka: Co uděláš místo toho, aby to odpovídalo pravidlům?'
+        id: 'sit_atm_gunfear',
+        q: 'Stojíš u bankomatu ve městě a týpek na tebe namíří zbraň. Ty máš u sebe pistoli, ale on tě na vteřinu přehlédne. Kdy už ji podle pravidel smíš vytáhnout a kdy je to ještě blbost?'
     },
     {
-        id: 'sit_injuries',
-        q: 'Vykradete s partou obchod, všechno dopadne, ale místo abyste zmizeli, zůstanete tam ještě postávat a čekat na další akci.\n\nOtázka: Co je na tom špatně?'
+        id: 'sit_robbery_fear',
+        q: 'Vykradete s partou obchod, všechno dopadne, ale místo abyste zmizeli, zůstanete tam ještě postávat a čekat na další akci. Co je na tom špatně?'
+    },
+    {
+        id: 'sit_passive_day',
+        q: 'Je bílý den na rušný ulici, nikde okolo nevidíš žádnýho hráče ani NPC, ale ty chceš někoho sbalit a unést nebo tam začít střílet. Proč to nejde?'
+    },
+    {
+        id: 'sit_passive_night',
+        q: 'Jsi v noci v tmavý uličce nebo mimo město. Jak se tam liší Passive RP oproti hlavnímu tahu přes den?'
     }
 ];
 
@@ -102,6 +98,7 @@ let activeUserWlId = null;
 let activeUserNaborId = null;
 let activeAdminChatPath = null;
 let activeAdminChatId = null;
+let currentAdminTab = null;
 let isWlOpen = true;
 let isNaborOpen = true;
 let dynamicAdminsMap = {};
@@ -112,6 +109,11 @@ if (typeof firebase !== 'undefined') {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.database();
     } catch (e) { console.error("Firebase init error:", e); }
+}
+
+function toList(val) {
+    if (!val) return [];
+    return Array.isArray(val) ? val : Object.values(val);
 }
 
 function shuffleArray(arr) {
@@ -202,6 +204,7 @@ function selectNaborRole(roleName) {
 // === SCROLL REVEAL, PROGRESS BAR & PARALLAX ===
 function registerRevealElements(root = document) {
     if (!revealObserver) return;
+    if (document.getElementById('admin-dashboard-view')) return;
     const selectors = [
         '.bento-card:not(.hidden):not([data-no-reveal="true"])',
         '.reveal-block',
@@ -245,6 +248,8 @@ function initScrollExperience() {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+
+    if (document.getElementById('admin-dashboard-view')) return;
 
     revealObserver = new IntersectionObserver((entries) => {
         let batchIndex = 0;
@@ -328,6 +333,10 @@ function showNotification(msg, type = 'info') {
 
 function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function escapeJsStr(str) {
+    return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\r?\n/g, ' ');
 }
 
 function getDiscordAvatar(user) {
@@ -791,6 +800,7 @@ function adminLogout() {
 
 function listenCurrentUserWlBadge() {
     if (!db || !currentDiscordUser) return;
+    db.ref('nyx_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).off();
     db.ref('nyx_whitelist').orderByChild('discordId').equalTo(currentDiscordUser.id).on('value', snap => {
         let activeApp = null;
         snap.forEach(c => {
@@ -823,15 +833,21 @@ function applyAdminPermissionsUI() {
     ];
 
     let firstAllowedTab = null;
+    const allowedTabs = [];
     map.forEach(item => {
         const allowed = hasPerm(item.perm);
         const btn = document.getElementById('btn-tab-' + item.tab);
         if (btn) btn.classList.toggle('hidden', !allowed);
-        if (allowed && !firstAllowedTab) firstAllowedTab = item.tab;
+        if (allowed) {
+            allowedTabs.push(item.tab);
+            if (!firstAllowedTab) firstAllowedTab = item.tab;
+        }
     });
 
+    const auditAllowed = hasPerm('wl') || hasPerm('nabor');
     const auditBtn = document.getElementById('btn-tab-audit');
-    if (auditBtn) auditBtn.classList.toggle('hidden', !hasPerm('wl') && !hasPerm('nabor'));
+    if (auditBtn) auditBtn.classList.toggle('hidden', !auditAllowed);
+    if (auditAllowed) allowedTabs.push('audit');
 
     const ownerCatBox = document.getElementById('owner-categories-box');
     if (ownerCatBox && currentDiscordUser) {
@@ -848,7 +864,11 @@ function applyAdminPermissionsUI() {
         else roleEl.innerText = dynamicAdminsMap[currentDiscordUser.id]?.name || 'Staff';
     }
 
-    if (firstAllowedTab) switchAdminTab(firstAllowedTab);
+    if (currentAdminTab && allowedTabs.includes(currentAdminTab)) {
+        switchAdminTab(currentAdminTab);
+    } else if (firstAllowedTab) {
+        switchAdminTab(firstAllowedTab);
+    }
 }
 
 function renderAuthViews() {
@@ -864,7 +884,6 @@ function renderAuthViews() {
             document.getElementById('logged-admin-avatar').src = getDiscordAvatar(currentDiscordUser);
             dashView.classList.remove('hidden');
             applyAdminPermissionsUI();
-            registerRevealElements(dashView);
             loadAdminData();
         }
         return;
@@ -1036,7 +1055,8 @@ async function initDiscordAuth() {
         hasDiscordWlRole = false;
     }
 
-    const changed = !prevUserId || prevUserId !== currentDiscordUser?.id || prevWl !== hasDiscordWlRole || prevStaff !== isUserStaff(currentDiscordUser?.id);
+    const isAdminPage = !!document.getElementById('admin-dashboard-view');
+    const changed = isAdminPage || !prevUserId || prevUserId !== currentDiscordUser?.id || prevWl !== hasDiscordWlRole || prevStaff !== isUserStaff(currentDiscordUser?.id);
     if (changed) {
         listenCurrentUserWlBadge();
         renderAuthViews();
@@ -1233,12 +1253,10 @@ function loadUserPortal() {
 
 // === STAFF PANEL (admin.html) ===
 function switchAdminTab(tab) {
+    currentAdminTab = tab;
     ['whitelist', 'nabor', 'audit', 'tym', 'news', 'nastaveni'].forEach(t => {
         const panel = document.getElementById('tab-' + t);
-        if (panel) {
-            panel.classList.toggle('hidden', t !== tab);
-            if (t === tab) registerRevealElements(panel);
-        }
+        if (panel) panel.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('btn-tab-' + t);
         if (btn && !btn.classList.contains('hidden')) {
             btn.className = t === tab
@@ -1477,7 +1495,7 @@ function loadAdminData() {
                             <span>Hráč: <strong class="text-white">${escapeHtml(r.discordUsername)}</strong></span>
                             ${renderCopyIdButton(r.discordId)}
                             <span>• Vyřídil: <strong class="text-white">${escapeHtml(r.resolvedBy || 'Staff')}</strong></span>
-                            <span class="font-mono-tech text-zinc-500">(${new Date(r.resolvedAt || r.timestamp).toLocaleString('cs-CZ')})</span>
+                            <span class="font-mono-tech text-zinc-500">(${new Date(r.resolvedAt || r.timestamp || Date.now()).toLocaleString('cs-CZ')})</span>
                         </div>
                         ${r.rejectReason ? `<div class="text-[11px] text-red-300 mt-1">Důvod: ${escapeHtml(r.rejectReason)}</div>` : ''}
                     </div>
@@ -1487,12 +1505,13 @@ function loadAdminData() {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     };
 
+    db.ref('nyx_whitelist').off();
     if (hasPerm('wl')) {
         db.ref('nyx_whitelist').on('value', snap => {
             const list = document.getElementById('admin-whitelist-list'), cnt = document.getElementById('count-whitelist');
             if (!list) return;
             const allItems = []; snap.forEach(c => allItems.push({ id: c.key, ...c.val() }));
-            const items = allItems.filter(r => r.status === 'pending' || r.status === 'interview');
+            const items = allItems.filter(r => !r.status || r.status === 'pending' || r.status === 'interview');
             auditWlItems = allItems
                 .filter(r => r.status === 'approved' || r.status === 'rejected')
                 .map(r => ({ ...r, _kind: 'Whitelist', _title: r.icName || r.discordUsername || 'Whitelist', _path: 'nyx_whitelist' }));
@@ -1504,15 +1523,16 @@ function loadAdminData() {
             items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
             list.innerHTML = items.map(r => {
                 const titleLabel = r.icName || r.discordUsername || 'Žadatel';
-                const safeName = titleLabel.replace(/'/g, "\\'");
-                const safeDiscordId = escapeHtml(r.discordId || '');
+                const safeName = escapeJsStr(titleLabel);
+                const safeDiscordId = escapeJsStr(r.discordId || '');
                 const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
                 const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
                 const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
 
+                const answersList = toList(r.answers);
                 let bodyHtml = '';
-                if (Array.isArray(r.answers) && r.answers.length) {
-                    const answersHtml = r.answers.map((ans, idx) => {
+                if (answersList.length) {
+                    const answersHtml = answersList.map((ans, idx) => {
                         let checkBadge = '';
                         if (ans.type === 'choice') {
                             checkBadge = ans.isCorrect
@@ -1583,15 +1603,16 @@ function loadAdminData() {
         });
     }
 
+    db.ref('nyx_nabor').off();
     if (hasPerm('nabor')) {
         db.ref('nyx_nabor').on('value', snap => {
             const list = document.getElementById('admin-nabor-list'), cnt = document.getElementById('count-nabor');
             if (!list) return;
             const allItems = []; snap.forEach(c => allItems.push({ id: c.key, ...c.val() }));
-            const items = allItems.filter(r => r.status === 'pending' || r.status === 'interview');
+            const items = allItems.filter(r => !r.status || r.status === 'pending' || r.status === 'interview');
             auditNaborItems = allItems
                 .filter(r => r.status === 'approved' || r.status === 'rejected')
-                .map(r => ({ ...r, _kind: 'Nábor', _title: r.role, _path: 'nyx_nabor' }));
+                .map(r => ({ ...r, _kind: 'Nábor', _title: r.role || 'Trial Staff', _path: 'nyx_nabor' }));
             renderAuditList();
 
             if (cnt) cnt.innerText = items.length;
@@ -1599,11 +1620,12 @@ function loadAdminData() {
 
             items.sort((a, b) => (b.nudged ? 1 : 0) - (a.nudged ? 1 : 0) || (b.timestamp || 0) - (a.timestamp || 0));
             list.innerHTML = items.map(r => {
-                const safeRole = (r.role || '').replace(/'/g, "\\'");
-                const safeDiscordId = escapeHtml(r.discordId || '');
+                const safeRole = escapeJsStr(r.role || 'Trial Staff');
+                const safeDiscordId = escapeJsStr(r.discordId || '');
                 const nudgeBadge = r.nudged ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-tech font-bold uppercase bg-white text-black animate-pulse">URGENTNÍ (24h+)</span>' : '';
                 const avaHtml = r.discordAvatar ? `<img src="${escapeHtml(r.discordAvatar)}" class="w-11 h-11 rounded-xl border border-white/15 object-cover shrink-0">` : '';
                 const intInfo = r.interviewDetails ? `<div class="bg-white/5 border border-white/15 px-4 py-2.5 rounded-xl text-xs text-zinc-200"><strong>Pohovor:</strong> ${escapeHtml(r.interviewDetails.date)} v ${escapeHtml(r.interviewDetails.time)} • ${escapeHtml(r.interviewDetails.location)}</div>` : '';
+                const knowledgeList = toList(r.knowledgeAnswers);
 
                 return `
                     <div class="bento-card p-7 space-y-5">
@@ -1612,7 +1634,7 @@ function loadAdminData() {
                                 ${avaHtml}
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(r.role)}</h4>
+                                        <h4 class="text-2xl font-bold uppercase text-white">${escapeHtml(r.role || 'Trial Staff (A-Team)')}</h4>
                                         ${getStatusBadge(r.status)} ${nudgeBadge}
                                     </div>
                                     <div class="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
@@ -1643,9 +1665,9 @@ function loadAdminData() {
                             <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Proč chce do Admin Teamu</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.whyAt || r.motivation || '-')}</p></div>
                             <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Proč vybrat právě jeho</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.whyYou || '-')}</p></div>
                         </div>
-                        ${Array.isArray(r.knowledgeAnswers) && r.knowledgeAnswers.length ? `
+                        ${knowledgeList.length ? `
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-2 border-t border-white/[0.06]">
-                            ${r.knowledgeAnswers.map((k, idx) => `
+                            ${knowledgeList.map((k, idx) => `
                                 <div class="bg-black border border-white/10 p-4 rounded-xl space-y-1">
                                     <span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">${idx + 1}. ${escapeHtml(k.q)}</span>
                                     <p class="text-zinc-200 leading-relaxed whitespace-pre-line">${escapeHtml(k.a)}</p>
@@ -1658,6 +1680,7 @@ function loadAdminData() {
         });
     }
 
+    db.ref('nyx_admins').off();
     if (hasPerm('settings')) {
         db.ref('nyx_admins').on('value', snap => {
             const list = document.getElementById('admin-staff-list');
