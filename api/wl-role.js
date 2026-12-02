@@ -1,11 +1,13 @@
 const WL_ANNOUNCE_CHANNEL_ID = '1577473315302416556';
+const STAFF_NOTIFY_CHANNEL_ID = '1577477467289944156';
+const STAFF_PING_ROLE_ID = '1577478141272653865';
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Použij POST' });
     }
 
-    const { userId, action = 'approved', type = 'wl', details = null } = req.body || {};
+    const { userId, action = 'approved', type = 'wl', details = null, reason = '' } = req.body || {};
     if (!userId || !/^\d{17,20}$/.test(userId)) {
         return res.status(400).json({ error: 'Neplatné Discord ID hráče' });
     }
@@ -16,6 +18,38 @@ export default async function handler(req, res) {
 
     if (!token) {
         return res.status(500).json({ error: 'Ve Vercelu chybí DISCORD_BOT_TOKEN' });
+    }
+
+    // 0. NOTIFIKACE DO STAFF KANÁLU PŘI NOVÉ ŽÁDOSTI (WL / NÁBOR)
+    if (action === 'new_app') {
+        const isWl = type === 'wl';
+        const staffEmbed = {
+            title: isWl ? '📩 Nová Whitelist žádost' : '📩 Nová přihláška do týmu',
+            description: isWl
+                ? `Hráč <@${userId}> (**${details?.username || 'Neznámý'}**) právě odeslal novou žádost o Whitelist.\n\n**Věk:** ${details?.age || '-'}\n**Hodiny na FiveM:** ${details?.hours || '-'}\n\n🔗 [Otevřít Staff Panel](https://nyxroleplay.vercel.app/admin.html)`
+                : `Uchazeč <@${userId}> (**${details?.username || 'Neznámý'}**) právě odeslal přihlášku do týmu.\n\n**Pozice:** ${details?.role || '-'}\n**Věk:** ${details?.age || '-'}\n\n🔗 [Otevřít Staff Panel](https://nyxroleplay.vercel.app/admin.html)`,
+            color: 0xffffff,
+            footer: { text: 'NYX RP • Nová žádost' }
+        };
+
+        let staffSent = false;
+        try {
+            const staffRes = await fetch(
+                `https://discord.com/api/v10/channels/${STAFF_NOTIFY_CHANNEL_ID}/messages`,
+                {
+                    method: 'POST',
+                    headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content: `<@&${STAFF_PING_ROLE_ID}>`,
+                        embeds: [staffEmbed],
+                        allowed_mentions: { roles: [STAFF_PING_ROLE_ID], users: [userId] }
+                    })
+                }
+            );
+            staffSent = staffRes.ok;
+        } catch (e) {}
+
+        return res.status(200).json({ success: staffSent, staffSent });
     }
 
     let roleAdded = false;
@@ -79,8 +113,9 @@ export default async function handler(req, res) {
         } catch (e) {}
     }
 
-    // 3. Odeslání DM zprávy hráči (pohovory + nábor + záložní DM pro WL)
+    // 3. Odeslání DM zprávy hráči (včetně důvodu zamítnutí)
     let dmSent = false;
+    const cleanReason = String(reason || '').trim();
     try {
         const dmChannelRes = await fetch('https://discord.com/api/v10/users/@me/channels', {
             method: 'POST',
@@ -103,11 +138,12 @@ export default async function handler(req, res) {
                     footer: { text: 'NYX RP • Automatická notifikace' }
                 };
             } else if (action === 'rejected') {
+                const reasonText = cleanReason ? `\n\n**Důvod zamítnutí:**\n${cleanReason}` : '';
                 embed = {
                     title: isWl ? '❌ Whitelist ZAMÍTNUT' : '❌ Přihláška do týmu ZAMÍTNUTA',
-                    description: isWl
+                    description: (isWl
                         ? 'Tvá žádost o Whitelist na **NYX RP** byla bohužel zamítnuta. Zkontroluj si pravidla a můžeš to zkusit znovu za **24 hodin**.'
-                        : 'Tvá přihláška do týmu **NYX RP** byla bohužel zamítnuta. Děkujeme za zájem.',
+                        : 'Tvá přihláška do týmu **NYX RP** byla bohužel zamítnuta. Děkujeme za zájem.') + reasonText,
                     color: 0xef4444,
                     footer: { text: 'NYX RP • Automatická notifikace' }
                 };
