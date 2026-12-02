@@ -601,13 +601,13 @@ function listenTeamMembers() {
     if (!db) return;
     db.ref('nyx_team_categories').on('value', snap => {
         customTeamCategories = [];
-        snap.forEach(c => customTeamCategories.push({ id: c.key, ...c.val() }));
+        snap.forEach(c => { customTeamCategories.push({ id: c.key, ...c.val() }); });
         customTeamCategories.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
         renderTeamViews();
     });
     db.ref('nyx_team').on('value', snap => {
         cachedTeamMembers = [];
-        snap.forEach(c => cachedTeamMembers.push({ id: c.key, ...c.val() }));
+        snap.forEach(c => { cachedTeamMembers.push({ id: c.key, ...c.val() }); });
         cachedTeamMembers.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
         renderTeamViews();
     });
@@ -1510,7 +1510,8 @@ function loadAdminData() {
         db.ref('nyx_whitelist').on('value', snap => {
             const list = document.getElementById('admin-whitelist-list'), cnt = document.getElementById('count-whitelist');
             if (!list) return;
-            const allItems = []; snap.forEach(c => allItems.push({ id: c.key, ...c.val() }));
+            const allItems = [];
+            snap.forEach(c => { allItems.push({ id: c.key, ...c.val() }); });
             const items = allItems.filter(r => !r.status || r.status === 'pending' || r.status === 'interview');
             auditWlItems = allItems
                 .filter(r => r.status === 'approved' || r.status === 'rejected')
@@ -1608,7 +1609,8 @@ function loadAdminData() {
         db.ref('nyx_nabor').on('value', snap => {
             const list = document.getElementById('admin-nabor-list'), cnt = document.getElementById('count-nabor');
             if (!list) return;
-            const allItems = []; snap.forEach(c => allItems.push({ id: c.key, ...c.val() }));
+            const allItems = [];
+            snap.forEach(c => { allItems.push({ id: c.key, ...c.val() }); });
             const items = allItems.filter(r => !r.status || r.status === 'pending' || r.status === 'interview');
             auditNaborItems = allItems
                 .filter(r => r.status === 'approved' || r.status === 'rejected')
@@ -1864,7 +1866,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (db) {
         db.ref('nyx_news').on('value', snap => {
             const pub = document.getElementById('public-news-list'), adm = document.getElementById('admin-news-list'), cnt = document.getElementById('count-news');
-            const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+            const items = [];
+            snap.forEach(c => { items.push({ id: c.key, ...c.val() }); });
             items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             if (cnt) cnt.innerText = items.length;
 
