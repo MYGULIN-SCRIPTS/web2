@@ -1614,9 +1614,17 @@ function loadAdminData() {
                             </div>
                         </div>
                         ${intInfo}
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti & ukázky práce</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.experience)}</p></div>
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Motivace & aktivita</span><p class="text-zinc-300 leading-relaxed">${escapeHtml(r.motivation)}</p></div>
+                       <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Hodiny na RP</span><span class="text-white font-semibold">${escapeHtml(r.hours || '-')}</span></div>
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Discord nick</span><span class="text-white font-semibold">${escapeHtml(r.discordTag || r.discordUsername || '-')}</span></div>
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Zkušenosti jinde</span><span class="text-white font-semibold">${escapeHtml(r.prevExp || '-')}</span></div>
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Denní aktivita</span><span class="text-white font-semibold">${escapeHtml(r.activity || '-')}</span></div>
+                        </div>
+                        <div class="bg-black border border-white/10 p-3.5 rounded-xl text-xs"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Steam účet</span><span class="text-zinc-200 break-all">${escapeHtml(r.steam || '-')}</span></div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Proč zrovna Vy?</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.whyYou || r.experience || '-')}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Něco o sobě</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.about || '-')}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Proč Trial Staff?</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.whyAt || r.motivation || '-')}</p></div>
                         </div>
                     </div>`;
             }).join('');
@@ -1737,21 +1745,37 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat Whitelist žádost'; }
     });
 
-    document.getElementById('form-nabor')?.addEventListener('submit', async (e) => {
+document.getElementById('form-nabor')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!isNaborOpen) return showNotification("Nábor je momentálně uzavřen!", "error");
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
+
+        const prevExpChecked = document.querySelector('input[name="nabor-prev-exp"]:checked');
+        if (!prevExpChecked) return showNotification("Vyber prosím ANO nebo NE u zkušeností.", "error");
+
         const btn = document.getElementById('nabor-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
-        const roleVal = document.getElementById('nabor-role').value;
-        const ageVal = document.getElementById('nabor-age').value.trim();
+        const roleVal = 'Trial Staff (A-Team)';
+        const hoursVal = document.getElementById('nabor-hours').value.trim();
+        const steamVal = document.getElementById('nabor-steam').value.trim();
+        const discordTagVal = document.getElementById('nabor-discord-tag').value.trim();
+        const prevExpVal = prevExpChecked.value;
+        const whyYouVal = document.getElementById('nabor-why-you').value.trim();
+        const aboutVal = document.getElementById('nabor-about').value.trim();
+        const whyAtVal = document.getElementById('nabor-why-at').value.trim();
+        const activityVal = document.getElementById('nabor-activity').value.trim();
         const usernameVal = currentDiscordUser.global_name || currentDiscordUser.username;
 
         try {
             await db.ref('nyx_nabor').push({
                 role: roleVal,
-                age: ageVal,
-                experience: document.getElementById('nabor-experience').value.trim(),
-                motivation: document.getElementById('nabor-motivation').value.trim(),
+                hours: hoursVal,
+                steam: steamVal,
+                discordTag: discordTagVal,
+                prevExp: prevExpVal,
+                whyYou: whyYouVal,
+                about: aboutVal,
+                whyAt: whyAtVal,
+                activity: activityVal,
                 discordId: currentDiscordUser.id,
                 discordUsername: usernameVal,
                 discordAvatar: getDiscordAvatar(currentDiscordUser),
@@ -1765,13 +1789,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     userId: currentDiscordUser.id,
                     action: 'new_app',
                     type: 'nabor',
-                    details: { username: usernameVal, role: roleVal, age: ageVal }
+                    details: { username: usernameVal, role: roleVal, age: activityVal }
                 })
             }).catch(() => {});
 
             showNotification("Přihláška odeslána! Přesměrovávám do účtu...", "success");
             setTimeout(() => { window.location.href = 'ucet.html'; }, 1200);
-        } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat přihlášku vedení'; }
+        } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat přihlášku do A-Teamu'; }
     });
 
     if (db) {
