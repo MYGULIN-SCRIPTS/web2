@@ -34,7 +34,7 @@
         <span id="nabor-page-status-badge" class="inline-block text-[10px] font-mono-tech uppercase tracking-[0.25em] text-zinc-500 mb-3">NÁBOR • A-TEAM (TRIAL STAFF)</span>
         <h1 class="text-5xl sm:text-6xl font-bold tracking-tight mb-3">Nábor do A-Teamu</h1>
         <p class="text-sm text-zinc-400 max-w-xl">
-            Chceš pomoct s chodem serveru, řešit tickety a dohlížet na kvalitu RP? Vyplň přihlášku na pozici <strong class="text-white">Trial Staff</strong>.
+            Chceš pomoct s chodem serveru, řešit tickety a dohlížet na kvalitu RP? Projdi 4 krátké kroky a odešli přihlášku.
         </p>
     </section>
 
@@ -71,9 +71,9 @@
             <a href="ucet.html" class="btn-primary">Otevřít Můj Účet →</a>
         </div>
 
-        <!-- FORMULÁŘ: ČISTĚ A-TEAM (TRIAL STAFF) -->
+        <!-- 4-STRÁNKOVÝ FORMULÁŘ -->
         <div id="discord-form-content" class="hidden bento-card p-7 sm:p-10 space-y-6">
-            <div class="flex items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
                 <div class="flex items-center gap-3.5">
                     <img id="form-user-avatar" src="" alt="Profil" class="w-12 h-12 rounded-xl border border-white/15 object-cover">
                     <div>
@@ -85,70 +85,196 @@
                 <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/15 text-[10px] font-mono-tech uppercase font-bold text-white">Trial Staff</span>
             </div>
 
-            <form id="form-nabor" class="space-y-5">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-300 mb-2">Hodiny na RP *</label>
-                        <input type="text" id="nabor-hours" required placeholder="Např. 450 hodin" class="obs-input">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-300 mb-2">Discord (např.: mygul1n_) *</label>
-                        <input type="text" id="nabor-discord-tag" required placeholder="Např. mygul1n_" class="obs-input">
-                    </div>
+            <!-- PROGRESS BAR -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-mono-tech uppercase tracking-wider">
+                    <span id="nabor-step-title" class="text-white font-bold">1. Souhlas & Podmínky</span>
+                    <span id="nabor-step-counter" class="text-zinc-400">Strana 1 z 4</span>
                 </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-zinc-300 mb-2">Váš Steam účet *</label>
-                    <input type="text" id="nabor-steam" required placeholder="Odkaz na Steam profil nebo Steam jméno" class="obs-input">
+                <div class="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                    <div id="nabor-progress-bar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 25%;"></div>
                 </div>
+            </div>
 
-               <div class="bg-black/60 border border-white/10 rounded-xl p-5 space-y-3">
-                    <label class="block text-xs font-bold text-white">Máte nějaké předešlé zkušenosti z jiných serverů? *</label>
-                    <div class="grid grid-cols-2 gap-3">
-                        <label class="relative cursor-pointer group">
-                            <input type="radio" name="nabor-prev-exp" value="ANO" required class="peer sr-only">
-                            <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-zinc-400 font-bold text-xs uppercase tracking-wider transition-all duration-200 group-hover:bg-white/[0.07] group-hover:border-white/25 peer-checked:bg-white peer-checked:text-black peer-checked:border-white peer-checked:shadow-[0_0_25px_-5px_rgba(255,255,255,0.45)]">
-                                <span class="w-4 h-4 rounded-full border-2 border-current flex items-center justify-center">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                                </span>
-                                ANO
+            <form id="form-nabor" class="space-y-6">
+
+                <!-- STRANA 1 z 4: SOUHLAS -->
+                <div id="nabor-step-1" class="nabor-step space-y-5">
+                    <div class="bg-black/60 border border-white/10 rounded-2xl p-6 space-y-4">
+                        <div class="space-y-2">
+                            <h3 class="text-sm font-bold text-white">
+                                Tímto zaškrtnutím souhlasíte se zpracováním Vašich osobních údajů a s jejich následným využitím. <span class="text-red-400">*</span>
+                            </h3>
+                            <p class="text-xs text-zinc-400">
+                                Potřebujeme vidět tvůj Discord účet, abychom se zbavili trollů.
+                            </p>
+                        </div>
+
+                        <label class="inline-flex items-center gap-3 cursor-pointer group pt-1">
+                            <input type="checkbox" id="nabor-consent" required class="peer sr-only">
+                            <div class="w-5 h-5 rounded-md bg-white/[0.05] border border-white/25 flex items-center justify-center transition-all peer-checked:bg-white peer-checked:border-white peer-checked:text-black text-transparent">
+                                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
                             </div>
-                        </label>
-                        <label class="relative cursor-pointer group">
-                            <input type="radio" name="nabor-prev-exp" value="NE" required class="peer sr-only">
-                            <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-zinc-400 font-bold text-xs uppercase tracking-wider transition-all duration-200 group-hover:bg-white/[0.07] group-hover:border-white/25 peer-checked:bg-white peer-checked:text-black peer-checked:border-white peer-checked:shadow-[0_0_25px_-5px_rgba(255,255,255,0.45)]">
-                                <span class="w-4 h-4 rounded-full border-2 border-current flex items-center justify-center">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                                </span>
-                                NE
-                            </div>
+                            <span class="text-xs font-bold text-zinc-300 group-hover:text-white transition">Souhlasím.</span>
                         </label>
                     </div>
                 </div>
-                
-                <div>
-                    <label class="block text-xs font-bold text-zinc-300 mb-2">Proč zrovna Vy? (Doporučuji rozepsat se) *</label>
-                    <textarea id="nabor-why-you" rows="4" required placeholder="Rozepiš, čím můžeš týmu pomoct..." class="obs-input"></textarea>
+
+                <!-- STRANA 2 z 4: INFO O TOBĚ -->
+                <div id="nabor-step-2" class="nabor-step hidden space-y-5">
+                    <div class="pb-2 border-b border-white/[0.06]">
+                        <h3 class="text-lg font-bold text-white uppercase">Info o tobě</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-300 mb-2">Kolik ti je let? (OOC) *</label>
+                            <input type="number" id="nabor-age" required min="13" max="99" placeholder="Např. 17" class="obs-input font-mono-tech">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-300 mb-2">Jaká je tvoje přezdívka na Discordu? *</label>
+                            <input type="text" id="nabor-discord-tag" required placeholder="Např. mygul1n_" class="obs-input">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-300 mb-2">Jak dlouho hraješ FiveM a kolik hodin? *</label>
+                            <input type="text" id="nabor-hours" required placeholder="Např. 2 roky, cca 800 hodin" class="obs-input">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-300 mb-2">Kolik času denně můžeš věnovat serveru? *</label>
+                            <input type="text" id="nabor-activity" required placeholder="Např. 3–5 hodin denně" class="obs-input">
+                        </div>
+                    </div>
+
+                    <div class="bg-black/60 border border-white/10 rounded-xl p-5 space-y-3">
+                        <label class="block text-xs font-bold text-white">Byl jsi někdy členem Admin Teamu? *</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="relative cursor-pointer group">
+                                <input type="radio" name="nabor-prev-exp" value="Ano" required class="peer sr-only">
+                                <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-zinc-400 font-bold text-xs uppercase tracking-wider transition-all duration-200 group-hover:bg-white/[0.07] group-hover:border-white/25 peer-checked:bg-white peer-checked:text-black peer-checked:border-white peer-checked:shadow-[0_0_25px_-5px_rgba(255,255,255,0.45)]">
+                                    <span class="w-4 h-4 rounded-full border-2 border-current flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-current"></span></span>
+                                    Ano
+                                </div>
+                            </label>
+                            <label class="relative cursor-pointer group">
+                                <input type="radio" name="nabor-prev-exp" value="Ne" required class="peer sr-only">
+                                <div class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-zinc-400 font-bold text-xs uppercase tracking-wider transition-all duration-200 group-hover:bg-white/[0.07] group-hover:border-white/25 peer-checked:bg-white peer-checked:text-black peer-checked:border-white peer-checked:shadow-[0_0_25px_-5px_rgba(255,255,255,0.45)]">
+                                    <span class="w-4 h-4 rounded-full border-2 border-current flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-current"></span></span>
+                                    Ne
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Jaké máš zkušenosti s administrací? *</label>
+                        <textarea id="nabor-admin-exp" rows="3" required placeholder="Popiš případné zkušenosti z jiných serverů..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Jaké jsou tvoje silné a slabé stránky? *</label>
+                        <textarea id="nabor-strengths" rows="3" required placeholder="Napiš upřímně své silné i slabé stránky..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Proč se chceš stát členem Admin Teamu? *</label>
+                        <textarea id="nabor-why-at" rows="3" required placeholder="Tvá motivace..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Proč bychom měli vybrat právě tebe? *</label>
+                        <textarea id="nabor-why-you" rows="3" required placeholder="Čím můžeš být pro tým přínosem?" class="obs-input"></textarea>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-zinc-300 mb-2">Napište něco o sobě (Doporučuji rozepsat se) *</label>
-                    <textarea id="nabor-about" rows="4" required placeholder="Věk, povaha, co děláš ve volném čase..." class="obs-input"></textarea>
+                <!-- STRANA 3 z 4: ZKOUŠENÍ TVÝCH ZNALOSTÍ -->
+                <div id="nabor-step-3" class="nabor-step hidden space-y-5">
+                    <div class="pb-2 border-b border-white/[0.06]">
+                        <h3 class="text-lg font-bold text-white uppercase">Zkoušení tvých znalostí</h3>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Co pro tebe znamená být dobrým administrátorem? *</label>
+                        <textarea id="nabor-q-good-admin" rows="3" required placeholder="Tvá odpověď..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Jak vyřešíš hráčův ban, když není od tebe? *</label>
+                        <textarea id="nabor-q-other-ban" rows="3" required placeholder="Tvá odpověď..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Jak bys postupoval při nahlášení hráče za RDM? *</label>
+                        <textarea id="nabor-q-rdm-report" rows="3" required placeholder="Tvá odpověď..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Co znamená VDM a RDM? *</label>
+                        <textarea id="nabor-q-vdm-rdm" rows="3" required placeholder="Tvá odpověď..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Co bys udělal, kdyby tvůj kamarád porušoval pravidla? *</label>
+                        <textarea id="nabor-q-friend" rows="3" required placeholder="Tvá odpověď..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Jak bys řešil konflikt mezi dvěma hráči? *</label>
+                        <textarea id="nabor-q-conflict" rows="3" required placeholder="Tvá odpověď..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Jaký je rozdíl mezi /me a /do? *</label>
+                        <textarea id="nabor-q-me-do" rows="3" required placeholder="Tvá odpověď..." class="obs-input"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Co znamená Passive RP? *</label>
+                        <textarea id="nabor-q-passive" rows="3" required placeholder="Tvá odpověď..." class="obs-input"></textarea>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-zinc-300 mb-2">Proč zrovna chcete jít do AT na pozici Trial Staff? *</label>
-                    <textarea id="nabor-why-at" rows="4" required placeholder="Tvá motivace pro pozici Trial Staff..." class="obs-input"></textarea>
+                <!-- STRANA 4 z 4: POSLEDNÍ ČÁST NÁBORU -->
+                <div id="nabor-step-4" class="nabor-step hidden space-y-5">
+                    <div class="pb-2 border-b border-white/[0.06]">
+                        <h3 class="text-lg font-bold text-white uppercase">Poslední část náboru</h3>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-2">Závěrečná otázka: Máš něco, co bys nám chtěl sdělit?</label>
+                        <textarea id="nabor-final-note" rows="4" placeholder="Volitelné..." class="obs-input"></textarea>
+                    </div>
+
+                    <div class="bg-black/60 border border-white/10 rounded-2xl p-6 space-y-4">
+                        <h4 class="text-sm font-bold text-white">
+                            Tímto zaškrtáváš, že otázky jsi plnil poctivě a upřímně. <span class="text-red-400">*</span>
+                        </h4>
+                        <label class="inline-flex items-center gap-3 cursor-pointer group">
+                            <input type="checkbox" id="nabor-honest" required class="peer sr-only">
+                            <div class="w-5 h-5 rounded-md bg-white/[0.05] border border-white/25 flex items-center justify-center transition-all peer-checked:bg-white peer-checked:border-white peer-checked:text-black text-transparent">
+                                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                            </div>
+                            <span class="text-xs font-bold text-zinc-300 group-hover:text-white transition">Ano.</span>
+                        </label>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-zinc-300 mb-2">Vaše průměrná denní aktivita? *</label>
-                    <input type="text" id="nabor-activity" required placeholder="Např. 3–5 hodin denně" class="obs-input">
+                <!-- NAVIGACE MEZI STRÁNKY -->
+                <div class="flex items-center justify-between gap-3 pt-4 border-t border-white/[0.08]">
+                    <button type="button" id="nabor-btn-prev" onclick="changeNaborStep(-1)" class="hidden btn-outline !py-3 !px-6 text-xs">
+                        ← Zpět
+                    </button>
+                    <div class="ml-auto flex items-center gap-3">
+                        <button type="button" id="nabor-btn-next" onclick="changeNaborStep(1)" class="btn-primary !py-3 !px-7 text-xs">
+                            Další →
+                        </button>
+                        <button type="submit" id="nabor-submit-btn" class="hidden btn-primary !py-3 !px-7 text-xs">
+                            Odeslat přihlášku
+                        </button>
+                    </div>
                 </div>
-
-                <button type="submit" id="nabor-submit-btn" class="btn-primary w-full !py-3.5 text-xs">
-                    Odeslat přihlášku do A-Teamu
-                </button>
             </form>
         </div>
     </main>
@@ -161,6 +287,59 @@
     </footer>
 
     <script src="script.js"></script>
-    <script>if (typeof lucide !== 'undefined') lucide.createIcons();</script>
+    <script>
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        let currentNaborStep = 1;
+        const naborStepTitles = {
+            1: '1. Souhlas & Podmínky',
+            2: '2. Info o tobě',
+            3: '3. Zkoušení tvých znalostí',
+            4: '4. Poslední část náboru'
+        };
+
+        function changeNaborStep(dir) {
+            if (dir === 1) {
+                const currentEl = document.getElementById(`nabor-step-${currentNaborStep}`);
+                if (currentEl) {
+                    const requiredFields = currentEl.querySelectorAll('[required]');
+                    for (const field of requiredFields) {
+                        if (field.type === 'radio') {
+                            const checked = currentEl.querySelector(`input[name="${field.name}"]:checked`);
+                            if (!checked) {
+                                if (typeof showNotification === 'function') showNotification('Vyplň prosím všechna povinná pole na této straně.', 'error');
+                                return;
+                            }
+                        } else if (field.type === 'checkbox') {
+                            if (!field.checked) {
+                                if (typeof showNotification === 'function') showNotification('Pro pokračování musíš zaškrtnout souhlas.', 'error');
+                                return;
+                            }
+                        } else if (!field.value.trim()) {
+                            field.focus();
+                            if (typeof showNotification === 'function') showNotification('Vyplň prosím všechna povinná pole na této straně.', 'error');
+                            return;
+                        }
+                    }
+                }
+            }
+
+            currentNaborStep = Math.max(1, Math.min(4, currentNaborStep + dir));
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`nabor-step-${i}`)?.classList.toggle('hidden', i !== currentNaborStep);
+            }
+
+            document.getElementById('nabor-step-title').innerText = naborStepTitles[currentNaborStep];
+            document.getElementById('nabor-step-counter').innerText = `Strana ${currentNaborStep} z 4`;
+            document.getElementById('nabor-progress-bar').style.width = `${currentNaborStep * 25}%`;
+
+            document.getElementById('nabor-btn-prev').classList.toggle('hidden', currentNaborStep === 1);
+            document.getElementById('nabor-btn-next').classList.toggle('hidden', currentNaborStep === 4);
+            document.getElementById('nabor-submit-btn').classList.toggle('hidden', currentNaborStep !== 4);
+
+            window.scrollTo({ top: 180, behavior: 'smooth' });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+    </script>
 </body>
 </html>
