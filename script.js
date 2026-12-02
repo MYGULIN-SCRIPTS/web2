@@ -1618,18 +1618,28 @@ function loadAdminData() {
                             </div>
                         </div>
                         ${intInfo}
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Hodiny na RP</span><span class="text-white font-semibold">${escapeHtml(r.hours || '-')}</span></div>
-                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Discord nick</span><span class="text-white font-semibold">${escapeHtml(r.discordTag || r.discordUsername || '-')}</span></div>
-                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Zkušenosti jinde</span><span class="text-white font-semibold">${escapeHtml(r.prevExp || '-')}</span></div>
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Věk (OOC)</span><span class="text-white font-semibold">${escapeHtml(r.age || '-')}</span></div>
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Discord</span><span class="text-white font-semibold">${escapeHtml(r.discordTag || r.discordUsername || '-')}</span></div>
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">FiveM / Hodiny</span><span class="text-white font-semibold">${escapeHtml(r.hours || '-')}</span></div>
+                            <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Byl v AT</span><span class="text-white font-semibold">${escapeHtml(r.prevExp || '-')}</span></div>
                             <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Denní aktivita</span><span class="text-white font-semibold">${escapeHtml(r.activity || '-')}</span></div>
                         </div>
-                        <div class="bg-black border border-white/10 p-3.5 rounded-xl text-xs"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Steam účet</span><span class="text-zinc-200 break-all">${escapeHtml(r.steam || '-')}</span></div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Proč zrovna Vy?</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.whyYou || r.experience || '-')}</p></div>
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Něco o sobě</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.about || '-')}</p></div>
-                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Proč Trial Staff?</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.whyAt || r.motivation || '-')}</p></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Zkušenosti s administrací</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.adminExp || r.experience || '-')}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Silné a slabé stránky</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.strengths || '-')}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Proč chce do Admin Teamu</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.whyAt || r.motivation || '-')}</p></div>
+                            <div class="bg-black border border-white/10 p-4 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Proč vybrat právě jeho</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.whyYou || '-')}</p></div>
                         </div>
+                        ${Array.isArray(r.knowledgeAnswers) && r.knowledgeAnswers.length ? `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-2 border-t border-white/[0.06]">
+                            ${r.knowledgeAnswers.map((k, idx) => `
+                                <div class="bg-black border border-white/10 p-4 rounded-xl space-y-1">
+                                    <span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">${idx + 1}. ${escapeHtml(k.q)}</span>
+                                    <p class="text-zinc-200 leading-relaxed whitespace-pre-line">${escapeHtml(k.a)}</p>
+                                </div>`).join('')}
+                        </div>` : ''}
+                        ${r.finalNote ? `<div class="bg-black border border-white/10 p-4 rounded-xl text-xs"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block mb-1">Závěrečná zpráva uchazeče</span><p class="text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(r.finalNote)}</p></div>` : ''}
                     </div>`;
             }).join('');
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -1754,32 +1764,46 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isNaborOpen) return showNotification("Nábor je momentálně uzavřen!", "error");
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
 
+        if (!document.getElementById('nabor-consent')?.checked || !document.getElementById('nabor-honest')?.checked) {
+            return showNotification("Zaškrtni prosím oba povinné souhlasy.", "error");
+        }
         const prevExpChecked = document.querySelector('input[name="nabor-prev-exp"]:checked');
-        if (!prevExpChecked) return showNotification("Vyber prosím ANO nebo NE u zkušeností.", "error");
+        if (!prevExpChecked) return showNotification("Vyber prosím Ano nebo Ne na straně 2.", "error");
 
         const btn = document.getElementById('nabor-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
         const roleVal = 'Trial Staff (A-Team)';
-        const hoursVal = document.getElementById('nabor-hours').value.trim();
-        const steamVal = document.getElementById('nabor-steam').value.trim();
+        const ageVal = document.getElementById('nabor-age').value.trim();
         const discordTagVal = document.getElementById('nabor-discord-tag').value.trim();
-        const prevExpVal = prevExpChecked.value;
-        const whyYouVal = document.getElementById('nabor-why-you').value.trim();
-        const aboutVal = document.getElementById('nabor-about').value.trim();
-        const whyAtVal = document.getElementById('nabor-why-at').value.trim();
+        const hoursVal = document.getElementById('nabor-hours').value.trim();
         const activityVal = document.getElementById('nabor-activity').value.trim();
+        const prevExpVal = prevExpChecked.value;
         const usernameVal = currentDiscordUser.global_name || currentDiscordUser.username;
+
+        const knowledgeAnswers = [
+            { q: 'Co pro tebe znamená být dobrým administrátorem?', a: document.getElementById('nabor-q-good-admin').value.trim() },
+            { q: 'Jak vyřešíš hráčův ban, když není od tebe?', a: document.getElementById('nabor-q-other-ban').value.trim() },
+            { q: 'Jak bys postupoval při nahlášení hráče za RDM?', a: document.getElementById('nabor-q-rdm-report').value.trim() },
+            { q: 'Co znamená VDM a RDM?', a: document.getElementById('nabor-q-vdm-rdm').value.trim() },
+            { q: 'Co bys udělal, kdyby tvůj kamarád porušoval pravidla?', a: document.getElementById('nabor-q-friend').value.trim() },
+            { q: 'Jak bys řešil konflikt mezi dvěma hráči?', a: document.getElementById('nabor-q-conflict').value.trim() },
+            { q: 'Jaký je rozdíl mezi /me a /do?', a: document.getElementById('nabor-q-me-do').value.trim() },
+            { q: 'Co znamená Passive RP?', a: document.getElementById('nabor-q-passive').value.trim() }
+        ];
 
         try {
             await db.ref('nyx_nabor').push({
                 role: roleVal,
-                hours: hoursVal,
-                steam: steamVal,
+                age: ageVal,
                 discordTag: discordTagVal,
-                prevExp: prevExpVal,
-                whyYou: whyYouVal,
-                about: aboutVal,
-                whyAt: whyAtVal,
+                hours: hoursVal,
                 activity: activityVal,
+                prevExp: prevExpVal,
+                adminExp: document.getElementById('nabor-admin-exp').value.trim(),
+                strengths: document.getElementById('nabor-strengths').value.trim(),
+                whyAt: document.getElementById('nabor-why-at').value.trim(),
+                whyYou: document.getElementById('nabor-why-you').value.trim(),
+                knowledgeAnswers,
+                finalNote: document.getElementById('nabor-final-note').value.trim(),
                 discordId: currentDiscordUser.id,
                 discordUsername: usernameVal,
                 discordAvatar: getDiscordAvatar(currentDiscordUser),
@@ -1793,13 +1817,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     userId: currentDiscordUser.id,
                     action: 'new_app',
                     type: 'nabor',
-                    details: { username: usernameVal, role: roleVal, age: activityVal }
+                    details: { username: usernameVal, role: roleVal, age: ageVal }
                 })
             }).catch(() => {});
 
             showNotification("Přihláška odeslána! Přesměrovávám do účtu...", "success");
             setTimeout(() => { window.location.href = 'ucet.html'; }, 1200);
-        } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat přihlášku do A-Teamu'; }
+        } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat přihlášku'; }
     });
 
     if (db) {
