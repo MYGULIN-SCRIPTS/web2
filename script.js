@@ -3,8 +3,8 @@ const DISCORD_REDIRECT_URI = "https://nyxroleplay.vercel.app/admin.html";
 const SUPER_ADMIN_IDS = ["947135911907450931"];
 const LANYARD_USER_ID = "947135911907450931";
 
-const WL_RULES_PICK = 11;
-const WL_SITUATIONS_PICK = 2;
+const WL_RULES_PICK = 8;
+const WL_SITUATIONS_PICK = 1;
 
 const WL_RULES_POOL = [
     { id: 'ooc', type: 'text', q: 'Co je to OOC?' },
@@ -128,13 +128,18 @@ function renderRandomWlQuestions() {
             currentWlQuestions.push(qObj);
             const labels = ['A', 'B', 'C', 'D'];
             return `
-                <div class="bg-black/60 border border-white/10 rounded-xl p-4 space-y-3">
+                <div class="bg-black/60 border border-white/10 rounded-xl p-5 space-y-3">
                     <label class="block text-xs font-bold text-white">${idx + 1}. ${escapeHtml(item.q)} *</label>
-                    <div class="space-y-2">
+                    <div class="space-y-2.5">
                         ${shuffledOpts.map((opt, oIdx) => `
-                            <label class="flex items-start gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 cursor-pointer transition">
-                                <input type="radio" name="wl_dyn_${item.id}" value="${oIdx}" required class="mt-0.5 accent-white shrink-0">
-                                <span class="text-xs text-zinc-300 leading-relaxed"><strong class="text-white font-mono-tech mr-1">${labels[oIdx]})</strong> ${escapeHtml(opt.text)}</span>
+                            <label class="block relative cursor-pointer group">
+                                <input type="radio" name="wl_dyn_${item.id}" value="${oIdx}" required class="peer sr-only">
+                                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-zinc-300 transition-all duration-200 group-hover:bg-white/[0.07] group-hover:border-white/25 peer-checked:bg-white/[0.12] peer-checked:border-white peer-checked:text-white peer-checked:shadow-[0_0_22px_-8px_rgba(255,255,255,0.45)]">
+                                    <span class="mt-0.5 w-5 h-5 rounded-md bg-white/[0.06] border border-white/15 flex items-center justify-center font-mono-tech text-[10px] font-bold text-zinc-400 shrink-0 transition-all group-hover:border-white/30">
+                                        ${labels[oIdx]}
+                                    </span>
+                                    <span class="text-xs leading-relaxed">${escapeHtml(opt.text)}</span>
+                                </div>
                             </label>
                         `).join('')}
                     </div>
@@ -715,7 +720,7 @@ function updateSettingsUI() {
     if (wlPageBadge) wlPageBadge.innerText = isWlOpen ? 'WHITELIST ŽÁDOST • OTEVŘENO' : 'WHITELIST ŽÁDOST • UZAVŘENO';
 
     const naborPageBadge = document.getElementById('nabor-page-status-badge');
-    if (naborPageBadge) naborPageBadge.innerText = isNaborOpen ? 'NÁBOR • OTEVŘENÉ POZICE' : 'NÁBOR • MOMENTÁLNĚ UZAVŘENO';
+    if (naborPageBadge) naborPageBadge.innerText = isNaborOpen ? 'NÁBOR • A-TEAM (TRIAL STAFF)' : 'NÁBOR • MOMENTÁLNĚ UZAVŘENO';
 
     const isWlPage = !!document.getElementById('form-whitelist');
     const isNaborPage = !!document.getElementById('form-nabor');
@@ -1601,7 +1606,6 @@ function loadAdminData() {
                                     <div class="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
                                         <span>Uchazeč: <strong class="text-white">${escapeHtml(r.discordUsername)}</strong></span>
                                         ${renderCopyIdButton(r.discordId)}
-                                        <span>• Věk: ${escapeHtml(r.age)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1614,7 +1618,7 @@ function loadAdminData() {
                             </div>
                         </div>
                         ${intInfo}
-                       <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
                             <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Hodiny na RP</span><span class="text-white font-semibold">${escapeHtml(r.hours || '-')}</span></div>
                             <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Discord nick</span><span class="text-white font-semibold">${escapeHtml(r.discordTag || r.discordUsername || '-')}</span></div>
                             <div class="bg-black border border-white/10 p-3.5 rounded-xl"><span class="text-[10px] font-mono-tech uppercase text-zinc-500 block">Zkušenosti jinde</span><span class="text-white font-semibold">${escapeHtml(r.prevExp || '-')}</span></div>
@@ -1685,28 +1689,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const answers = [];
         for (const item of currentWlQuestions) {
-           if (item.type === 'choice') {
-            const shuffledOpts = shuffleArray(item.options);
-            const qObj = { ...item, shuffledOpts, section: 'Pravidla' };
-            currentWlQuestions.push(qObj);
-            const labels = ['A', 'B', 'C', 'D'];
-            return `
-                <div class="bg-black/60 border border-white/10 rounded-xl p-5 space-y-3">
-                    <label class="block text-xs font-bold text-white">${idx + 1}. ${escapeHtml(item.q)} *</label>
-                    <div class="space-y-2.5">
-                        ${shuffledOpts.map((opt, oIdx) => `
-                            <label class="block relative cursor-pointer group">
-                                <input type="radio" name="wl_dyn_${item.id}" value="${oIdx}" required class="peer sr-only">
-                                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-zinc-300 transition-all duration-200 group-hover:bg-white/[0.07] group-hover:border-white/25 peer-checked:bg-white/[0.12] peer-checked:border-white peer-checked:text-white peer-checked:shadow-[0_0_22px_-8px_rgba(255,255,255,0.45)]">
-                                    <span class="mt-0.5 w-5 h-5 rounded-md bg-white/[0.06] border border-white/15 flex items-center justify-center font-mono-tech text-[10px] font-bold text-zinc-400 shrink-0 transition-all group-hover:border-white/30">
-                                        ${labels[oIdx]}
-                                    </span>
-                                    <span class="text-xs leading-relaxed">${escapeHtml(opt.text)}</span>
-                                </div>
-                            </label>
-                        `).join('')}
-                    </div>
-                </div>`;
+            if (item.type === 'choice') {
+                const checked = document.querySelector(`input[name="wl_dyn_${item.id}"]:checked`);
+                if (!checked) return showNotification("Vyplň prosím všechny otázky!", "error");
+                const chosenOpt = item.shuffledOpts[Number(checked.value)];
+                answers.push({
+                    section: item.section,
+                    type: 'choice',
+                    q: item.q,
+                    a: chosenOpt.text,
+                    isCorrect: !!chosenOpt.correct
+                });
+            } else {
+                const val = document.getElementById(`wl_dyn_${item.id}`)?.value.trim() || '';
+                if (!val) return showNotification("Vyplň prosím všechny otázky!", "error");
+                answers.push({
+                    section: item.section,
+                    type: 'text',
+                    q: item.q,
+                    a: val
+                });
+            }
         }
 
         const btn = document.getElementById('wl-submit-btn'); btn.disabled = true; btn.innerText = 'Odesílám...';
@@ -1746,7 +1749,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat Whitelist žádost'; }
     });
 
-document.getElementById('form-nabor')?.addEventListener('submit', async (e) => {
+    document.getElementById('form-nabor')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!isNaborOpen) return showNotification("Nábor je momentálně uzavřen!", "error");
         if (!currentDiscordUser) return showNotification("Musíš být přihlášen přes Discord!", "error");
