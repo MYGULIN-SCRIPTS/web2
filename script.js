@@ -4,7 +4,7 @@ const SUPER_ADMIN_IDS = ["947135911907450931"];
 const LANYARD_USER_ID = "947135911907450931";
 
 const WL_RULES_PICK = 12;
-const WL_SITUATIONS_PICK = 2;
+const WL_SITUATIONS_PICK = 4;
 
 const WL_RULES_POOL = [
     { id: 'ooc', type: 'text', q: 'Co je to OOC?' },
@@ -59,11 +59,23 @@ const WL_RULES_POOL = [
 const WL_SITUATIONS_POOL = [
     {
         id: 'sit_discord_ambush',
-        q: 'Jedeš se svou postavou večer po městě, když ti kamarád přes Discord napíše, že se poblíž nachází ozbrojená skupina, která přepadává projíždějící vozidla. Ty následně přijedeš na místo, kde tě skutečně zastaví několik ozbrojených osob a namíří na tebe zbraně.\n\nOtázka: Jak se v této situaci zachováš? Dopustil by ses nějakého porušení pravidel, pokud bys na základě informace od kamaráda přes Discord začal okamžitě ujíždět nebo se ozbrojeným osobám bránit? Vysvětli proč.'
+        q: 'Stojíš u bankomatu ve městě a týpek na tebe namíří zbraň. Ty máš u sebe pistoli, ale on tě na vteřinu přehlédne.\n\nOtázka:  Kdy už ji podle pravidel smíš vytáhnout a kdy je to ještě blbost?'
+    },
+     {
+        id: 'sit_discord_ambush',
+        q: 'Je bílý den na rušný ulici, nikde okolo nevidíš žádnýho hráče ani NPC, ale ty chceš někoho sbalit a unést nebo tam začít střílet. \n\nOtázka: Proč to nejde?'
+    },
+      {
+        id: 'sit_discord_ambush',
+        q: 'Jsi v noci v tmavý uličce nebo mimo město. \n\nOtázka:Jak se tam liší Passive RP oproti hlavnímu tahu přes den?'
+    },
+     {
+        id: 'sit_discord_ambush',
+        q: 'Vletíš ve třech stovkách čelně do zdi, auto je na kaši, ale tobě se nechce zdržovat a napíšeš jen /me oklepává se a hned jedeš dál. \n\nOtázka: Co uděláš místo toho, aby to odpovídalo pravidlům?'
     },
     {
         id: 'sit_injuries',
-        q: 'Při přestřelce dostaneš několik zásahů do těla. Přestože jsi viditelně zraněný, rozhodneš se pokračovat v přestřelce, následně nasedneš do vozidla a začneš ujíždět vysokou rychlostí.\n\nOtázka: Jaké chyby jsi v této situaci udělal? Jak bys měl správně reagovat na utrpěná zranění a proč je důležité dbát na RP Injuries a hodnotu vlastního života?'
+        q: 'Vykradete s partou obchod, všechno dopadne, ale místo abyste zmizeli, zůstanete tam ještě postávat a čekat na další akci.\n\nOtázka: Co je na tom špatně?'
     }
 ];
 
