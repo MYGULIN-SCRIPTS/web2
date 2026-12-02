@@ -110,7 +110,6 @@
 
                 <!-- SPRÁVA KATEGORIÍ A ČLENŮ TÝMU -->
                 <div id="tab-tym" class="hidden space-y-6">
-                    <!-- VYTVÁŘENÍ KATEGORIÍ (POUZE OWNER) -->
                     <div id="owner-categories-box" class="hidden bento-card p-8 space-y-5">
                         <h3 class="text-xl font-bold uppercase border-b border-white/[0.08] pb-3">Kategorie na stránce Tým (Owner)</h3>
                         <form onsubmit="addTeamCategory(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -130,7 +129,6 @@
                         <div id="admin-tym-categories-list" class="space-y-2"></div>
                     </div>
 
-                    <!-- PŘIDÁNÍ ČLENA -->
                     <div class="bento-card p-8">
                         <h3 class="text-2xl font-bold uppercase border-b border-white/[0.08] pb-3 mb-5">Přidat člena vedení / týmu na web</h3>
                         <form onsubmit="addTeamMember(event)" class="space-y-4">
@@ -304,6 +302,29 @@
                 <div><label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1.5">Místo konání (Discord místnost) *</label><input type="text" id="int-modal-location" required value="Discord • Čekárna na Pohovor" class="obs-input"></div>
                 <div><label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1.5">Pokyny (volitelné)</label><textarea id="int-modal-note" rows="2" placeholder="Např. Připrav si pravidla a koncept postavy." class="obs-input"></textarea></div>
                 <button type="submit" class="btn-primary w-full">Odeslat pozvánku na pohovor</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reject Reason Modal -->
+    <div id="admin-reject-modal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0b0b0d] border border-red-500/30 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-black border-b border-white/[0.08] flex items-center justify-between">
+                <h3 class="text-lg font-bold uppercase text-red-400 flex items-center gap-2"><i data-lucide="x-circle" class="w-5 h-5"></i> Zamítnout žádost</h3>
+                <button onclick="closeRejectModal()" class="text-zinc-400 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="confirmRejectApp(event)" class="p-6 space-y-4">
+                <input type="hidden" id="rej-modal-path">
+                <input type="hidden" id="rej-modal-id">
+                <input type="hidden" id="rej-modal-discord">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1.5">Důvod zamítnutí (pošle se hráči do DM)</label>
+                    <textarea id="rej-modal-reason" rows="3" placeholder="Např. Špatná definice PK a slabé vysvětlení FearRP. Zopakuj si pravidla." class="obs-input"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2.5 pt-1">
+                    <button type="button" onclick="closeRejectModal()" class="btn-outline !py-2.5 !px-5 text-xs">Zrušit</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer">Potvrdit zamítnutí</button>
+                </div>
             </form>
         </div>
     </div>
