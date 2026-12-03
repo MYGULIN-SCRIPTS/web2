@@ -9,11 +9,11 @@ export default async function handler(req, res) {
     // SEŘAZENO OD NEJVYŠŠÍ ROLE PO NEJNIŽŠÍ
     // Doplň si jen svoje Discord Role ID (pravým na roli -> Kopírovat ID role)
     const ROLE_CONFIG = [
-        { roleId: 'SEM_DEJ_ID_ROLE_OWNER',      category: 'Management',  roleName: 'Owner',        color: '#f59e0b' },
-        { roleId: 'SEM_DEJ_ID_ROLE_HEAD_ADMIN', category: 'Management',  roleName: 'Head Admin',   color: '#ef4444' },
-        { roleId: 'SEM_DEJ_ID_ROLE_ADMIN',      category: 'Admin Team',  roleName: 'Admin',        color: '#a855f7' },
-        { roleId: 'SEM_DEJ_ID_ROLE_MOD',        category: 'Admin Team',  roleName: 'Moderator',    color: '#3b82f6' },
-        { roleId: 'SEM_DEJ_ID_ROLE_TRIAL',      category: 'Admin Team',  roleName: 'Trial Staff',  color: '#10b981' }
+        { roleId: '1247210029283672065',      category: 'Staff Team',  roleName: 'Head Of Staff',        color: '#f59e0b' },
+        { roleId: '1410361213795434639', category: 'Staff Team',  roleName: 'Supervisior Staff',   color: '#ef4444' },
+        { roleId: '1247210029283672064',      category: 'Staff Team',  roleName: 'Senior Staff',        color: '#a855f7' },
+        { roleId: '1247210029271224332',        category: 'Staff Team',  roleName: 'Staff',    color: '#3b82f6' },
+        { roleId: '1247210029271224330',      category: 'Staff Team',  roleName: 'Trial Staff',  color: '#10b981' }
     ];
 
     try {
