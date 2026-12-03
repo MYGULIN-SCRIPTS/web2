@@ -1,0 +1,69 @@
+export default async function handler(req, res) {
+    const token = process.env.DISCORD_BOT_TOKEN;
+    const guildId = process.env.DISCORD_GUILD_ID;
+
+    if (!token || !guildId) {
+        return res.status(500).json({ error: 'Chybí DISCORD_BOT_TOKEN nebo DISCORD_GUILD_ID ve Vercelu.' });
+    }
+
+    // SEŘAZENO OD NEJVYŠŠÍ ROLE PO NEJNIŽŠÍ
+    // Doplň si jen svoje Discord Role ID (pravým na roli -> Kopírovat ID role)
+    const ROLE_CONFIG = [
+        { roleId: 'SEM_DEJ_ID_ROLE_OWNER',      category: 'Management',  roleName: 'Owner',        color: '#f59e0b' },
+        { roleId: 'SEM_DEJ_ID_ROLE_HEAD_ADMIN', category: 'Management',  roleName: 'Head Admin',   color: '#ef4444' },
+        { roleId: 'SEM_DEJ_ID_ROLE_ADMIN',      category: 'Admin Team',  roleName: 'Admin',        color: '#a855f7' },
+        { roleId: 'SEM_DEJ_ID_ROLE_MOD',        category: 'Admin Team',  roleName: 'Moderator',    color: '#3b82f6' },
+        { roleId: 'SEM_DEJ_ID_ROLE_TRIAL',      category: 'Admin Team',  roleName: 'Trial Staff',  color: '#10b981' }
+    ];
+
+    try {
+        const response = await fetch(`https://discord.com/api/v10/guilds/${guildId}/members?limit=1000`, {
+            headers: { Authorization: `Bot ${token}` }
+        });
+
+        if (!response.ok) {
+            const errText = await response.text();
+            return res.status(response.status).json({ error: 'Discord API chyba (zkontroluj Server Members Intent)', details: errText });
+        }
+
+        const members = await response.json();
+        const categoriesMap = {};
+
+        for (const cfg of ROLE_CONFIG) {
+            if (!categoriesMap[cfg.category]) categoriesMap[cfg.category] = [];
+        }
+
+        for (const m of members) {
+            if (!m.user || m.user.bot || !Array.isArray(m.roles)) continue;
+
+            // Najde nejvyšší roli, kterou uživatel má (podle pořadí v ROLE_CONFIG)
+            const matched = ROLE_CONFIG.find(cfg => m.roles.includes(cfg.roleId));
+            if (!matched) continue;
+
+            const avatarUrl = m.user.avatar
+                ? `https://cdn.discordapp.com/avatars/${m.user.id}/${m.user.avatar}.png?size=128`
+                : 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+            categoriesMap[matched.category].push({
+                id: m.user.id,
+                name: m.nick || m.user.global_name || m.user.username,
+                discord: `@${m.user.username}`,
+                role: matched.roleName,
+                color: matched.color,
+                avatar: avatarUrl,
+                priority: ROLE_CONFIG.indexOf(matched)
+            });
+        }
+
+        const categories = Object.entries(categoriesMap).map(([title, list]) => ({
+            title,
+            members: list.sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name))
+        }));
+
+        // Cache 60 sekund, aby Discord neblokoval moc požadavků
+        res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=30');
+        return res.status(200).json({ categories });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
+    }
+}
