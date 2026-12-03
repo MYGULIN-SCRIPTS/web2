@@ -1843,17 +1843,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 status: 'pending', nudged: false, timestamp: Date.now()
             });
 
-            fetch('/api/wl-role', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: currentDiscordUser.id,
-                    action: 'new_app',
-                    type: 'nabor',
-                    details: { username: usernameVal, role: roleVal, age: ageVal }
-                })
-            }).catch(() => {});
-
             showNotification("Přihláška odeslána! Přesměrovávám do účtu...", "success");
             setTimeout(() => { window.location.href = 'ucet.html'; }, 1200);
         } catch (err) { showNotification("Chyba při odesílání.", "error"); btn.disabled = false; btn.innerText = 'Odeslat přihlášku'; }
