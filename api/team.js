@@ -9,6 +9,8 @@ export default async function handler(req, res) {
     // SEŘAZENO OD NEJVYŠŠÍ ROLE PO NEJNIŽŠÍ
     // Doplň si jen svoje Discord Role ID (pravým na roli -> Kopírovat ID role)
     const ROLE_CONFIG = [
+        { roleId: '1247210029283672071',      category: 'Management',  roleName: 'Owner',        color: '#f1c40f' },
+        { roleId: '1247210029296123957', category: 'Management',  roleName: 'Project Manager',   color: '#0019ff' },
         { roleId: '1247210029283672065',      category: 'Staff Team',  roleName: 'Head Of Staff',        color: '#f59e0b' },
         { roleId: '1410361213795434639', category: 'Staff Team',  roleName: 'Supervisior Staff',   color: '#ef4444' },
         { roleId: '1247210029283672064',      category: 'Staff Team',  roleName: 'Senior Staff',        color: '#a855f7' },
