@@ -422,7 +422,67 @@ function fetchLanyardStatus() {
     }
 }
 
-// === SPRÁVA KATEGORIÍ A ČLENŮ TÝMU (admin.html -> tym.html) ===
+// === AUTOMATICKÝ TÝM Z DISCORD ROLÍ (tym.html -> /api/team) ===
+async function loadAutoDiscordTeam() {
+    const mgmtList = document.getElementById('team-management-list');
+    const dynCatsContainer = document.getElementById('team-dynamic-categories');
+    if (!mgmtList) return;
+
+    try {
+        const res = await fetch(`/api/team?t=${Date.now()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data.categories)) return;
+
+        const renderCard = (m) => {
+            const col = m.color || '#a1a1aa';
+            return `
+                <div class="bento-card p-5 flex items-center gap-4 relative overflow-hidden" style="background: radial-gradient(circle at top right, ${col}1f, #0b0b0d 68%); border-color: ${col}33;">
+                    <div class="shrink-0">
+                        <img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-14 h-14 rounded-2xl object-cover bg-zinc-900 border-2" style="border-color: ${col}66; box-shadow: 0 0 18px ${col}25;">
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-base font-bold text-white truncate">${escapeHtml(m.name)}</h3>
+                        <span class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-md font-mono-tech text-[9px] font-bold uppercase tracking-wider" style="background: ${col}20; color: ${col}; border: 1px solid ${col}45;">
+                            ${escapeHtml(m.role)}
+                        </span>
+                        <p class="text-[10px] text-zinc-400 mt-1.5 truncate">${escapeHtml(m.discord)}</p>
+                    </div>
+                </div>`;
+        };
+
+        const mgmtCat = data.categories.find(c => c.title === 'Management');
+        if (mgmtCat) {
+            mgmtList.innerHTML = mgmtCat.members.length
+                ? mgmtCat.members.map(renderCard).join('')
+                : '<div class="bento-card p-5 text-xs text-zinc-500">V Managementu zatím nikdo není.</div>';
+        }
+
+        if (dynCatsContainer) {
+            const otherCats = data.categories.filter(c => c.title !== 'Management');
+            dynCatsContainer.innerHTML = otherCats.map(c => `
+                <section class="space-y-5">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white shrink-0">
+                            <i data-lucide="shield" class="w-5 h-5"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-white leading-tight">${escapeHtml(c.title)}</h2>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${c.members.length
+                            ? c.members.map(renderCard).join('')
+                            : '<div class="bento-card p-5 text-xs text-zinc-500">V této kategorii zatím nikdo není.</div>'}
+                    </div>
+                </section>`).join('');
+        }
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    } catch (e) {
+        console.error('Auto team load error:', e);
+    }
+}
+
+// === SPRÁVA KATEGORIÍ A ČLENŮ TÝMU V ADMIN PANELU ===
 function setTeamColor(hex) {
     const input = document.getElementById('team-color');
     if (input) input.value = hex;
@@ -465,7 +525,7 @@ function addTeamMember(e) {
     }).then(() => {
         e.target.reset();
         setTeamColor('#a855f7');
-        showNotification(`Člen ${name} byl přidán na stránku Tým!`, "success");
+        showNotification(`Člen ${name} byl přidán!`, "success");
     });
 }
 
@@ -507,7 +567,7 @@ function renderTeamViews() {
         cats.forEach(c => { catMap[c.id] = c.title; });
 
         admList.innerHTML = !items.length
-            ? '<div class="bento-card p-6 text-center text-xs text-zinc-500">Zatím jsi nepřidal žádné další členy týmu (tvůj profil Ownera je na webu napevno).</div>'
+            ? '<div class="bento-card p-6 text-center text-xs text-zinc-500">Tým na webu se synchronizuje automaticky z Discord rolí.</div>'
             : items.map(m => {
                 const col = m.color || '#a1a1aa';
                 const catName = catMap[m.category] || 'Jiná sekce';
@@ -527,71 +587,6 @@ function renderTeamViews() {
                     <button onclick="deleteEntry('nyx_team', '${m.id}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-[10px] font-bold uppercase transition">Smazat</button>
                 </div>`;
             }).join('');
-    }
-
-    const mgmtList = document.getElementById('team-management-list');
-    const dynCatsContainer = document.getElementById('team-dynamic-categories');
-    if (mgmtList) {
-        const renderMemberCard = (m, isOwner = false) => {
-            const pfpId = isOwner ? 'lanyard-pfp' : `team-pfp-${m.id}`;
-            const col = m.color || (isOwner ? '#f59e0b' : '#a1a1aa');
-
-            return `
-                <div class="bento-card p-5 flex items-center gap-4 relative overflow-hidden" style="background: radial-gradient(circle at top right, ${col}1f, #0b0b0d 68%); border-color: ${col}33;">
-                    <div class="shrink-0">
-                        <img id="${pfpId}" src="${m.discordId ? 'https://cdn.discordapp.com/embed/avatars/0.png' : 'logo.png'}" alt="${escapeHtml(m.name)}" class="w-14 h-14 rounded-2xl object-cover bg-zinc-900 border-2" style="border-color: ${col}66; box-shadow: 0 0 18px ${col}25;">
-                    </div>
-                    <div class="min-w-0">
-                        <h3 class="text-base font-bold text-white truncate">${escapeHtml(m.name)}</h3>
-                        <span class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-md font-mono-tech text-[9px] font-bold uppercase tracking-wider" style="background: ${col}20; color: ${col}; border: 1px solid ${col}45;">
-                            ${escapeHtml(m.role)}
-                        </span>
-                        <p class="text-[10px] text-zinc-400 mt-1.5 truncate">${escapeHtml(m.discord)}</p>
-                    </div>
-                </div>`;
-        };
-
-        const ownerCardHtml = renderMemberCard({
-            id: 'owner',
-            name: 'Mygul1n_',
-            role: 'Owner & Head Developer',
-            discord: '@mygul1n_',
-            discordId: LANYARD_USER_ID,
-            color: '#f59e0b'
-        }, true);
-
-        const mgmtItems = items.filter(m => m.category === 'management');
-        mgmtList.innerHTML = ownerCardHtml + mgmtItems.map(m => renderMemberCard(m)).join('');
-
-        if (dynCatsContainer) {
-            dynCatsContainer.innerHTML = cats.map(c => {
-                const catMembers = items.filter(m => m.category === c.id);
-                return `
-                    <section class="space-y-5">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white shrink-0">
-                                <i data-lucide="${escapeHtml(c.icon || 'shield')}" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-lg font-bold text-white leading-tight">${escapeHtml(c.title)}</h2>
-                                ${c.desc ? `<p class="text-xs text-zinc-500">${escapeHtml(c.desc)}</p>` : ''}
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            ${catMembers.length
-                                ? catMembers.map(m => renderMemberCard(m)).join('')
-                                : '<div class="bento-card p-5 text-xs text-zinc-500">V této kategorii zatím nikdo není.</div>'}
-                        </div>
-                    </section>`;
-            }).join('');
-        }
-
-        fetchLanyardForElement(LANYARD_USER_ID, document.getElementById('lanyard-pfp'), null, null);
-        items.forEach(m => {
-            if (m.discordId) {
-                fetchLanyardForElement(m.discordId, document.getElementById(`team-pfp-${m.id}`), null, null);
-            }
-        });
     }
 
     if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -1720,6 +1715,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof lucide !== 'undefined') lucide.createIcons();
     listenGlobalSettings();
     listenTeamMembers();
+    loadAutoDiscordTeam();
     initDiscordAuth();
     fetchLanyardStatus();
     setInterval(fetchLanyardStatus, 15000);
