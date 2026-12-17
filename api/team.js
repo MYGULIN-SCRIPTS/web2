@@ -20,16 +20,27 @@ export default async function handler(req, res) {
     ];
 
     try {
-        const response = await fetch(`https://discord.com/api/v10/guilds/${guildId}/members?limit=1000`, {
-            headers: { Authorization: `Bot ${token}` }
-        });
+       let members = [];
+        let after = '0';
 
-        if (!response.ok) {
-            const errText = await response.text();
-            return res.status(response.status).json({ error: 'Discord API chyba (zkontroluj Server Members Intent)', details: errText });
+        while (true) {
+            const response = await fetch(`https://discord.com/api/v10/guilds/${guildId}/members?limit=1000&after=${after}`, {
+                headers: { Authorization: `Bot ${token}` }
+            });
+
+            if (!response.ok) {
+                const errText = await response.text();
+                return res.status(response.status).json({ error: 'Discord API chyba (zkontroluj Server Members Intent)', details: errText });
+            }
+
+            const batch = await response.json();
+            if (!Array.isArray(batch) || batch.length === 0) break;
+
+            members = members.concat(batch);
+            if (batch.length < 1000) break;
+
+            after = batch[batch.length - 1].user.id;
         }
-
-        const members = await response.json();
         const categoriesMap = {};
 
         for (const cfg of ROLE_CONFIG) {
