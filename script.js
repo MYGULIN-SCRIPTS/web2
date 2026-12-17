@@ -429,7 +429,7 @@ async function loadAutoDiscordTeam() {
     if (!mgmtList) return;
 
     try {
-        const res = await fetch(`/api/team?t=${Date.now()}`);
+        const res = await fetch('/api/team');
         if (!res.ok) return;
         const data = await res.json();
         if (!Array.isArray(data.categories)) return;
