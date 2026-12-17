@@ -75,7 +75,7 @@ export default async function handler(req, res) {
         }));
 
         // Cache 60 sekund, aby Discord neblokoval moc požadavků
-        res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=30');
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
         return res.status(200).json({ categories });
     } catch (err) {
         return res.status(500).json({ error: err.message });
